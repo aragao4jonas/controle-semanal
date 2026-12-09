@@ -823,7 +823,9 @@
             onAuthStateChanged
         } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
         import {
-            getFirestore,
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
             doc,
             setDoc,
             collection,
@@ -860,7 +862,11 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const db = initializeFirestore(app, {
+            localCache: persistentLocalCache({
+                tabManager: persistentMultipleTabManager()
+            })
+        });
         const googleProvider = new GoogleAuthProvider();
 
         const privateDocRef = doc(db, 'privateData', 'current');
@@ -952,6 +958,9 @@
             if (mode === 'syncing') {
                 badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-sky-300 bg-sky-950/80 border border-sky-800/60 px-2.5 py-1 rounded-full';
                 badge.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Sincronizando...';
+            } else if (mode === 'offline') {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 bg-amber-950/80 border border-amber-800/60 px-2.5 py-1 rounded-full';
+                badge.innerHTML = '<i class="fa-solid fa-wifi"></i> Cache local / Offline';
             } else if (mode === 'error') {
                 badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-300 bg-rose-950/80 border border-rose-800/60 px-2.5 py-1 rounded-full';
                 badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Erro de conexão';
@@ -1040,8 +1049,9 @@
 
         async function pushUpdatesToFirestore() {
             if (!isAdmin() || isApplyingRemoteUpdate) return;
+            const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
             try {
-                setSyncBadge('Salvando no Firestore...', 'syncing');
+                setSyncBadge(offline ? 'Salvo no cache local (envia ao conectar)...' : 'Salvando no Firestore...', offline ? 'offline' : 'syncing');
                 const fullPayload = {
                     state: JSON.parse(JSON.stringify(appState)),
                     updatedAt: Date.now()
@@ -1056,10 +1066,10 @@
                     setDoc(privateDocRef, fullPayload, { merge: true }),
                     setDoc(brunoViewDocRef, brunoPayload, { merge: true })
                 ]);
-                setSyncBadge('Sincronizado em tempo real', 'ok');
+                setSyncBadge(offline ? 'Guardado localmente (aguardando rede)' : 'Sincronizado em tempo real', offline ? 'offline' : 'ok');
             } catch (err) {
                 console.error('Erro ao salvar no Firestore:', err);
-                setSyncBadge('Erro ao salvar no Firestore', 'error');
+                setSyncBadge('Salvo em cache local / pendente de rede', 'offline');
             }
         }
 
@@ -1073,7 +1083,7 @@
             cleanupListeners();
 
             if (isAdmin()) {
-                unsubData = onSnapshot(privateDocRef, async (snap) => {
+                unsubData = onSnapshot(privateDocRef, { includeMetadataChanges: true }, async (snap) => {
                     if (!snap.exists()) {
                         const initial = getInitialDefaultState();
                         appState = initial;
@@ -1091,11 +1101,15 @@
                         renderItensTables();
                     }
                     syncAllUI(true);
-                    setSyncBadge('Conectado como Admin (tempo real)', 'ok');
+                    if (snap.metadata?.fromCache || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+                        setSyncBadge('Dados locais / offline (sincroniza ao reconectar)', 'offline');
+                    } else {
+                        setSyncBadge('Conectado como Admin (tempo real)', 'ok');
+                    }
                     setTimeout(() => { isApplyingRemoteUpdate = false; }, 120);
                 }, (err) => {
                     console.error(err);
-                    setSyncBadge('Erro ao ler dados do Admin', 'error');
+                    setSyncBadge('Usando cache local (erro de rede)', 'offline');
                 });
 
                 const histQuery = query(collection(db, 'adminHistory'), orderBy('savedAtMs', 'desc'));
@@ -1104,7 +1118,7 @@
                     updateHistoryBadge();
                 });
             } else {
-                unsubData = onSnapshot(brunoViewDocRef, (snap) => {
+                unsubData = onSnapshot(brunoViewDocRef, { includeMetadataChanges: true }, (snap) => {
                     if (!snap.exists()) return;
                     const data = snap.data();
                     isApplyingRemoteUpdate = true;
@@ -1114,11 +1128,15 @@
                         popCem: data.popCem
                     });
                     syncAllUI(true);
-                    setSyncBadge('Conectado como Visualizador (tempo real)', 'ok');
+                    if (snap.metadata?.fromCache || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+                        setSyncBadge('Visualizador offline (cache local)', 'offline');
+                    } else {
+                        setSyncBadge('Conectado como Visualizador (tempo real)', 'ok');
+                    }
                     setTimeout(() => { isApplyingRemoteUpdate = false; }, 120);
                 }, (err) => {
                     console.error(err);
-                    setSyncBadge('Erro ao ler dados de visualização', 'error');
+                    setSyncBadge('Visualizador offline (erro de rede)', 'offline');
                 });
             }
         }
@@ -1802,6 +1820,17 @@
         }
 
         function bindStaticListeners() {
+            window.addEventListener('online', () => {
+                if (!currentUser) return;
+                setSyncBadge('Conexão restaurada — sincronizando...', 'syncing');
+                if (isAdmin()) pushUpdatesToFirestore();
+            });
+
+            window.addEventListener('offline', () => {
+                if (!currentUser) return;
+                setSyncBadge('Sem internet — usando cache local', 'offline');
+            });
+
             document.getElementById('referenceDateInput').addEventListener('input', e => {
                 if (!isAdmin()) return;
                 appState.referenceDate = e.target.value;

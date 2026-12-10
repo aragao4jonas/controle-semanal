@@ -155,6 +155,9 @@
                         <button onclick="saveWeekToHistory()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
                             <i class="fa-solid fa-floppy-disk"></i> Salvar Semana
                         </button>
+                        <button onclick="startNewWeek()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-white shadow-sm ring-1 ring-emerald-300/60 transition cursor-pointer">
+                            <i class="fa-solid fa-calendar-plus"></i> Nova Semana
+                        </button>
                         <button onclick="openHistoryModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
                             <i class="fa-solid fa-clock-rotate-left text-sky-400"></i> Semanas Salvas
                             <span id="historyBadgeCount" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-200">0</span>
@@ -1652,8 +1655,11 @@
             if (badge) badge.textContent = historyRecords.length;
         }
 
-        window.saveWeekToHistory = async function() {
-            if (!isAdmin()) return;
+        // Salva a semana atual no histórico (adminHistory completo + brunoHistory
+        // só com bruno/popCem, mesmo id nas duas coleções). Retorna o registro
+        // salvo. Usada por saveWeekToHistory() e por startNewWeek(), para não
+        // haver duas versões da lógica. Se a gravação falhar, lança o erro.
+        async function saveCurrentWeekToHistory() {
             const calc = calculateAll();
             const now = new Date();
             const id = String(Date.now());
@@ -1673,6 +1679,12 @@
                 bruno: record.snapshot.bruno,
                 popCem: record.snapshot.popCem
             });
+            return record;
+        }
+
+        window.saveWeekToHistory = async function() {
+            if (!isAdmin()) return;
+            const record = await saveCurrentWeekToHistory();
             showToast(`Semana "${record.referenceDate}" salva no Firestore!`, 'success');
         };
 
@@ -1763,6 +1775,18 @@
             URL.revokeObjectURL(url);
         };
 
+        // Zera só as quantidades (dias, itens e Pop Cem). Mantém preços
+        // unitários, garantia e nomes dos itens. Usada por
+        // promptZeroQuantities() e por startNewWeek(), para não haver duas
+        // versões da lógica.
+        function resetQuantities() {
+            appState.geral.days = [0, 0, 0, 0, 0, 0];
+            appState.bruno.days = [0, 0, 0, 0, 0, 0];
+            appState.eu.days = [0, 0, 0, 0, 0, 0];
+            appState.itens = appState.itens.map(it => ({ ...it, qty: 0 }));
+            appState.popCem.qty = 0;
+        }
+
         window.promptZeroQuantities = function() {
             if (!isAdmin()) return;
             openConfirmModal({
@@ -1771,16 +1795,59 @@
                 confirmText: 'Zerar Quantidades',
                 type: 'warning',
                 onConfirm: async () => {
-                    appState.geral.days = [0, 0, 0, 0, 0, 0];
-                    appState.bruno.days = [0, 0, 0, 0, 0, 0];
-                    appState.eu.days = [0, 0, 0, 0, 0, 0];
-                    appState.itens = appState.itens.map(it => ({ ...it, qty: 0 }));
-                    appState.popCem.qty = 0;
+                    resetQuantities();
                     saveLocalCache(appState);
                     await pushUpdatesToFirestore();
                     renderItensTables();
                     syncAllUI(false);
                     showToast('Quantidades zeradas.', 'info');
+                }
+            });
+        };
+
+        // Calcula a data de referência da próxima semana: segunda a sábado.
+        // Se hoje for segunda, usa hoje; senão, a próxima segunda-feira.
+        // Formato: "Semana — DD/MM a DD/MM/YYYY" (ex.: "Semana — 14/12 a 19/12/2026").
+        function getNextWeekReferenceDate() {
+            const today = new Date();
+            const deltaToMonday = (8 - today.getDay()) % 7;
+            const monday = new Date(today);
+            monday.setDate(today.getDate() + deltaToMonday);
+            const saturday = new Date(monday);
+            saturday.setDate(monday.getDate() + 5);
+            const fmt = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+            return `Semana — ${fmt(monday)} a ${fmt(saturday)}/${saturday.getFullYear()}`;
+        }
+
+        window.startNewWeek = function() {
+            if (!isAdmin()) return;
+            openConfirmModal({
+                title: 'Começar Nova Semana?',
+                message: 'A semana atual será salva no histórico e as quantidades serão zeradas. Você poderá recuperar a semana salva depois em "Semanas Salvas".',
+                confirmText: 'Salvar e Começar Nova Semana',
+                type: 'warning',
+                onConfirm: async () => {
+                    // 1) Salva a semana atual no histórico. Se falhar, aborta
+                    // sem zerar nada, para a semana atual nunca ser perdida.
+                    try {
+                        await saveCurrentWeekToHistory();
+                    } catch (err) {
+                        console.error('Falha ao salvar semana no histórico:', err);
+                        showToast('Não foi possível salvar a semana no histórico. Nada foi zerado — tente novamente.', 'error');
+                        return;
+                    }
+                    // 2) Zera as quantidades.
+                    resetQuantities();
+                    // 3) Nova data de referência (próxima segunda a sábado).
+                    appState.referenceDate = getNextWeekReferenceDate();
+                    // 4) Salva localmente e sincroniza (o Bruno passa a ver a
+                    // nova semana vazia, com a nova data).
+                    saveLocalCache(appState);
+                    await pushUpdatesToFirestore();
+                    // 5) Atualiza a tela (o campo de data reflete o novo valor).
+                    renderItensTables();
+                    syncAllUI(false);
+                    showToast('Nova semana criada — semana anterior salva no histórico!', 'success');
                 }
             });
         };

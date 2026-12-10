@@ -6,11 +6,11 @@
     <title>Controle Semanal</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#0f172a">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./vendor/tailwind.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="./vendor/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         tailwind.config = {
@@ -70,6 +70,8 @@
             </button>
 
             <p id="authErrorMsg" class="hidden mt-4 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
+
+            <p id="offlineLoginMsg" class="hidden mt-4 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">Sem internet — o primeiro login precisa de internet. O modo offline só funciona se você já entrou antes neste aparelho.</p>
         </div>
     </div>
 
@@ -1103,7 +1105,9 @@
                         renderItensTables();
                     }
                     syncAllUI(true);
-                    if (snap.metadata?.fromCache || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+                    if (snap.metadata?.hasPendingWrites) {
+                        setSyncBadge('Alterações pendentes — sincronizando...', (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'syncing');
+                    } else if (snap.metadata?.fromCache || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
                         setSyncBadge('Dados locais / offline (sincroniza ao reconectar)', 'offline');
                     } else {
                         setSyncBadge('Conectado como Admin (tempo real)', 'ok');
@@ -1130,7 +1134,9 @@
                         popCem: data.popCem
                     });
                     syncAllUI(true);
-                    if (snap.metadata?.fromCache || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+                    if (snap.metadata?.hasPendingWrites) {
+                        setSyncBadge('Alterações pendentes — sincronizando...', (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'syncing');
+                    } else if (snap.metadata?.fromCache || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
                         setSyncBadge('Visualizador offline (cache local)', 'offline');
                     } else {
                         setSyncBadge('Conectado como Visualizador (tempo real)', 'ok');
@@ -1167,6 +1173,8 @@
                 userRole = null;
                 cleanupListeners();
                 authGate.classList.remove('hidden');
+                const offlineMsg = document.getElementById('offlineLoginMsg');
+                if (offlineMsg) offlineMsg.classList.toggle('hidden', !(typeof navigator !== 'undefined' && navigator.onLine === false));
                 return;
             }
 
@@ -1829,7 +1837,11 @@
             });
 
             window.addEventListener('offline', () => {
-                if (!currentUser) return;
+                if (!currentUser) {
+                    const offlineMsg = document.getElementById('offlineLoginMsg');
+                    if (offlineMsg) offlineMsg.classList.remove('hidden');
+                    return;
+                }
                 setSyncBadge('Sem internet — usando cache local', 'offline');
             });
 

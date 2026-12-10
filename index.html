@@ -165,6 +165,13 @@
                         <button onclick="exportToCSV()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
                             <i class="fa-solid fa-file-csv text-emerald-400"></i> Exportar CSV
                         </button>
+                        <button onclick="exportBackupJSON()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
+                            <i class="fa-solid fa-file-arrow-down text-sky-400"></i> Backup JSON
+                        </button>
+                        <button onclick="triggerRestoreBackup()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
+                            <i class="fa-solid fa-file-arrow-up text-amber-400"></i> Restaurar Backup
+                        </button>
+                        <input type="file" id="restoreBackupInput" accept=".json,application/json" class="hidden" onchange="handleRestoreBackupFile(event)" />
                         <button onclick="promptZeroQuantities()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700 hover:border-amber-700/60 transition cursor-pointer">
                             <i class="fa-solid fa-eraser"></i> Zerar Quantidades
                         </button>
@@ -1952,6 +1959,120 @@
             URL.revokeObjectURL(url);
         };
 
+        // Backup em JSON: baixa o estado atual + o histórico de semanas
+        // salvas num arquivo, e restaura um backup de volta ao app.
+        // Só o admin exporta/importa. Antes de restaurar, a semana atual
+        // é salva no histórico (via saveCurrentWeekToHistory), para poder
+        // voltar atrás em "Semanas Salvas"; se esse salvamento falhar,
+        // nada é restaurado.
+        window.exportBackupJSON = function() {
+            if (!isAdmin()) return;
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const fileName = `controle-semanal-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+            const backup = {
+                app: 'controle-semanal',
+                version: 1,
+                exportedAt: now.toISOString(),
+                exportedBy: currentUser?.email || '',
+                state: JSON.parse(JSON.stringify(appState)),
+                history: JSON.parse(JSON.stringify(historyRecords))
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Backup em JSON baixado!', 'success');
+        };
+
+        window.triggerRestoreBackup = function() {
+            if (!isAdmin()) return;
+            document.getElementById('restoreBackupInput').click();
+        };
+
+        window.handleRestoreBackupFile = async function(event) {
+            if (!isAdmin()) return;
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            let backup;
+            try {
+                backup = JSON.parse(await file.text());
+            } catch (err) {
+                showToast('Arquivo de backup inválido.', 'error');
+                return;
+            }
+            if (!backup || typeof backup !== 'object' || !backup.state || typeof backup.state !== 'object') {
+                showToast('Arquivo de backup inválido.', 'error');
+                return;
+            }
+            const normalized = normalizeState(backup.state);
+            const backupDate = backup.exportedAt
+                ? new Date(backup.exportedAt).toLocaleString('pt-BR')
+                : (backup.state.referenceDate || 'data desconhecida');
+            openConfirmModal({
+                title: 'Restaurar Backup?',
+                message: `Os dados atuais serão substituídos pelo backup de ${backupDate}. Antes de restaurar, a semana atual será salva no histórico, para você poder voltar atrás em "Semanas Salvas".`,
+                confirmText: 'Restaurar Backup',
+                type: 'warning',
+                onConfirm: async () => {
+                    try {
+                        await saveCurrentWeekToHistory();
+                    } catch (err) {
+                        console.error('Não foi possível salvar a semana atual no histórico:', err);
+                        showToast('Não foi possível salvar a semana atual no histórico. Nada foi restaurado — tente novamente com internet.', 'error');
+                        return;
+                    }
+                    appState = normalized;
+                    saveLocalCache(appState);
+                    await pushUpdatesToFirestore();
+                    renderItensTables();
+                    syncAllUI(false);
+                    const history = Array.isArray(backup.history) ? backup.history : null;
+                    if (!history) {
+                        showToast('Backup restaurado! O arquivo não tinha histórico de semanas.', 'success');
+                        return;
+                    }
+                    let historyErrors = 0;
+                    for (const rec of history) {
+                        if (!rec || typeof rec !== 'object' || !rec.snapshot || typeof rec.snapshot !== 'object') continue;
+                        try {
+                            const docId = String(rec.docId || rec.savedAtMs || Date.now());
+                            const { docId: _ignored, ...fields } = rec;
+                            const snap = normalizeState(rec.snapshot);
+                            const adminRecord = {
+                                ...fields,
+                                savedAtMs: fields.savedAtMs || Date.now(),
+                                savedAt: fields.savedAt || new Date().toLocaleString('pt-BR'),
+                                referenceDate: fields.referenceDate || snap.referenceDate,
+                                snapshot: JSON.parse(JSON.stringify(snap))
+                            };
+                            await setDoc(doc(db, 'adminHistory', docId), adminRecord);
+                            await setDoc(doc(db, 'brunoHistory', docId), {
+                                savedAtMs: adminRecord.savedAtMs,
+                                savedAt: adminRecord.savedAt,
+                                referenceDate: adminRecord.referenceDate,
+                                bruno: adminRecord.snapshot.bruno,
+                                popCem: adminRecord.snapshot.popCem
+                            });
+                        } catch (err) {
+                            console.error('Não foi possível restaurar um registro do histórico:', err);
+                            historyErrors++;
+                        }
+                    }
+                    if (historyErrors > 0) {
+                        showToast('Backup restaurado, mas alguns registros do histórico não puderam ser gravados.', 'error');
+                    } else {
+                        showToast('Backup restaurado!', 'success');
+                    }
+                }
+            });
+        };
         // Zera só as quantidades (dias, itens e Pop Cem). Mantém preços
         // unitários, garantia e nomes dos itens. Usada por
         // promptZeroQuantities() e por startNewWeek(), para não haver duas

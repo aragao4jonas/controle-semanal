@@ -210,6 +210,61 @@
                     <div id="kpiTotalPopCem" class="text-lg font-bold text-teal-400 mt-1">R$ 0,00</div>
                 </div>
             </div>
+
+            <!-- Comparar semanas e meta (só admin) -->
+            <div data-role-kpi="admin" class="hidden mt-3 bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
+                    </h3>
+                    <span class="text-[11px] text-slate-400">Meta sobre o Total Consolidado (R$)</span>
+                </div>
+
+                <div id="compareEmpty" class="mt-3 text-sm text-slate-400">
+                    Sem nenhuma semana salva ainda — salve a semana atual ou use Nova Semana para comparar.
+                </div>
+
+                <div id="compareContent" class="hidden mt-3">
+                    <div id="comparePrevLabel" class="text-xs text-slate-400"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                        <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Consolidado</div>
+                            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+                                <span id="compareTotalNow" class="text-lg font-bold text-white">R$ 0,00</span>
+                                <span class="text-xs text-slate-400">vs <span id="compareTotalPrev">R$ 0,00</span></span>
+                            </div>
+                            <div class="mt-0.5 text-sm font-semibold"><span id="compareTotalDiff">R$ 0,00</span> <span id="compareTotalPct" class="text-slate-400">(0,0%)</span></div>
+                        </div>
+                        <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Quantidade Líquida</div>
+                            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+                                <span id="compareQtyNow" class="text-lg font-bold text-white">0</span>
+                                <span class="text-xs text-slate-400">vs <span id="compareQtyPrev">0</span></span>
+                            </div>
+                            <div class="mt-0.5 text-sm font-semibold"><span id="compareQtyDiff">0</span> <span id="compareQtyPct" class="text-slate-400">(0,0%)</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-700/60">
+                    <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal (R$)
+                    </label>
+                    <input type="number" id="weeklyGoalInput" min="0" step="0.01" inputmode="decimal" placeholder="Ex: 5000"
+                        class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+                    <div id="goalEmpty" class="mt-2 text-sm text-slate-400">Defina uma meta semanal</div>
+                    <div id="goalContent" class="hidden mt-2">
+                        <div class="flex items-center justify-between text-xs text-slate-300">
+                            <span id="goalProgressText">R$ 0,00 de R$ 0,00</span>
+                            <span id="goalPctText" class="font-bold">0%</span>
+                        </div>
+                        <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60">
+                            <div id="goalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                        <div id="goalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam R$ 0,00</div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Barra de Navegação das Abas -->
@@ -882,6 +937,7 @@
         function getInitialDefaultState() {
             return {
                 referenceDate: 'Semana Atual — Controle Semanal',
+                weeklyGoal: 0,
                 geral: { days: [72, 0, 0, 0, 0, 0], garantia: -7, unitPrice: 2.50 },
                 bruno: { days: [72, 0, 0, 0, 0, 0], unitPrice: 1.50 },
                 eu: { days: [0, 0, 0, 0, 0, 0], unitPrice: 1.50 },
@@ -907,6 +963,7 @@
             const def = getInitialDefaultState();
             return {
                 referenceDate: parsed?.referenceDate ?? def.referenceDate,
+                weeklyGoal: parseNum(parsed?.weeklyGoal, 0),
                 geral: {
                     days: Array.isArray(parsed?.geral?.days) && parsed.geral.days.length === 6
                         ? parsed.geral.days.map(v => parseNum(v, 0))
@@ -1125,6 +1182,7 @@
                 unsubHistory = onSnapshot(histQuery, (snap) => {
                     historyRecords = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
                     updateHistoryBadge();
+                    updateCompareAndGoal(calculateAll());
                 });
             } else {
                 unsubData = onSnapshot(brunoViewDocRef, { includeMetadataChanges: true }, (snap) => {
@@ -1393,6 +1451,84 @@
             applyRolePermissions();
         }
 
+        // Atualiza a comparação com a semana passada e o progresso da meta.
+        // Chamado por syncAllUI() e quando o histórico muda.
+        function updateCompareAndGoal(calc) {
+            const goalInput = document.getElementById('weeklyGoalInput');
+            if (goalInput && document.activeElement !== goalInput) {
+                const goal = parseNum(appState.weeklyGoal, 0);
+                goalInput.value = goal > 0 ? goal : '';
+            }
+
+            const emptyEl = document.getElementById('compareEmpty');
+            const contentEl = document.getElementById('compareContent');
+            const prev = historyRecords.length > 0 ? historyRecords[0] : null;
+            if (!prev) {
+                if (emptyEl) emptyEl.classList.remove('hidden');
+                if (contentEl) contentEl.classList.add('hidden');
+            } else {
+                if (emptyEl) emptyEl.classList.add('hidden');
+                if (contentEl) contentEl.classList.remove('hidden');
+                const prevTotal = parseNum(prev.totalConsolidado, 0);
+                const prevQty = parseNum(prev.qtdLiquida, 0);
+                const totalDiff = calc.consolidado.total - prevTotal;
+                const qtyDiff = calc.consolidado.liquida - prevQty;
+                const setEl = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+                const pctText = (diff, prevVal, nowVal) => {
+                    if (prevVal === 0) return nowVal === 0 ? '0,0%' : '—';
+                    const p = (diff / prevVal) * 100;
+                    return (p >= 0 ? '+' : '') + p.toFixed(1).replace('.', ',') + '%';
+                };
+                const diffClass = (diff) => diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-400';
+                setEl('comparePrevLabel', `Semana passada: ${prev.referenceDate || 'Sem data'} — salva em ${prev.savedAt || ''}`);
+                setEl('compareTotalNow', formatBRL(calc.consolidado.total));
+                setEl('compareTotalPrev', formatBRL(prevTotal));
+                setEl('compareTotalDiff', (totalDiff >= 0 ? '+' : '') + formatBRL(totalDiff));
+                setEl('compareTotalPct', `(${pctText(totalDiff, prevTotal, calc.consolidado.total)})`);
+                setEl('compareQtyNow', formatNumber(calc.consolidado.liquida));
+                setEl('compareQtyPrev', formatNumber(prevQty));
+                setEl('compareQtyDiff', (qtyDiff >= 0 ? '+' : '') + formatNumber(qtyDiff));
+                setEl('compareQtyPct', `(${pctText(qtyDiff, prevQty, calc.consolidado.liquida)})`);
+                const diffEl = document.getElementById('compareTotalDiff');
+                if (diffEl) diffEl.className = diffClass(totalDiff);
+                const pctEl = document.getElementById('compareTotalPct');
+                if (pctEl) pctEl.className = diffClass(totalDiff);
+                const qDiffEl = document.getElementById('compareQtyDiff');
+                if (qDiffEl) qDiffEl.className = diffClass(qtyDiff);
+                const qPctEl = document.getElementById('compareQtyPct');
+                if (qPctEl) qPctEl.className = diffClass(qtyDiff);
+            }
+
+            const goal = parseNum(appState.weeklyGoal, 0);
+            const goalEmptyEl = document.getElementById('goalEmpty');
+            const goalContentEl = document.getElementById('goalContent');
+            if (goal <= 0) {
+                if (goalEmptyEl) goalEmptyEl.classList.remove('hidden');
+                if (goalContentEl) goalContentEl.classList.add('hidden');
+            } else {
+                if (goalEmptyEl) goalEmptyEl.classList.add('hidden');
+                if (goalContentEl) goalContentEl.classList.remove('hidden');
+                const total = calc.consolidado.total;
+                const pct = (total / goal) * 100;
+                const bar = document.getElementById('goalBar');
+                if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+                const progressEl = document.getElementById('goalProgressText');
+                if (progressEl) progressEl.textContent = `${formatBRL(total)} de ${formatBRL(goal)}`;
+                const goalPctEl = document.getElementById('goalPctText');
+                if (goalPctEl) goalPctEl.textContent = pct.toFixed(0).replace('.', ',') + '%';
+                const remainingEl = document.getElementById('goalRemainingText');
+                if (remainingEl) {
+                    if (total >= goal) {
+                        remainingEl.textContent = 'Meta batida!';
+                        remainingEl.className = 'mt-1.5 text-sm font-bold text-emerald-400';
+                    } else {
+                        remainingEl.textContent = `Faltam ${formatBRL(goal - total)}`;
+                        remainingEl.className = 'mt-1.5 text-sm font-semibold text-slate-300';
+                    }
+                }
+            }
+        }
+
         function syncAllUI(skipActiveElement = true) {
             const calc = calculateAll();
             const activeEl = document.activeElement;
@@ -1522,6 +1658,7 @@
             renderResumoGeralTable(calc);
             if (activeTab === 'resumo-geral' && isAdmin()) updateCharts(calc);
             updateHistoryBadge();
+            updateCompareAndGoal(calc);
         }
 
         function renderResumoGeralTable(calc) {
@@ -1917,6 +2054,14 @@
                 appState.referenceDate = e.target.value;
                 saveLocalCache(appState);
                 scheduleFirestoreSave();
+            });
+
+            document.getElementById('weeklyGoalInput').addEventListener('input', e => {
+                if (!isAdmin()) return;
+                appState.weeklyGoal = parseNum(e.target.value, 0);
+                saveLocalCache(appState);
+                scheduleFirestoreSave();
+                updateCompareAndGoal(calculateAll());
             });
 
             ['csGeralGarantiaInput', 'tabGeralGarantiaInput'].forEach(id => {

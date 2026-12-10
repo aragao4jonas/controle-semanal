@@ -1,0 +1,65 @@
+// Regras de segurança do Firestore — Controle Semanal
+//
+// ATENÇÃO: este arquivo sozinho NÃO ativa as regras. Para valer, publique-o:
+//   Opção 1 (Console): Firebase Console > Firestore Database > Rules >
+//   cole o conteúdo deste arquivo > Publish
+//   Opção 2 (CLI): firebase deploy --only firestore:rules
+//   (o arquivo firebase.json deste repositório já aponta para firestore.rules)
+//
+// Quem pode o quê:
+//   - Admin (jonas4aragao@gmail.com): lê e escreve em tudo.
+//   - Visualizador (brunomoraes4345@gmail.com): só lê brunoView e brunoHistory.
+//   - Qualquer outra pessoa, logada ou não: não lê nem escreve nada.
+//   - Qualquer outra coleção que venha a existir: negada por padrão.
+//
+// As verificações de papel no index.html (isAdmin, viewer-mode) NÃO são
+// segurança: qualquer pessoa com a configuração do Firebase pode chamar a
+// API direto. São estas regras, aplicadas no servidor, que protegem os dados.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'jonas4aragao@gmail.com';
+    }
+
+    function isViewer() {
+      return request.auth != null
+        && request.auth.token.email == 'brunomoraes4345@gmail.com';
+    }
+
+    function isAdminOrViewer() {
+      return isAdmin() || isViewer();
+    }
+
+    // Dados completos da semana — só o admin.
+    match /privateData/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Visão do Bruno — admin escreve, admin e Bruno leem.
+    match /brunoView/{docId} {
+      allow read: if isAdminOrViewer();
+      allow write: if isAdmin();
+    }
+
+    // Histórico de fechamentos do admin — só o admin.
+    match /adminHistory/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Histórico espelhado para o visualizador — admin escreve, admin e Bruno leem.
+    match /brunoHistory/{docId} {
+      allow read: if isAdminOrViewer();
+      allow write: if isAdmin();
+    }
+
+    // Padrão: negar tudo o mais.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

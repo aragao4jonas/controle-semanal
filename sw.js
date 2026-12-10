@@ -1,4 +1,4 @@
-const CACHE_NAME = 'controle-semanal-v2';
+const CACHE_NAME = 'controle-semanal-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -20,8 +20,19 @@ const RUNTIME_CACHE_HOSTS = [
 ];
 
 self.addEventListener('install', (event) => {
+  // cache.addAll falha atomicamente se UM asset falhar, e a instalação
+  // inteira é abortada — sem cache, nada funciona offline. Aqui cada
+  // asset é guardado por conta própria: um falhar não impede os outros.
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        ASSETS_TO_CACHE.map((asset) =>
+          cache.add(asset).catch((err) => {
+            console.warn('[sw] não foi possível guardar no cache:', asset, err);
+          })
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -38,6 +49,31 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+
+  // Navegação (abrir/recarregar o app): sem isso, offline o navegador
+  // mostra a tela "Ops! Você está off-line" em vez do app. Na falha de
+  // rede, serve o index.html do cache — nunca resolve undefined.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches
+            .match(event.request)
+            .then(
+              (cached) =>
+                cached || caches.match(new URL('./index.html', self.location.href))
+            )
+        )
+    );
+    return;
+  }
 
   // Arquivos do próprio app: cache-first + atualização em segundo plano.
   if (url.origin === self.location.origin) {

@@ -343,7 +343,7 @@
                                 <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
                                     <th class="pb-2 w-12">Sigla</th>
                                     <th class="pb-2">Dia da Semana</th>
-                                    <th class="pb-2 text-right w-28">Qtd. do Dia</th>
+                                    <th class="pb-2 text-right w-44">Qtd. do Dia</th>
                                 </tr>
                             </thead>
                             <tbody id="csGeralBody" class="divide-y divide-slate-100"></tbody>
@@ -392,7 +392,7 @@
                                 <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
                                     <th class="pb-2 w-12">Dia</th>
                                     <th class="pb-2">Dia da Semana</th>
-                                    <th class="pb-2 text-right w-28">Bruno (Qtd.)</th>
+                                    <th class="pb-2 text-right w-44">Bruno (Qtd.)</th>
                                 </tr>
                             </thead>
                             <tbody id="csBrunoBody" class="divide-y divide-slate-100"></tbody>
@@ -431,7 +431,7 @@
                                 <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
                                     <th class="pb-2 w-12">Lanç.</th>
                                     <th class="pb-2">Dia da Semana</th>
-                                    <th class="pb-2 text-right w-28">Eu (Qtd.)</th>
+                                    <th class="pb-2 text-right w-44">Eu (Qtd.)</th>
                                 </tr>
                             </thead>
                             <tbody id="csEuBody" class="divide-y divide-slate-100"></tbody>
@@ -510,7 +510,7 @@
                                 </div>
                                 <div class="col-span-6 sm:col-span-4">
                                     <label for="csPopCemQtdInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Qtd. Produzidas</label>
-                                    <input type="number" id="csPopCemQtdInput" min="0" step="1" inputmode="numeric" class="w-full text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                                    <div class="flex items-center gap-1"><button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="stepPopCemQty(-1)" aria-label="Diminuir quantidade"><i class="fa-solid fa-minus text-xs"></i></button><input type="number" id="csPopCemQtdInput" min="0" step="1" inputmode="numeric" class="flex-1 min-w-0 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/><button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="stepPopCemQty(1)" aria-label="Aumentar quantidade"><i class="fa-solid fa-plus text-xs"></i></button></div>
                                 </div>
                                 <div class="col-span-6 sm:col-span-4">
                                     <label for="csPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Multiplicador</label>
@@ -763,7 +763,7 @@
                                     <input type="text" id="tabPopCemNameInput" class="w-full font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
                                 </td>
                                 <td class="py-4 px-4 text-right">
-                                    <input type="number" id="tabPopCemQtdInput" min="0" step="1" inputmode="numeric" class="w-full text-right font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                                    <div class="flex items-center gap-1 justify-end"><button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="stepPopCemQty(-1)" aria-label="Diminuir quantidade"><i class="fa-solid fa-minus text-xs"></i></button><input type="number" id="tabPopCemQtdInput" min="0" step="1" inputmode="numeric" class="flex-1 min-w-0 text-right font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/><button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="stepPopCemQty(1)" aria-label="Aumentar quantidade"><i class="fa-solid fa-plus text-xs"></i></button></div>
                                 </td>
                                 <td class="py-4 px-4 text-right">
                                     <input type="number" id="tabPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
@@ -1367,7 +1367,7 @@
                     <td class="py-2 font-bold text-slate-500">${d.sigla}</td>
                     <td class="py-2 font-medium text-slate-800">${d.nome}</td>
                     <td class="py-1.5 text-right">
-                        <input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"/>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('geral', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"/>${stepperBtn('fa-plus', `stepDay('geral', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                 </tr>
             `).join('');
@@ -1377,7 +1377,7 @@
                     <td class="py-2 font-bold text-slate-500">${d.sigla}</td>
                     <td class="py-2 font-medium text-slate-800">${d.nome}</td>
                     <td class="py-1.5 text-right">
-                        <input type="number" min="0" step="1" inputmode="numeric" data-sync="bruno-day-${idx}" oninput="handleDayChange('bruno', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition"/>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('bruno', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="bruno-day-${idx}" oninput="handleDayChange('bruno', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition"/>${stepperBtn('fa-plus', `stepDay('bruno', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                 </tr>
             `).join('');
@@ -1387,7 +1387,7 @@
                     <td class="py-2 font-bold text-slate-500">${d.sigla}</td>
                     <td class="py-2 font-medium text-slate-800">${d.nome}</td>
                     <td class="py-1.5 text-right">
-                        <input type="number" min="0" step="1" inputmode="numeric" data-sync="eu-day-${idx}" oninput="handleDayChange('eu', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"/>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('eu', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="eu-day-${idx}" oninput="handleDayChange('eu', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"/>${stepperBtn('fa-plus', `stepDay('eu', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                 </tr>
             `).join('');
@@ -1397,7 +1397,7 @@
                     <td class="py-3 px-4 font-bold text-slate-500">${d.sigla}</td>
                     <td class="py-3 px-4 font-semibold text-slate-800">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
-                        <input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-32 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('geral', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"/>${stepperBtn('fa-plus', `stepDay('geral', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                     <td id="tabGeralUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium">R$ 0,00</td>
                     <td id="tabGeralSubRow-${idx}" class="py-3 px-4 text-right font-bold text-slate-800">R$ 0,00</td>
@@ -1409,7 +1409,7 @@
                     <td class="py-3 px-4 font-bold text-slate-500">${d.sigla}</td>
                     <td class="py-3 px-4 font-semibold text-slate-800">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
-                        <input type="number" min="0" step="1" inputmode="numeric" data-sync="bruno-day-${idx}" oninput="handleDayChange('bruno', ${idx}, this.value)" onfocus="this.select()" class="w-32 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"/>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('bruno', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="bruno-day-${idx}" oninput="handleDayChange('bruno', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"/>${stepperBtn('fa-plus', `stepDay('bruno', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                     <td id="tabBrunoUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium">R$ 0,00</td>
                     <td id="tabBrunoSubRow-${idx}" class="py-3 px-4 text-right font-bold text-sky-700">R$ 0,00</td>
@@ -1421,7 +1421,7 @@
                     <td class="py-3 px-4 font-bold text-indigo-600">${d.sigla}</td>
                     <td class="py-3 px-4 font-semibold text-slate-800">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
-                        <input type="number" min="0" step="1" inputmode="numeric" data-sync="eu-day-${idx}" oninput="handleDayChange('eu', ${idx}, this.value)" onfocus="this.select()" class="w-32 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('eu', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="eu-day-${idx}" oninput="handleDayChange('eu', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"/>${stepperBtn('fa-plus', `stepDay('eu', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                     <td id="tabEuUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium">R$ 0,00</td>
                     <td id="tabEuSubRow-${idx}" class="py-3 px-4 text-right font-bold text-indigo-700">R$ 0,00</td>
@@ -1441,7 +1441,7 @@
                             <input type="text" placeholder="Nome do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="w-full font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"/>
                         </td>
                         <td class="py-1.5 px-1 text-right">
-                            <input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"/>
+                            <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
                         </td>
                         <td class="py-1.5 px-1 text-right">
                             <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-24 text-right font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"/>
@@ -1463,7 +1463,7 @@
                             <input type="text" placeholder="Descrição do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"/>
                         </td>
                         <td class="py-2.5 px-4 text-right">
-                            <input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-32 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"/>
+                            <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
                         </td>
                         <td class="py-2.5 px-4 text-right">
                             <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-32 text-right font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"/>
@@ -1728,6 +1728,41 @@
                 </tr>
             `).join('');
         }
+
+        // Botões + / − de quantidade (só admin; o "−" nunca deixa abaixo de 0).
+        // Gera um botão de passo; os botões usam data-admin-only e são
+        // mostrados/escondidos por applyRolePermissions(), como os outros
+        // controles de admin. O input digitável continua existindo.
+        function stepperBtn(icon, onclick, label) {
+            return `<button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="${onclick}" aria-label="${label}"><i class="fa-solid ${icon} text-xs"></i></button>`;
+        }
+
+        window.stepDay = function(section, dayIndex, delta) {
+            if (!isAdmin()) return;
+            const cur = parseNum(appState[section]?.days?.[dayIndex], 0);
+            const next = Math.max(0, cur + delta);
+            if (next === cur) return;
+            handleDayChange(section, dayIndex, next);
+        };
+
+        window.stepItemQty = function(index, delta) {
+            if (!isAdmin() || !appState.itens[index]) return;
+            const cur = parseNum(appState.itens[index].qty, 0);
+            const next = Math.max(0, cur + delta);
+            if (next === cur) return;
+            handleItemChange(index, 'qty', next);
+        };
+
+        window.stepPopCemQty = function(delta) {
+            if (!isAdmin()) return;
+            const cur = parseNum(appState.popCem.qty, 0);
+            const next = Math.max(0, cur + delta);
+            if (next === cur) return;
+            appState.popCem.qty = next;
+            saveLocalCache(appState);
+            scheduleFirestoreSave();
+            syncAllUI(true);
+        };
 
         window.handleDayChange = function(section, dayIndex, rawVal) {
             if (!isAdmin()) return;

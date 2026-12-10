@@ -217,7 +217,7 @@
                     <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                         <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
                     </h3>
-                    <span class="text-[11px] text-slate-400">Meta sobre o Total Consolidado (R$)</span>
+                    <span class="text-[11px] text-slate-400">Só Geral + Eu + Itens — sem Bruno e sem Pop Cem</span>
                 </div>
 
                 <div id="compareEmpty" class="mt-3 text-sm text-slate-400">
@@ -228,7 +228,7 @@
                     <div id="comparePrevLabel" class="text-xs text-slate-400"></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                         <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Consolidado</div>
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Geral + Eu + Itens</div>
                             <div class="mt-1 flex items-baseline gap-2 flex-wrap">
                                 <span id="compareTotalNow" class="text-lg font-bold text-white">R$ 0,00</span>
                                 <span class="text-xs text-slate-400">vs <span id="compareTotalPrev">R$ 0,00</span></span>
@@ -236,7 +236,7 @@
                             <div class="mt-0.5 text-sm font-semibold"><span id="compareTotalDiff">R$ 0,00</span> <span id="compareTotalPct" class="text-slate-400">(0,0%)</span></div>
                         </div>
                         <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Quantidade Líquida</div>
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Qtd. Líquida Geral + Eu + Itens</div>
                             <div class="mt-1 flex items-baseline gap-2 flex-wrap">
                                 <span id="compareQtyNow" class="text-lg font-bold text-white">0</span>
                                 <span class="text-xs text-slate-400">vs <span id="compareQtyPrev">0</span></span>
@@ -248,7 +248,7 @@
 
                 <div class="mt-4 pt-3 border-t border-slate-700/60">
                     <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal (R$)
+                        <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal (R$) — Geral + Eu + Itens
                     </label>
                     <input type="number" id="weeklyGoalInput" min="0" step="0.01" inputmode="decimal" placeholder="Ex: 5000"
                         class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
@@ -1333,6 +1333,27 @@
             };
         }
 
+        // Total (R$) e quantidade líquida só do grupo Geral + Eu + Itens,
+        // sem Bruno e sem Pop Cem. Recebe qualquer state (appState atual ou
+        // snapshot de uma semana salva); normalizeState protege contra
+        // snapshots antigos/incompletos.
+        function calculateGroupGeralEuItens(state) {
+            const s = normalizeState(state);
+            const geralBruta = s.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
+            const geralLiquida = geralBruta + parseNum(s.geral.garantia, 0);
+            const geralTotal = geralLiquida * parseNum(s.geral.unitPrice, 0);
+            const euLiquida = s.eu.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
+            const euTotal = euLiquida * parseNum(s.eu.unitPrice, 0);
+            let itensQtd = 0;
+            let itensValor = 0;
+            (Array.isArray(s.itens) ? s.itens : []).forEach(item => {
+                const q = parseNum(item.qty, 0);
+                itensQtd += q;
+                itensValor += q * parseNum(item.mult, 0);
+            });
+            return { total: geralTotal + euTotal + itensValor, qtd: geralLiquida + euLiquida + itensQtd };
+        }
+
         function buildStaticTables() {
             document.getElementById('csGeralBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
                 <tr class="hover:bg-slate-50/80 transition">
@@ -1463,16 +1484,32 @@
             const emptyEl = document.getElementById('compareEmpty');
             const contentEl = document.getElementById('compareContent');
             const prev = historyRecords.length > 0 ? historyRecords[0] : null;
+            // Grupo Geral + Eu + Itens da semana atual (sem Bruno, sem Pop Cem).
+            const nowGroup = {
+                total: calc.geral.total + calc.eu.total + calc.itens.valorTotal,
+                qtd: calc.geral.liquida + calc.eu.liquida + calc.itens.qtdTotal
+            };
             if (!prev) {
                 if (emptyEl) emptyEl.classList.remove('hidden');
                 if (contentEl) contentEl.classList.add('hidden');
             } else {
                 if (emptyEl) emptyEl.classList.add('hidden');
                 if (contentEl) contentEl.classList.remove('hidden');
-                const prevTotal = parseNum(prev.totalConsolidado, 0);
-                const prevQty = parseNum(prev.qtdLiquida, 0);
-                const totalDiff = calc.consolidado.total - prevTotal;
-                const qtyDiff = calc.consolidado.liquida - prevQty;
+                // Grupo da semana passada: usa os campos gravados no registro
+                // quando existirem; registros antigos só têm o snapshot, então
+                // recalcula a partir dele como fallback.
+                let prevGroup;
+                if (typeof prev.grupoGeralEuItensTotal === 'number' && typeof prev.grupoGeralEuItensQtd === 'number') {
+                    prevGroup = { total: parseNum(prev.grupoGeralEuItensTotal, 0), qtd: parseNum(prev.grupoGeralEuItensQtd, 0) };
+                } else if (prev.snapshot) {
+                    prevGroup = calculateGroupGeralEuItens(prev.snapshot);
+                } else {
+                    prevGroup = { total: 0, qtd: 0 };
+                }
+                const prevTotal = prevGroup.total;
+                const prevQty = prevGroup.qtd;
+                const totalDiff = nowGroup.total - prevTotal;
+                const qtyDiff = nowGroup.qtd - prevQty;
                 const setEl = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
                 const pctText = (diff, prevVal, nowVal) => {
                     if (prevVal === 0) return nowVal === 0 ? '0,0%' : '—';
@@ -1481,14 +1518,14 @@
                 };
                 const diffClass = (diff) => diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-400';
                 setEl('comparePrevLabel', `Semana passada: ${prev.referenceDate || 'Sem data'} — salva em ${prev.savedAt || ''}`);
-                setEl('compareTotalNow', formatBRL(calc.consolidado.total));
+                setEl('compareTotalNow', formatBRL(nowGroup.total));
                 setEl('compareTotalPrev', formatBRL(prevTotal));
                 setEl('compareTotalDiff', (totalDiff >= 0 ? '+' : '') + formatBRL(totalDiff));
-                setEl('compareTotalPct', `(${pctText(totalDiff, prevTotal, calc.consolidado.total)})`);
-                setEl('compareQtyNow', formatNumber(calc.consolidado.liquida));
+                setEl('compareTotalPct', `(${pctText(totalDiff, prevTotal, nowGroup.total)})`);
+                setEl('compareQtyNow', formatNumber(nowGroup.qtd));
                 setEl('compareQtyPrev', formatNumber(prevQty));
                 setEl('compareQtyDiff', (qtyDiff >= 0 ? '+' : '') + formatNumber(qtyDiff));
-                setEl('compareQtyPct', `(${pctText(qtyDiff, prevQty, calc.consolidado.liquida)})`);
+                setEl('compareQtyPct', `(${pctText(qtyDiff, prevQty, nowGroup.qtd)})`);
                 const diffEl = document.getElementById('compareTotalDiff');
                 if (diffEl) diffEl.className = diffClass(totalDiff);
                 const pctEl = document.getElementById('compareTotalPct');
@@ -1508,7 +1545,7 @@
             } else {
                 if (goalEmptyEl) goalEmptyEl.classList.add('hidden');
                 if (goalContentEl) goalContentEl.classList.remove('hidden');
-                const total = calc.consolidado.total;
+                const total = nowGroup.total;
                 const pct = (total / goal) * 100;
                 const bar = document.getElementById('goalBar');
                 if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
@@ -1800,12 +1837,15 @@
             const calc = calculateAll();
             const now = new Date();
             const id = String(Date.now());
+            const grupo = calculateGroupGeralEuItens(appState);
             const record = {
                 savedAtMs: Date.now(),
                 savedAt: now.toLocaleString('pt-BR'),
                 referenceDate: appState.referenceDate || `Semana ${now.toLocaleDateString('pt-BR')}`,
                 totalConsolidado: calc.consolidado.total,
                 qtdLiquida: calc.consolidado.liquida,
+                grupoGeralEuItensTotal: grupo.total,
+                grupoGeralEuItensQtd: grupo.qtd,
                 snapshot: JSON.parse(JSON.stringify(appState))
             };
             await setDoc(doc(db, 'adminHistory', id), record);

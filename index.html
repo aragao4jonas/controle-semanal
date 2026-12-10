@@ -49,6 +49,24 @@
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+    <!-- Splash própria: foto da moto em tela cheia enquanto o app carrega -->
+    <div id="splashScreen" class="fixed inset-0 z-[60] bg-slate-950 transition-opacity duration-500">
+        <img src="./icon-512.png" alt="Controle Semanal" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent px-6 pb-10 pt-24 text-center">
+            <h1 class="text-2xl font-extrabold text-white tracking-wide">Controle Semanal</h1>
+            <p class="text-sm text-slate-300 mt-1">Carregando...</p>
+        </div>
+    </div>
+    <script>
+        // Segurança: se o módulo principal não carregar, a splash some sozinha.
+        setTimeout(function () {
+            var s = document.getElementById('splashScreen');
+            if (s && !s.classList.contains('hidden')) {
+                s.classList.add('opacity-0');
+                setTimeout(function () { s.classList.add('hidden'); }, 550);
+            }
+        }, 4500);
+    </script>
 
     <!-- Toast -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -191,9 +209,10 @@
                 <div data-role-kpi="admin" class="hidden col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-xl p-3 border border-emerald-500/40 shadow-sm">
                     <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Geral + Eu + Itens</div>
                     <div id="kpiGrupoGeralEuItens" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
+                    <div class="text-[10px] text-emerald-100/80">inclui Pop100 (Eu)</div>
                 </div>
                 <div data-role-kpi="both" class="col-span-2 sm:col-span-1 bg-gradient-to-br from-sky-600 to-sky-700 rounded-xl p-3 border border-sky-500/40 shadow-sm">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Bruno + Pop Cem</div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Bruno + Pop100</div>
                     <div id="kpiGrupoBrunoPopCem" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
                 </div>
                 <div data-role-kpi="admin" class="hidden bg-slate-800/80 rounded-xl p-3 border border-slate-700/80">
@@ -213,7 +232,7 @@
                     <div id="kpiTotalItens" class="text-lg font-bold text-amber-400 mt-1">R$ 0,00</div>
                 </div>
                 <div data-role-kpi="both" class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/80">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Pop Cem</div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Pop100</div>
                     <div id="kpiTotalPopCem" class="text-lg font-bold text-teal-400 mt-1">R$ 0,00</div>
                 </div>
             </div>
@@ -224,7 +243,7 @@
                     <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                         <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
                     </h3>
-                    <span class="text-[11px] text-slate-400">Só Geral + Eu + Itens — sem Bruno e sem Pop Cem</span>
+                    <span class="text-[11px] text-slate-400">Inclui o Pop100 feito por Eu — sem Bruno</span>
                 </div>
 
                 <div id="compareEmpty" class="mt-3 text-sm text-slate-400">
@@ -255,7 +274,7 @@
 
                 <div class="mt-4 pt-3 border-t border-slate-700/60">
                     <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal (R$) — Geral + Eu + Itens
+                        <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal (R$) — Geral + Eu + Itens + Pop100 (Eu)
                     </label>
                     <input type="number" id="weeklyGoalInput" min="0" step="0.01" inputmode="decimal" placeholder="Ex: 5000"
                         class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
@@ -294,7 +313,7 @@
                         <i class="fa-solid fa-boxes-stacked"></i> 5. Itens
                     </button>
                     <button data-tab="pop-cem" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-bolt"></i> 6. Pop Cem
+                        <i class="fa-solid fa-bolt"></i> 6. Pop100
                     </button>
                     <button data-tab="resumo-geral" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-chart-pie"></i> 7. Resumo Geral
@@ -303,7 +322,7 @@
                         <i class="fa-solid fa-calculator"></i> 8. Geral + Eu + Itens
                     </button>
                     <button data-tab="grupo-bruno-popcem" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-users"></i> 9. Bruno + Pop Cem
+                        <i class="fa-solid fa-users"></i> 9. Bruno + Pop100
                     </button>
                 </div>
             </div>
@@ -498,7 +517,7 @@
                         <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <i class="fa-solid fa-bolt text-teal-400"></i>
-                                <h3 class="font-bold text-base tracking-wide">POP CEM</h3>
+                                <h3 class="font-bold text-base tracking-wide">POP100</h3>
                             </div>
                             <span class="text-xs font-medium text-teal-200 bg-slate-700 px-2.5 py-1 rounded-lg">Item Especial</span>
                         </div>
@@ -509,8 +528,11 @@
                                     <input type="text" id="csPopCemNameInput" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/>
                                 </div>
                                 <div class="col-span-6 sm:col-span-4">
-                                    <label for="csPopCemQtdInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Qtd. Produzidas</label>
-                                    <div class="flex items-center gap-1"><button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="stepPopCemQty(-1)" aria-label="Diminuir quantidade"><i class="fa-solid fa-minus text-xs"></i></button><input type="number" id="csPopCemQtdInput" min="0" step="1" inputmode="numeric" class="flex-1 min-w-0 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/><button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="stepPopCemQty(1)" aria-label="Aumentar quantidade"><i class="fa-solid fa-plus text-xs"></i></button></div>
+                                    <span class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Por dia — Bruno • Eu</span>
+                                    <div class="text-sm text-slate-700">Bruno <strong id="csPopCemBrunoVal" class="text-sky-700">R$ 0,00</strong> • Eu <strong id="csPopCemEuVal" class="text-indigo-700">R$ 0,00</strong></div>
+                                    <button type="button" data-admin-only class="hidden mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" onclick="switchTab('pop-cem')">
+                                        <i class="fa-solid fa-calendar-days"></i> Editar por dia
+                                    </button>
                                 </div>
                                 <div class="col-span-6 sm:col-span-4">
                                     <label for="csPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Multiplicador</label>
@@ -518,7 +540,7 @@
                                 </div>
                             </div>
                             <div class="flex justify-between items-center bg-teal-50 border border-teal-200 rounded-xl px-4 py-2.5">
-                                <span class="font-extrabold text-teal-950 text-xs uppercase tracking-wider">TOTAL POP CEM</span>
+                                <span class="font-extrabold text-teal-950 text-xs uppercase tracking-wider">TOTAL POP100</span>
                                 <span id="csPopCemTotal" class="font-extrabold text-teal-700 text-lg">R$ 0,00</span>
                             </div>
                         </div>
@@ -552,7 +574,7 @@
                                 <span id="csResItensVal" class="font-bold text-amber-400">R$ 0,00</span>
                             </div>
                             <div class="flex justify-between items-center py-1">
-                                <span class="text-slate-300">Pop Cem (<span id="csResPopQtd" class="text-slate-400">0</span>)</span>
+                                <span class="text-slate-300">Pop100 (<span id="csResPopQtd" class="text-slate-400">0</span>)</span>
                                 <span id="csResPopVal" class="font-bold text-teal-400">R$ 0,00</span>
                             </div>
                         </div>
@@ -742,42 +764,54 @@
                 <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-bolt text-teal-400"></i> Aba 6: POP CEM — Apuração Específica
+                            <i class="fa-solid fa-bolt text-teal-400"></i> Aba 6: POP100 — Apuração Específica
                         </h2>
-                        <p class="text-xs text-slate-300 mt-0.5">Total Pop Cem = Qtd. Produzidas × Multiplicador.</p>
+                        <p class="text-xs text-slate-300 mt-0.5">Total do dia = Qtd. × Multiplicador — escolha quem fez cada dia.</p>
                     </div>
                 </div>
-                <div class="p-6 overflow-x-auto">
-                    <table class="w-full text-sm min-w-[560px]">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">
-                                <th class="py-3 px-4 text-left rounded-l-xl">Item</th>
-                                <th class="py-3 px-4 text-right w-44">Qtd. Produzidas</th>
-                                <th class="py-3 px-4 text-right w-44">Multiplicador (R$)</th>
-                                <th class="py-3 px-4 text-right rounded-r-xl w-44">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200">
-                            <tr>
-                                <td class="py-4 px-4">
-                                    <input type="text" id="tabPopCemNameInput" class="w-full font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
-                                </td>
-                                <td class="py-4 px-4 text-right">
-                                    <div class="flex items-center gap-1 justify-end"><button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="stepPopCemQty(-1)" aria-label="Diminuir quantidade"><i class="fa-solid fa-minus text-xs"></i></button><input type="number" id="tabPopCemQtdInput" min="0" step="1" inputmode="numeric" class="flex-1 min-w-0 text-right font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/><button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="stepPopCemQty(1)" aria-label="Aumentar quantidade"><i class="fa-solid fa-plus text-xs"></i></button></div>
-                                </td>
-                                <td class="py-4 px-4 text-right">
-                                    <input type="number" id="tabPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
-                                </td>
-                                <td id="tabPopCemRowTotal" class="py-4 px-4 text-right font-extrabold text-slate-900 text-base">R$ 0,00</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr class="bg-teal-50 border-t-2 border-teal-200 font-extrabold text-slate-900">
-                                <td colspan="3" class="py-4 px-4 text-teal-950 uppercase text-xs tracking-wider">TOTAL POP CEM</td>
-                                <td id="tabPopCemTotal" class="py-4 px-4 text-right text-lg text-teal-700">R$ 0,00</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Item</label>
+                            <input type="text" id="tabPopCemNameInput" class="w-full font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                        </div>
+                        <div>
+                            <label for="tabPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Multiplicador (R$)</label>
+                            <input type="number" id="tabPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500">Total do dia = Qtd. × Multiplicador. Escolha quem fez cada dia: o valor soma no total dessa pessoa.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm min-w-[560px]">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-4 text-left rounded-l-xl" colspan="2">Dia</th>
+                                    <th class="py-3 px-4 text-right">Qtd.</th>
+                                    <th class="py-3 px-4 text-center">Quem fez</th>
+                                    <th class="py-3 px-4 text-right rounded-r-xl">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabPopCemBody" class="divide-y divide-slate-200"></tbody>
+                            <tfoot>
+                                <tr class="bg-sky-50 border-t-2 border-sky-200 font-extrabold text-slate-900">
+                                    <td colspan="2" class="py-3 px-4 text-sky-950 uppercase text-xs tracking-wider">Bruno</td>
+                                    <td id="tabPopCemBrunoQty" class="py-3 px-4 text-right text-sm font-semibold">0</td>
+                                    <td></td>
+                                    <td id="tabPopCemBrunoTotal" class="py-3 px-4 text-right text-sky-700">R$ 0,00</td>
+                                </tr>
+                                <tr class="bg-indigo-50 border-t border-indigo-200 font-extrabold text-slate-900">
+                                    <td colspan="2" class="py-3 px-4 text-indigo-950 uppercase text-xs tracking-wider">Eu</td>
+                                    <td id="tabPopCemEuQty" class="py-3 px-4 text-right text-sm font-semibold">0</td>
+                                    <td></td>
+                                    <td id="tabPopCemEuTotal" class="py-3 px-4 text-right text-indigo-700">R$ 0,00</td>
+                                </tr>
+                                <tr class="bg-teal-50 border-t-2 border-teal-200 font-extrabold text-slate-900">
+                                    <td colspan="4" class="py-4 px-4 text-teal-950 uppercase text-xs tracking-wider">Total Pop100</td>
+                                    <td id="tabPopCemTotal" class="py-4 px-4 text-right text-lg text-teal-700">R$ 0,00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
@@ -815,9 +849,10 @@
                 <div class="rounded-2xl bg-emerald-600 text-white p-5 shadow-sm">
                     <div class="text-xs font-bold uppercase tracking-wider text-emerald-100">Geral + Eu + Itens</div>
                     <div id="rgGrupoGeralEuItens" class="text-3xl font-extrabold mt-2">R$ 0,00</div>
+                    <div class="text-[11px] text-emerald-100/80 mt-1">inclui Pop100 (Eu)</div>
                 </div>
                 <div class="rounded-2xl bg-sky-600 text-white p-5 shadow-sm">
-                    <div class="text-xs font-bold uppercase tracking-wider text-sky-100">Bruno + Pop Cem</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-sky-100">Bruno + Pop100</div>
                     <div id="rgGrupoBrunoPopCem" class="text-3xl font-extrabold mt-2">R$ 0,00</div>
                 </div>
             </div>
@@ -848,11 +883,13 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="bg-slate-900 text-white px-6 py-4">
                     <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-calculator text-emerald-400"></i> Total Geral + Eu + Itens</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">Inclui o Pop100 feito por Eu — o feito pelo Bruno soma no grupo Bruno + Pop100.</p>
                 </div>
-                <div class="p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4"><div class="text-xs font-bold uppercase text-emerald-800">Geral</div><div id="grupoGeralValor" class="text-2xl font-extrabold text-emerald-700 mt-2">R$ 0,00</div></div>
                     <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4"><div class="text-xs font-bold uppercase text-indigo-800">Eu</div><div id="grupoEuValor" class="text-2xl font-extrabold text-indigo-700 mt-2">R$ 0,00</div></div>
                     <div class="rounded-xl bg-amber-50 border border-amber-200 p-4"><div class="text-xs font-bold uppercase text-amber-800">Itens</div><div id="grupoItensValor" class="text-2xl font-extrabold text-amber-700 mt-2">R$ 0,00</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop100 (Eu)</div><div id="grupoPopCemEuValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div></div>
                 </div>
                 <div class="px-6 pb-6"><div class="rounded-xl bg-emerald-600 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span class="text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoGeralEuItensTotal" class="text-3xl font-extrabold">R$ 0,00</span></div></div>
             </div>
@@ -862,11 +899,11 @@
         <section id="tab-grupo-bruno-popcem" class="tab-panel hidden space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="bg-slate-900 text-white px-6 py-4">
-                    <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-users text-sky-400"></i> Bruno + Pop Cem</h2>
+                    <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-users text-sky-400"></i> Bruno + Pop100</h2>
                 </div>
                 <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="rounded-xl bg-sky-50 border border-sky-200 p-4"><div class="text-xs font-bold uppercase text-sky-800">Bruno</div><div id="grupoBrunoValor" class="text-2xl font-extrabold text-sky-700 mt-2">R$ 0,00</div></div>
-                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop Cem</div><div id="grupoPopCemValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop100 (Bruno)</div><div id="grupoPopCemValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div></div>
                 </div>
                 <div class="px-6 pb-6"><div class="rounded-xl bg-sky-600 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span class="text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoBrunoPopCemTotal" class="text-3xl font-extrabold">R$ 0,00</span></div></div>
             </div>
@@ -956,7 +993,7 @@
                     { name: '', qty: 0, mult: 0 },
                     { name: '', qty: 0, mult: 0 }
                 ],
-                popCem: { name: 'Pop Cem', qty: 0, mult: 1 }
+                popCem: { name: 'Pop100', days: [0, 0, 0, 0, 0, 0], owners: ['bruno', 'bruno', 'bruno', 'bruno', 'bruno', 'bruno'], mult: 1 }
             };
         }
 
@@ -964,6 +1001,36 @@
             if (val === '' || val === null || val === undefined) return fallback;
             const n = Number(val);
             return Number.isFinite(n) ? n : fallback;
+        }
+
+        // Normaliza o Pop100 (novo nome do antigo "Pop Cem"): dias da
+        // semana + dono de cada dia ('bruno' ou 'eu'). Migra o formato
+        // antigo (qty único): a quantidade vai para a segunda-feira,
+        // atribuída ao Bruno, preservando o total e a atribuição histórica.
+        function normalizePopCem(parsedPop, defPop) {
+            const name = parsedPop?.name === 'Pop Cem' || !parsedPop?.name ? 'Pop100' : String(parsedPop.name);
+            const mult = parseNum(parsedPop?.mult, defPop.mult);
+            if (Array.isArray(parsedPop?.days) && parsedPop.days.length === 6) {
+                return {
+                    name,
+                    days: parsedPop.days.map(v => parseNum(v, 0)),
+                    owners: parsedPop.days.map((_, i) => {
+                        const o = Array.isArray(parsedPop?.owners) ? parsedPop.owners[i] : null;
+                        return o === 'eu' ? 'eu' : 'bruno';
+                    }),
+                    mult
+                };
+            }
+            const oldQty = parseNum(parsedPop?.qty, 0);
+            return { name, days: [oldQty, 0, 0, 0, 0, 0], owners: ['bruno', 'bruno', 'bruno', 'bruno', 'bruno', 'bruno'], mult };
+        }
+
+        // Cópia do Pop100 só com os dias do Bruno — é o que o Bruno vê
+        // (brunoView / brunoHistory). Os dias do "Eu" vão zerados.
+        function brunoPopCem(pop) {
+            const n = normalizePopCem(pop, getInitialDefaultState().popCem);
+            n.days = n.days.map((q, i) => (n.owners[i] === 'eu' ? 0 : q));
+            return n;
         }
 
         function normalizeState(parsed) {
@@ -997,11 +1064,7 @@
                         mult: parseNum(it?.mult, 0)
                     }))
                     : def.itens.map(it => ({ ...it })),
-                popCem: {
-                    name: String(parsed?.popCem?.name ?? def.popCem.name),
-                    qty: parseNum(parsed?.popCem?.qty, def.popCem.qty),
-                    mult: parseNum(parsed?.popCem?.mult, def.popCem.mult)
-                }
+                popCem: normalizePopCem(parsed?.popCem, def.popCem)
             };
         }
 
@@ -1087,7 +1150,7 @@
                 editorActions.classList.remove('hidden');
             } else {
                 roleBadge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30';
-                roleBadge.innerHTML = '<i class="fa-solid fa-eye"></i> Visualizador (Bruno / Pop Cem)';
+                roleBadge.innerHTML = '<i class="fa-solid fa-eye"></i> Visualizador (Bruno / Pop100)';
                 editorActions.classList.add('hidden');
             }
 
@@ -1097,6 +1160,10 @@
 
             document.querySelectorAll('[data-admin-only]').forEach(el => {
                 el.classList.toggle('hidden', !admin);
+            });
+
+            document.querySelectorAll('[data-viewer-only]').forEach(el => {
+                el.classList.toggle('hidden', admin);
             });
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1130,7 +1197,7 @@
                 const brunoPayload = {
                     referenceDate: appState.referenceDate,
                     bruno: JSON.parse(JSON.stringify(appState.bruno)),
-                    popCem: JSON.parse(JSON.stringify(appState.popCem)),
+                    popCem: brunoPopCem(appState.popCem),
                     updatedAt: Date.now()
                 };
                 await Promise.all([
@@ -1232,7 +1299,21 @@
             }
         }
 
+        // Splash própria com a foto da moto em tela cheia: some com fade
+        // quando o login é resolvido, ou após 4s no máximo (segurança).
+        let splashHidden = false;
+        function hideSplashScreen() {
+            if (splashHidden) return;
+            splashHidden = true;
+            const splash = document.getElementById('splashScreen');
+            if (!splash) return;
+            splash.classList.add('opacity-0');
+            setTimeout(() => splash.classList.add('hidden'), 550);
+        }
+        setTimeout(hideSplashScreen, 4000);
+
         onAuthStateChanged(auth, (user) => {
+            hideSplashScreen();
             const authGate = document.getElementById('authGate');
             const errEl = document.getElementById('authErrorMsg');
 
@@ -1321,8 +1402,15 @@
                 return { ...item, qty: q, mult: m, total: sub };
             });
 
-            const popQty = parseNum(appState.popCem.qty, 0);
             const popMult = parseNum(appState.popCem.mult, 0);
+            const popDays = (Array.isArray(appState.popCem.days) ? appState.popCem.days : []).map(v => parseNum(v, 0));
+            const popOwners = (Array.isArray(appState.popCem.owners) ? appState.popCem.owners : []).map(o => o === 'eu' ? 'eu' : 'bruno');
+            let popBrunoQty = 0;
+            let popEuQty = 0;
+            popDays.forEach((q, i) => { if (popOwners[i] === 'eu') popEuQty += q; else popBrunoQty += q; });
+            const popQty = popBrunoQty + popEuQty;
+            const popBrunoTotal = popBrunoQty * popMult;
+            const popEuTotal = popEuQty * popMult;
             const popTotal = popQty * popMult;
 
             const consolidadoBruta = geralBruta + brunoBruta + euBruta + itensQtdTotal + popQty;
@@ -1335,15 +1423,15 @@
                 bruno: { bruta: brunoBruta, deducao: 0, liquida: brunoLiquida, unit: brunoUnit, total: brunoTotal },
                 eu: { bruta: euBruta, deducao: 0, liquida: euLiquida, unit: euUnit, total: euTotal },
                 itens: { rows: itensRows, qtdTotal: itensQtdTotal, valorTotal: itensValorTotal },
-                popCem: { qty: popQty, mult: popMult, total: popTotal },
+                popCem: { qty: popQty, mult: popMult, total: popTotal, bruno: { qty: popBrunoQty, total: popBrunoTotal }, eu: { qty: popEuQty, total: popEuTotal } },
                 consolidado: { bruta: consolidadoBruta, deducao: consolidadoDeducao, liquida: consolidadoLiquida, total: consolidadoTotal }
             };
         }
 
-        // Total (R$) e quantidade líquida só do grupo Geral + Eu + Itens,
-        // sem Bruno e sem Pop Cem. Recebe qualquer state (appState atual ou
-        // snapshot de uma semana salva); normalizeState protege contra
-        // snapshots antigos/incompletos.
+        // Total (R$) e quantidade líquida do grupo Geral + Eu + Itens +
+        // Pop100 (Eu): sem Bruno e sem o Pop100 feito pelo Bruno. Recebe
+        // qualquer state (appState atual ou snapshot de uma semana salva);
+        // normalizeState protege contra snapshots antigos/incompletos.
         function calculateGroupGeralEuItens(state) {
             const s = normalizeState(state);
             const geralBruta = s.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
@@ -1358,7 +1446,14 @@
                 itensQtd += q;
                 itensValor += q * parseNum(item.mult, 0);
             });
-            return { total: geralTotal + euTotal + itensValor, qtd: geralLiquida + euLiquida + itensQtd };
+            // Pop100 feito por "Eu" soma neste grupo; o feito pelo Bruno
+            // soma no grupo Bruno + Pop100.
+            let popEuQtd = 0;
+            (Array.isArray(s.popCem.days) ? s.popCem.days : []).forEach((v, i) => {
+                if (Array.isArray(s.popCem.owners) && s.popCem.owners[i] === 'eu') popEuQtd += parseNum(v, 0);
+            });
+            const popEuTotal = popEuQtd * parseNum(s.popCem.mult, 0);
+            return { total: geralTotal + euTotal + itensValor + popEuTotal, qtd: geralLiquida + euLiquida + itensQtd + popEuQtd };
         }
 
         function buildStaticTables() {
@@ -1427,6 +1522,56 @@
                     <td id="tabEuSubRow-${idx}" class="py-3 px-4 text-right font-bold text-indigo-700">R$ 0,00</td>
                 </tr>
             `).join('');
+
+            buildPopCemTable();
+        }
+
+        // Tabela do Pop100 por dia (segunda a sábado), com quantidade e
+        // dono de cada dia. Os botões de dono usam data-admin-only (só o
+        // admin os vê); para o visualizador aparece só o nome de quem fez.
+        function buildPopCemTable() {
+            const body = document.getElementById('tabPopCemBody');
+            if (!body) return;
+            body.innerHTML = DAYS_OF_WEEK.map((d, idx) => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-4 font-bold text-slate-500">${d.sigla}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${d.nome}</td>
+                    <td class="py-2.5 px-4 text-right">
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepPopCemDay(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="popcem-day-${idx}" oninput="handlePopCemDayChange(${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"/>${stepperBtn('fa-plus', `stepPopCemDay(${idx}, 1)`, 'Aumentar quantidade')}</div>
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <div class="inline-flex gap-1" data-popcem-owner="${idx}">
+                            <button type="button" data-admin-only data-owner="eu" class="hidden shrink-0 px-2.5 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer" onclick="setPopCemOwner(${idx}, 'eu')">Eu</button>
+                            <button type="button" data-admin-only data-owner="bruno" class="hidden shrink-0 px-2.5 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer" onclick="setPopCemOwner(${idx}, 'bruno')">Bruno</button>
+                        </div>
+                        <span data-viewer-only data-popcem-owner-label="${idx}" class="text-sm font-semibold text-slate-700">Bruno</span>
+                    </td>
+                    <td id="tabPopCemSub-${idx}" class="py-3 px-4 text-right font-bold text-slate-800">R$ 0,00</td>
+                </tr>
+            `).join('');
+        }
+
+        // Destaca o botão do dono ativo de cada dia do Pop100 e atualiza o
+        // rótulo visto pelo visualizador. Só mexe nas classes de cor — o
+        // 'hidden' dos botões continua sob controle de applyRolePermissions.
+        function syncPopCemOwnerButtons() {
+            appState.popCem.owners.forEach((owner, idx) => {
+                document.querySelectorAll(`[data-popcem-owner="${idx}"] button`).forEach(btn => {
+                    const isActive = btn.dataset.owner === owner;
+                    const isEu = btn.dataset.owner === 'eu';
+                    btn.classList.toggle('bg-indigo-600', isActive && isEu);
+                    btn.classList.toggle('border-indigo-600', isActive && isEu);
+                    btn.classList.toggle('bg-sky-600', isActive && !isEu);
+                    btn.classList.toggle('border-sky-600', isActive && !isEu);
+                    btn.classList.toggle('text-white', isActive);
+                    btn.classList.toggle('bg-white', !isActive);
+                    btn.classList.toggle('text-slate-500', !isActive);
+                    btn.classList.toggle('border-slate-300', !isActive);
+                });
+                document.querySelectorAll(`[data-popcem-owner-label="${idx}"]`).forEach(el => {
+                    el.textContent = owner === 'eu' ? 'Eu' : 'Bruno';
+                });
+            });
         }
 
         function renderItensTables() {
@@ -1491,10 +1636,11 @@
             const emptyEl = document.getElementById('compareEmpty');
             const contentEl = document.getElementById('compareContent');
             const prev = historyRecords.length > 0 ? historyRecords[0] : null;
-            // Grupo Geral + Eu + Itens da semana atual (sem Bruno, sem Pop Cem).
+            // Grupo Geral + Eu + Itens + Pop100 (Eu) da semana atual
+            // (sem Bruno e sem o Pop100 feito pelo Bruno).
             const nowGroup = {
-                total: calc.geral.total + calc.eu.total + calc.itens.valorTotal,
-                qtd: calc.geral.liquida + calc.eu.liquida + calc.itens.qtdTotal
+                total: calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total,
+                qtd: calc.geral.liquida + calc.eu.liquida + calc.itens.qtdTotal + calc.popCem.eu.qty
             };
             if (!prev) {
                 if (emptyEl) emptyEl.classList.remove('hidden');
@@ -1588,6 +1734,12 @@
                 });
             });
 
+            appState.popCem.days.forEach((val, idx) => {
+                document.querySelectorAll(`[data-sync="popcem-day-${idx}"]`).forEach(input => {
+                    if (!skipActiveElement || activeEl !== input) input.value = val;
+                });
+            });
+
             ['csGeralGarantiaInput', 'tabGeralGarantiaInput'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el && (!skipActiveElement || activeEl !== el)) el.value = appState.geral.garantia;
@@ -1607,10 +1759,6 @@
             ['csPopCemNameInput', 'tabPopCemNameInput'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el && (!skipActiveElement || activeEl !== el)) el.value = appState.popCem.name;
-            });
-            ['csPopCemQtdInput', 'tabPopCemQtdInput'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el && (!skipActiveElement || activeEl !== el)) el.value = appState.popCem.qty;
             });
             ['csPopCemMultInput', 'tabPopCemMultInput'].forEach(id => {
                 const el = document.getElementById(id);
@@ -1649,6 +1797,8 @@
             document.getElementById('csItensQtdTotal').textContent = formatNumber(calc.itens.qtdTotal);
             document.getElementById('csItensValorTotal').textContent = formatBRL(calc.itens.valorTotal);
             document.getElementById('csPopCemTotal').textContent = formatBRL(calc.popCem.total);
+            document.getElementById('csPopCemBrunoVal').textContent = formatBRL(calc.popCem.bruno.total);
+            document.getElementById('csPopCemEuVal').textContent = formatBRL(calc.popCem.eu.total);
 
             document.getElementById('csResGeralQtd').textContent = formatNumber(calc.geral.liquida);
             document.getElementById('csResGeralVal').textContent = formatBRL(calc.geral.total);
@@ -1669,6 +1819,7 @@
                 document.getElementById(`tabBrunoSubRow-${idx}`).textContent = formatBRL(parseNum(appState.bruno.days[idx], 0) * calc.bruno.unit);
                 document.getElementById(`tabEuUnitRow-${idx}`).textContent = formatBRL(calc.eu.unit);
                 document.getElementById(`tabEuSubRow-${idx}`).textContent = formatBRL(parseNum(appState.eu.days[idx], 0) * calc.eu.unit);
+                document.getElementById(`tabPopCemSub-${idx}`).textContent = formatBRL(parseNum(appState.popCem.days[idx], 0) * calc.popCem.mult);
             });
 
             document.getElementById('tabGeralBruta').textContent = formatNumber(calc.geral.bruta);
@@ -1682,24 +1833,29 @@
             document.getElementById('tabEuTotal').textContent = formatBRL(calc.eu.total);
             document.getElementById('tabItensQtdTotal').textContent = formatNumber(calc.itens.qtdTotal);
             document.getElementById('tabItensValorTotal').textContent = formatBRL(calc.itens.valorTotal);
-            document.getElementById('tabPopCemRowTotal').textContent = formatBRL(calc.popCem.total);
+            document.getElementById('tabPopCemBrunoQty').textContent = formatNumber(calc.popCem.bruno.qty);
+            document.getElementById('tabPopCemBrunoTotal').textContent = formatBRL(calc.popCem.bruno.total);
+            document.getElementById('tabPopCemEuQty').textContent = formatNumber(calc.popCem.eu.qty);
+            document.getElementById('tabPopCemEuTotal').textContent = formatBRL(calc.popCem.eu.total);
             document.getElementById('tabPopCemTotal').textContent = formatBRL(calc.popCem.total);
 
-            const grupoGeralEuItens = calc.geral.total + calc.eu.total + calc.itens.valorTotal;
-            const grupoBrunoPopCem = calc.bruno.total + calc.popCem.total;
+            const grupoGeralEuItens = calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total;
+            const grupoBrunoPopCem = calc.bruno.total + calc.popCem.bruno.total;
             document.getElementById('grupoGeralValor').textContent = formatBRL(calc.geral.total);
             document.getElementById('grupoEuValor').textContent = formatBRL(calc.eu.total);
             document.getElementById('grupoItensValor').textContent = formatBRL(calc.itens.valorTotal);
+            document.getElementById('grupoPopCemEuValor').textContent = formatBRL(calc.popCem.eu.total);
             document.getElementById('grupoGeralEuItensTotal').textContent = formatBRL(grupoGeralEuItens);
             document.getElementById('kpiGrupoGeralEuItens').textContent = formatBRL(grupoGeralEuItens);
             document.getElementById('rgGrupoGeralEuItens').textContent = formatBRL(grupoGeralEuItens);
             document.getElementById('grupoBrunoValor').textContent = formatBRL(calc.bruno.total);
-            document.getElementById('grupoPopCemValor').textContent = formatBRL(calc.popCem.total);
+            document.getElementById('grupoPopCemValor').textContent = formatBRL(calc.popCem.bruno.total);
             document.getElementById('grupoBrunoPopCemTotal').textContent = formatBRL(grupoBrunoPopCem);
             document.getElementById('kpiGrupoBrunoPopCem').textContent = formatBRL(grupoBrunoPopCem);
             document.getElementById('rgGrupoBrunoPopCem').textContent = formatBRL(grupoBrunoPopCem);
 
             renderResumoGeralTable(calc);
+            syncPopCemOwnerButtons();
             if (activeTab === 'resumo-geral' && isAdmin()) updateCharts(calc);
             updateHistoryBadge();
             updateCompareAndGoal(calc);
@@ -1712,7 +1868,8 @@
                 { label: `Bruno (× ${formatBRL(calc.bruno.unit)})`, badgeColor: 'bg-sky-100 text-sky-800', bruta: calc.bruno.bruta, deducao: 0, liquida: calc.bruno.liquida, total: calc.bruno.total, tabTarget: 'bruno' },
                 { label: `Eu (× ${formatBRL(calc.eu.unit)})`, badgeColor: 'bg-indigo-100 text-indigo-800', bruta: calc.eu.bruta, deducao: 0, liquida: calc.eu.liquida, total: calc.eu.total, tabTarget: 'eu' },
                 { label: 'Itens Diferentes', badgeColor: 'bg-amber-100 text-amber-800', bruta: calc.itens.qtdTotal, deducao: 0, liquida: calc.itens.qtdTotal, total: calc.itens.valorTotal, tabTarget: 'itens' },
-                { label: `Pop Cem (× ${formatNumber(calc.popCem.mult)})`, badgeColor: 'bg-teal-100 text-teal-800', bruta: calc.popCem.qty, deducao: 0, liquida: calc.popCem.qty, total: calc.popCem.total, tabTarget: 'pop-cem' }
+                { label: `Pop100 — Bruno (× ${formatNumber(calc.popCem.mult)})`, badgeColor: 'bg-sky-100 text-sky-800', bruta: calc.popCem.bruno.qty, deducao: 0, liquida: calc.popCem.bruno.qty, total: calc.popCem.bruno.total, tabTarget: 'pop-cem' },
+                { label: `Pop100 — Eu (× ${formatNumber(calc.popCem.mult)})`, badgeColor: 'bg-indigo-100 text-indigo-800', bruta: calc.popCem.eu.qty, deducao: 0, liquida: calc.popCem.eu.qty, total: calc.popCem.eu.total, tabTarget: 'pop-cem' }
             ];
             tbody.innerHTML = rows.map(r => `
                 <tr class="hover:bg-slate-50 transition">
@@ -1753,12 +1910,26 @@
             handleItemChange(index, 'qty', next);
         };
 
-        window.stepPopCemQty = function(delta) {
+        window.handlePopCemDayChange = function(dayIndex, rawVal) {
             if (!isAdmin()) return;
-            const cur = parseNum(appState.popCem.qty, 0);
+            appState.popCem.days[dayIndex] = parseNum(rawVal, 0);
+            saveLocalCache(appState);
+            scheduleFirestoreSave();
+            syncAllUI(true);
+        };
+
+        window.stepPopCemDay = function(dayIndex, delta) {
+            if (!isAdmin()) return;
+            const cur = parseNum(appState.popCem.days[dayIndex], 0);
             const next = Math.max(0, cur + delta);
             if (next === cur) return;
-            appState.popCem.qty = next;
+            handlePopCemDayChange(dayIndex, next);
+        };
+
+        window.setPopCemOwner = function(dayIndex, owner) {
+            if (!isAdmin()) return;
+            if (owner !== 'eu' && owner !== 'bruno') return;
+            appState.popCem.owners[dayIndex] = owner;
             saveLocalCache(appState);
             scheduleFirestoreSave();
             syncAllUI(true);
@@ -1827,7 +1998,7 @@
             const revData = [
                 Math.max(0, calc.geral.total), Math.max(0, calc.bruno.total),
                 Math.max(0, calc.eu.total), Math.max(0, calc.itens.valorTotal),
-                Math.max(0, calc.popCem.total)
+                Math.max(0, calc.popCem.bruno.total), Math.max(0, calc.popCem.eu.total)
             ];
 
             if (revenueChartInstance) {
@@ -1837,8 +2008,8 @@
                 revenueChartInstance = new Chart(revCtx, {
                     type: 'doughnut',
                     data: {
-                        labels: ['Geral', 'Bruno', 'Eu', 'Itens Diferentes', 'Pop Cem'],
-                        datasets: [{ data: revData, backgroundColor: ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#14b8a6'], borderWidth: 2, borderColor: '#ffffff' }]
+                        labels: ['Geral', 'Bruno', 'Eu', 'Itens Diferentes', 'Pop100 — Bruno', 'Pop100 — Eu'],
+                        datasets: [{ data: revData, backgroundColor: ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#14b8a6', '#2dd4bf'], borderWidth: 2, borderColor: '#ffffff' }]
                     },
                     options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
                 });
@@ -1896,7 +2067,7 @@
                 savedAt: record.savedAt,
                 referenceDate: record.referenceDate,
                 bruno: record.snapshot.bruno,
-                popCem: record.snapshot.popCem
+                popCem: brunoPopCem(record.snapshot.popCem)
             });
             return record;
         }
@@ -1980,7 +2151,9 @@
                 ['TOTAL BRUNO', calc.bruno.total.toFixed(2).replace('.', ',')].join(sep),
                 ['TOTAL EU', calc.eu.total.toFixed(2).replace('.', ',')].join(sep),
                 ['TOTAL ITENS', calc.itens.valorTotal.toFixed(2).replace('.', ',')].join(sep),
-                ['TOTAL POP CEM', calc.popCem.total.toFixed(2).replace('.', ',')].join(sep),
+                ['POP100 BRUNO', calc.popCem.bruno.total.toFixed(2).replace('.', ',')].join(sep),
+                ['POP100 EU', calc.popCem.eu.total.toFixed(2).replace('.', ',')].join(sep),
+                ['TOTAL POP100', calc.popCem.total.toFixed(2).replace('.', ',')].join(sep),
                 ['TOTAL CONSOLIDADO', calc.consolidado.total.toFixed(2).replace('.', ',')].join(sep)
             ];
             const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -2093,7 +2266,7 @@
                                 savedAt: adminRecord.savedAt,
                                 referenceDate: adminRecord.referenceDate,
                                 bruno: adminRecord.snapshot.bruno,
-                                popCem: adminRecord.snapshot.popCem
+                                popCem: brunoPopCem(adminRecord.snapshot.popCem)
                             });
                         } catch (err) {
                             console.error('Não foi possível restaurar um registro do histórico:', err);
@@ -2108,7 +2281,7 @@
                 }
             });
         };
-        // Zera só as quantidades (dias, itens e Pop Cem). Mantém preços
+        // Zera só as quantidades (dias, itens e Pop100). Mantém preços
         // unitários, garantia e nomes dos itens. Usada por
         // promptZeroQuantities() e por startNewWeek(), para não haver duas
         // versões da lógica.
@@ -2117,7 +2290,7 @@
             appState.bruno.days = [0, 0, 0, 0, 0, 0];
             appState.eu.days = [0, 0, 0, 0, 0, 0];
             appState.itens = appState.itens.map(it => ({ ...it, qty: 0 }));
-            appState.popCem.qty = 0;
+            appState.popCem.days = [0, 0, 0, 0, 0, 0];
         }
 
         window.promptZeroQuantities = function() {
@@ -2304,16 +2477,6 @@
                 document.getElementById(id).addEventListener('input', e => {
                     if (!isAdmin()) return;
                     appState.popCem.name = e.target.value;
-                    saveLocalCache(appState);
-                    scheduleFirestoreSave();
-                    syncAllUI(true);
-                });
-            });
-
-            ['csPopCemQtdInput', 'tabPopCemQtdInput'].forEach(id => {
-                document.getElementById(id).addEventListener('input', e => {
-                    if (!isAdmin()) return;
-                    appState.popCem.qty = parseNum(e.target.value, 0);
                     saveLocalCache(appState);
                     scheduleFirestoreSave();
                     syncAllUI(true);

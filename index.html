@@ -127,6 +127,7 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
+            <div id="monthlyClosingContainer" class="px-5 sm:px-6 pt-5"></div>
             <div id="historyListContainer" class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-3"></div>
             <div class="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-between items-center">
                 <span class="text-xs text-slate-500" id="historyCountLabel">0 registros salvos</span>
@@ -182,6 +183,9 @@
                         </button>
                         <button onclick="exportToCSV()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
                             <i class="fa-solid fa-file-csv text-emerald-400"></i> Exportar CSV
+                        </button>
+                        <button onclick="copyWhatsAppSummary()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-emerald-400"></i> Resumo WhatsApp
                         </button>
                         <button onclick="exportBackupJSON()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
                             <i class="fa-solid fa-file-arrow-down text-sky-400"></i> Backup JSON
@@ -1586,6 +1590,121 @@
             applyRolePermissions();
         }
 
+        // Lê a semana de referência do texto de referenceDate e devolve
+        // { start, end } (segunda e sábado). Formatos do app: "Semana —
+        // DD/MM a DD/MM/AAAA" (gerado por Nova Semana) ou "Semana DD-DD/MM".
+        // Retorna null quando o texto não tem datas.
+        function parseReferenceWeek(text) {
+            if (!text) return null;
+            const year = new Date().getFullYear();
+            let m = String(text).match(/(\d{1,2})\/(\d{1,2})\s*(?:a|-|–)\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
+            if (m) {
+                const y = m[5] ? parseInt(m[5], 10) : year;
+                return { start: new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10)), end: new Date(y, parseInt(m[4], 10) - 1, parseInt(m[3], 10)) };
+            }
+            m = String(text).match(/(\d{1,2})\s*[-–]\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
+            if (m) {
+                const y = m[4] ? parseInt(m[4], 10) : year;
+                return { start: new Date(y, parseInt(m[3], 10) - 1, parseInt(m[1], 10)), end: new Date(y, parseInt(m[3], 10) - 1, parseInt(m[2], 10)) };
+            }
+            return null;
+        }
+
+        // Ritmo da meta: quanto falta produzir por dia útil (segunda a
+        // sábado) para bater a meta até o sábado da semana de referência.
+        // Retorna null quando não há meta, quando já bateu, quando hoje
+        // está fora da semana de referência ou quando não há mais dias.
+        function getGoalPace(goal, produced) {
+            const falta = goal - produced;
+            if (goal <= 0 || falta <= 0) return null;
+            const week = parseReferenceWeek(appState.referenceDate);
+            if (!week) return null;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const start = new Date(week.start); start.setHours(0, 0, 0, 0);
+            const end = new Date(week.end); end.setHours(0, 0, 0, 0);
+            if (today < start || today > end) return null;
+            // Dias úteis que ainda faltam, de amanhã até o sábado (a semana
+            // de referência é segunda a sábado, então basta contar os dias).
+            let daysLeft = 0;
+            const d = new Date(today); d.setDate(d.getDate() + 1);
+            while (d <= end) { daysLeft++; d.setDate(d.getDate() + 1); }
+            if (daysLeft <= 0) return null;
+            return { falta, perDay: Math.ceil(falta / daysLeft) };
+        }
+
+        // Fechamento do mês: soma as semanas salvas por mês (mês da
+        // segunda-feira da semana de referência), mostrando o total
+        // produzido (Geral bruto) e o total em R$ (Total Geral) de cada mês.
+        // Só aparece no modal de histórico; sem semanas salvas, some.
+        function renderMonthlyClosing() {
+            const container = document.getElementById('monthlyClosingContainer');
+            if (!container) return;
+            if (historyRecords.length === 0) { container.innerHTML = ''; return; }
+            const months = {};
+            historyRecords.forEach(item => {
+                const week = parseReferenceWeek(item.referenceDate);
+                const d = week ? week.start : (item.savedAtMs ? new Date(item.savedAtMs) : null);
+                if (!d || isNaN(d.getTime())) return;
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                if (!months[key]) months[key] = { date: new Date(d.getFullYear(), d.getMonth(), 1), qtd: 0, total: 0 };
+                // Mesmo recálculo da comparação: do snapshot, com fallback
+                // nos campos gravados; sem snapshot, o total em R$ fica 0.
+                months[key].qtd += item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0);
+                months[key].total += item.snapshot ? calculateGeralTotal(item.snapshot) : 0;
+            });
+            const keys = Object.keys(months).sort().reverse();
+            if (keys.length === 0) { container.innerHTML = ''; return; }
+            const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            container.innerHTML = `
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-calendar-days text-emerald-600"></i> Fechamento do mês</h4>
+                <div class="mt-2 space-y-2">
+                    ${keys.map(key => {
+                        const m = months[key];
+                        return `<div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <div class="font-bold text-slate-900 text-sm">${monthNames[m.date.getMonth()]}/${m.date.getFullYear()}</div>
+                            <div class="text-xs text-slate-600">Produzido: <strong>${formatNumber(m.qtd)} un.</strong> • Total: <strong class="text-emerald-700">${formatBRL(m.total)}</strong></div>
+                        </div>`;
+                    }).join('')}
+                </div>`;
+        }
+
+        // Resumo da semana pronto para o WhatsApp: monta o texto com os
+        // valores da semana atual e copia para a área de transferência.
+        window.copyWhatsAppSummary = async function() {
+            if (!isAdmin()) return;
+            const calc = calculateAll();
+            const grupoGeralEuItens = calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total;
+            const grupoBrunoPopCem = calc.bruno.total + calc.popCem.bruno.total;
+            const goal = parseNum(appState.goalQtdGeral, 0);
+            const produced = calc.geral.bruta;
+            const goalLine = goal > 0
+                ? ` (meta ${formatNumber(goal)} — ${Math.round((produced / goal) * 100)}%)`
+                : '';
+            const text = [
+                `Controle Semanal — ${appState.referenceDate}`,
+                `Geral produzido: ${formatNumber(produced)} un.${goalLine}`,
+                `Total Geral: ${formatBRL(calc.geral.total)}`,
+                `Geral + Eu + Itens: ${formatBRL(grupoGeralEuItens)}`,
+                `Bruno + Pop100: ${formatBRL(grupoBrunoPopCem)}`
+            ].join('\n');
+            let copied = false;
+            try {
+                await navigator.clipboard.writeText(text);
+                copied = true;
+            } catch (_) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    copied = document.execCommand('copy');
+                    ta.remove();
+                } catch (_) {}
+            }
+            showToast(copied ? 'Resumo copiado, é só colar no WhatsApp' : 'Não foi possível copiar o resumo.', copied ? 'success' : 'error');
+        };
+
         // Atualiza a comparação com a semana passada e o progresso da meta.
         // Chamado por syncAllUI() e quando o histórico muda.
         function updateCompareAndGoal(calc) {
@@ -1672,7 +1791,13 @@
                         remainingEl.textContent = 'Meta batida!';
                         remainingEl.className = 'mt-1.5 text-sm font-bold text-emerald-400';
                     } else {
-                        remainingEl.textContent = `Faltam ${formatNumber(goal - produced)}`;
+                        // Ritmo da meta: quanto falta produzir por dia até o
+                        // sábado para bater a meta; sem ritmo (fora da semana
+                        // ou sem dias), fica só o "Faltam X".
+                        const pace = getGoalPace(goal, produced);
+                        remainingEl.textContent = pace
+                            ? `Faltam ${formatNumber(goal - produced)} • ${formatNumber(pace.perDay)}/dia até sábado`
+                            : `Faltam ${formatNumber(goal - produced)}`;
                         remainingEl.className = 'mt-1.5 text-sm font-semibold text-slate-300';
                     }
                 }
@@ -1954,6 +2079,7 @@
             const modal = document.getElementById('historyModal');
             const container = document.getElementById('historyListContainer');
             document.getElementById('historyCountLabel').textContent = `${historyRecords.length} registros salvos`;
+            renderMonthlyClosing();
 
             container.innerHTML = historyRecords.length === 0
                 ? `<div class="text-center py-10 px-4"><h4 class="font-bold text-slate-700">Nenhuma semana salva</h4></div>`

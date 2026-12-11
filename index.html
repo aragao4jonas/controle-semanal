@@ -555,6 +555,8 @@
                 </div>
 
                 <div id="recordLine" class="hidden mt-3 text-sm font-semibold text-slate-300"></div>
+                <div id="worstWeekLine" class="hidden mt-1 text-sm font-semibold text-slate-300"></div>
+                <div id="worstMonthLine" class="hidden mt-1 text-sm font-semibold text-slate-300"></div>
 
                 <div class="mt-4 pt-3 border-t border-slate-700/60">
                     <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
@@ -2112,20 +2114,52 @@
                 }
             }
 
-            // Recorde: semana salva com maior Geral bruto (quantidade produzida).
-            // Só aparece quando há pelo menos 1 semana salva.
+            // Recorde e pior semana: semanas salvas com maior e menor Geral
+            // bruto (quantidade produzida). Só aparecem quando há pelo menos
+            // 1 semana salva.
             const recordEl = document.getElementById('recordLine');
+            const worstWeekEl = document.getElementById('worstWeekLine');
+            let best = null;
+            let worst = null;
+            historyRecords.forEach(item => {
+                const qtd = item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0);
+                if (!best || qtd > best.qtd) best = { qtd, referenceDate: item.referenceDate || 'Sem data' };
+                if (!worst || qtd < worst.qtd) worst = { qtd, referenceDate: item.referenceDate || 'Sem data' };
+            });
             if (recordEl) {
-                let best = null;
-                historyRecords.forEach(item => {
-                    const qtd = item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0);
-                    if (!best || qtd > best.qtd) best = { qtd, referenceDate: item.referenceDate || 'Sem data' };
-                });
                 if (best) {
                     recordEl.classList.remove('hidden');
                     recordEl.textContent = `Recorde: ${formatNumber(best.qtd)} un. — ${best.referenceDate}`;
                 } else {
                     recordEl.classList.add('hidden');
+                }
+            }
+            if (worstWeekEl) {
+                if (worst) {
+                    worstWeekEl.classList.remove('hidden');
+                    worstWeekEl.textContent = `Pior semana: ${formatNumber(worst.qtd)} un. — ${worst.referenceDate}`;
+                } else {
+                    worstWeekEl.classList.add('hidden');
+                }
+            }
+
+            // Pior mês: mês com menor total produzido (soma do Geral bruto
+            // das semanas salvas daquele mês, mês da segunda-feira). Só
+            // aparece quando há pelo menos 1 mês com semanas salvas.
+            const worstMonthEl = document.getElementById('worstMonthLine');
+            if (worstMonthEl) {
+                const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+                const { keys, months } = computeMonthlyTotals();
+                let worstMonth = null;
+                keys.forEach(key => {
+                    const m = months[key];
+                    if (!worstMonth || m.qtd < worstMonth.qtd) worstMonth = m;
+                });
+                if (worstMonth) {
+                    worstMonthEl.classList.remove('hidden');
+                    worstMonthEl.textContent = `Pior mês: ${formatNumber(worstMonth.qtd)} un. — ${monthNames[worstMonth.date.getMonth()]}/${worstMonth.date.getFullYear()}`;
+                } else {
+                    worstMonthEl.classList.add('hidden');
                 }
             }
         }

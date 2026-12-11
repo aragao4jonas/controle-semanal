@@ -493,19 +493,8 @@
                             </button>
                         </div>
                     </div>
-                    <div id="csItensListWrap" class="p-4 overflow-x-auto flex-1 hidden">
-                        <table class="w-full text-sm min-w-[460px]">
-                            <thead>
-                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
-                                    <th class="pb-2.5">Item / Descrição</th>
-                                    <th class="pb-2.5 text-right w-28">Qtd. Produzida</th>
-                                    <th class="pb-2.5 text-right w-28">Multiplicador</th>
-                                    <th class="pb-2.5 text-right w-32">Total Item</th>
-                                    <th class="pb-2.5 text-center w-10"></th>
-                                </tr>
-                            </thead>
-                            <tbody id="csItensBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-                        </table>
+                    <div id="csItensListWrap" class="p-4 flex-1 hidden">
+                        <div id="csItensBody" class="space-y-2"></div>
                     </div>
                     <div class="bg-amber-50/80 border-t border-amber-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 dark:bg-amber-950/80 dark:border-amber-800">
                         <div class="flex items-center gap-4">
@@ -864,29 +853,12 @@
                         <i class="fa-solid fa-plus"></i> Adicionar Nova Linha
                     </button>
                 </div>
-                <div class="p-6 overflow-x-auto">
-                    <table class="w-full text-sm min-w-[600px]">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
-                                <th class="py-3 px-4 text-left rounded-l-xl w-12">#</th>
-                                <th class="py-3 px-4 text-left">Item</th>
-                                <th class="py-3 px-4 text-right w-40">Qtd. Produzida</th>
-                                <th class="py-3 px-4 text-right w-40">Multiplicador (R$)</th>
-                                <th class="py-3 px-4 text-right w-44">Total Item</th>
-                                <th class="py-3 px-4 text-center rounded-r-xl w-16">Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabItensBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
-                        <tfoot>
-                            <tr class="bg-amber-50 border-t-2 border-amber-200 font-extrabold text-slate-900 dark:bg-amber-950 dark:border-amber-800 dark:text-white">
-                                <td colspan="2" class="py-4 px-4 text-amber-950 uppercase text-xs tracking-wider dark:text-amber-200">TOTAL ITENS</td>
-                                <td id="tabItensQtdTotal" class="py-4 px-4 text-right text-base">0</td>
-                                <td class="py-4 px-4 text-right text-slate-400 font-normal dark:text-slate-300">—</td>
-                                <td id="tabItensValorTotal" class="py-4 px-4 text-right text-lg text-amber-700 dark:text-amber-300">R$ 0,00</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                <div class="p-4 sm:p-6">
+                    <div id="tabItensBody" class="space-y-3"></div>
+                    <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 dark:bg-amber-950 dark:border-amber-800">
+                        <span class="text-xs font-bold text-amber-950 uppercase tracking-wider dark:text-amber-200">TOTAL ITENS</span>
+                        <span class="text-sm font-bold text-slate-900 dark:text-white"><span id="tabItensQtdTotal">0</span> un. • <span id="tabItensValorTotal" class="text-amber-700 dark:text-amber-300">R$ 0,00</span></span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1756,43 +1728,40 @@
             csItensBody.innerHTML = appState.itens.map((item, idx) => {
                 const sub = parseNum(item.qty, 0) * parseNum(item.mult, 0);
                 return `
-                    <tr class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
-                        <td class="py-1.5 pr-2">
-                            <input type="text" placeholder="Nome do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="w-full font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:focus:bg-slate-900"/>
-                        </td>
-                        <td class="py-1.5 px-1 text-right">
-                            <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
-                        </td>
-                        <td class="py-1.5 px-1 text-right">
-                            <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-24 text-right font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-200 dark:bg-slate-900 dark:border-slate-600"/>
-                        </td>
-                        <td id="csItemSub-${idx}" class="py-1.5 pl-2 text-right font-bold text-slate-900 dark:text-white">${formatBRL(sub)}</td>
-                        <td class="py-1.5 pl-1 text-center">
-                            ${appState.itens.length > 1 ? `<button onclick="removeItemRow(${idx})" data-admin-only class="hidden text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer dark:text-slate-300 dark:hover:text-rose-400"><i class="fa-solid fa-trash-can text-xs"></i></button>` : ''}
-                        </td>
-                    </tr>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 dark:bg-slate-800 dark:border-slate-700">
+                        <div class="flex items-center gap-2">
+                            <span class="shrink-0 w-5 h-5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-extrabold flex items-center justify-center dark:bg-amber-900 dark:text-amber-200">${idx + 1}</span>
+                            <input type="text" placeholder="Nome do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="flex-1 min-w-0 font-medium text-slate-800 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-900 dark:border-slate-700"/>
+                            ${appState.itens.length > 1 ? `<button onclick="removeItemRow(${idx})" data-admin-only class="hidden shrink-0 text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer dark:text-slate-300 dark:hover:text-rose-400"><i class="fa-solid fa-trash-can text-xs"></i></button>` : ''}
+                        </div>
+                        <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                            <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Qtd.</span>
+                            <div class="inline-flex items-center gap-1">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-14 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
+                            <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">× R$</span>
+                            <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-16 text-right font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-200 dark:bg-slate-900 dark:border-slate-600"/>
+                        </div>
+                        <div class="mt-1 text-right text-xs text-slate-500 dark:text-slate-400">Total: <span id="csItemSub-${idx}" class="font-bold text-slate-900 dark:text-white">${formatBRL(sub)}</span></div>
+                    </div>
                 `;
             }).join('');
 
             tabItensBody.innerHTML = appState.itens.map((item, idx) => {
                 const sub = parseNum(item.qty, 0) * parseNum(item.mult, 0);
                 return `
-                    <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
-                        <td class="py-3 px-4 font-bold text-slate-400 dark:text-slate-300">${idx + 1}</td>
-                        <td class="py-2.5 px-4">
-                            <input type="text" placeholder="Descrição do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>
-                        </td>
-                        <td class="py-2.5 px-4 text-right">
-                            <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
-                        </td>
-                        <td class="py-2.5 px-4 text-right">
-                            <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-32 text-right font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-900 dark:border-slate-600"/>
-                        </td>
-                        <td id="tabItemSub-${idx}" class="py-3 px-4 text-right font-extrabold text-slate-900 text-base dark:text-white">${formatBRL(sub)}</td>
-                        <td class="py-3 px-4 text-center">
-                            ${appState.itens.length > 1 ? `<button onclick="removeItemRow(${idx})" data-admin-only class="hidden text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition cursor-pointer dark:text-slate-300 dark:hover:text-rose-400 dark:hover:bg-rose-950"><i class="fa-solid fa-trash-can"></i></button>` : ''}
-                        </td>
-                    </tr>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 dark:bg-slate-800 dark:border-slate-700">
+                        <div class="flex items-center gap-2">
+                            <span class="shrink-0 w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-extrabold flex items-center justify-center dark:bg-amber-900 dark:text-amber-200">${idx + 1}</span>
+                            <input type="text" placeholder="Descrição do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="flex-1 min-w-0 font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-900 dark:border-slate-600"/>
+                            ${appState.itens.length > 1 ? `<button onclick="removeItemRow(${idx})" data-admin-only class="hidden shrink-0 text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition cursor-pointer dark:text-slate-300 dark:hover:text-rose-400 dark:hover:bg-rose-950"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+                        </div>
+                        <div class="mt-2 flex items-center gap-2 flex-wrap">
+                            <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Qtd.</span>
+                            <div class="inline-flex items-center gap-1">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-14 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-2 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
+                            <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">× R$</span>
+                            <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-20 text-right font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-2 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-900 dark:border-slate-600"/>
+                        </div>
+                        <div class="mt-1.5 text-right text-sm text-slate-500 dark:text-slate-400">Total do item: <span id="tabItemSub-${idx}" class="font-extrabold text-slate-900 dark:text-white">${formatBRL(sub)}</span></div>
+                    </div>
                 `;
             }).join('');
 

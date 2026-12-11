@@ -2178,9 +2178,10 @@
 
             // Meta do Bruno: em quantidade produzida, contando a produção
             // dele + o Pop100 feito por ele. Mesma lógica da meta do Geral
-            // (progresso, falta em R$, ritmo, média e projeção), com o
+            // (progresso, falta sem R$, ritmo, média e projeção), com o
             // valor unitário do Bruno e os dias dele (Bruno + Pop100 dele)
             // para saber se hoje já tem produção.
+            const unitFmt = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
             const brunoGoal = parseNum(appState.goalQtdBruno, 0);
             const brunoProduced = calc.bruno.bruta + calc.popCem.bruno.qty;
             const norm = normalizeState(appState);
@@ -2194,13 +2195,13 @@
             } else {
                 if (bGoalEmptyEl) bGoalEmptyEl.classList.add('hidden');
                 if (bGoalContentEl) bGoalContentEl.classList.remove('hidden');
-                // Quantidade separada (Bruno e Pop100 dele) e R$ junto
-                // (Bruno × valor unitário + Pop100 (Bruno) × multiplicador),
-                // com os valores reais do estado — nada fixo.
+                // Quantidade e R$ separados por linha (Bruno × valor unitário;
+                // Pop100 (Bruno) × multiplicador), com os valores reais do
+                // estado — nada fixo.
                 const bBreakdownEl = document.getElementById('brunoGoalBreakdown');
-                if (bBreakdownEl) bBreakdownEl.textContent = `Bruno: ${formatNumber(calc.bruno.bruta)} un. • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un.`;
+                if (bBreakdownEl) bBreakdownEl.textContent = `Bruno: ${formatNumber(calc.bruno.bruta)} un. × ${unitFmt(calc.bruno.unit)} = ${formatBRL(calc.bruno.total)} • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un. × ${unitFmt(calc.popCem.mult)} = ${formatBRL(calc.popCem.bruno.total)}`;
                 const bTotalEl = document.getElementById('brunoGoalTotal');
-                if (bTotalEl) bTotalEl.textContent = `Total geral dele: ${formatNumber(brunoProduced)} un. • Total em R$: ${formatBRL(calc.bruno.total + calc.popCem.bruno.total)}`;
+                if (bTotalEl) bTotalEl.textContent = `Total geral dele: ${formatNumber(brunoProduced)} un.`;
                 const bPct = (brunoProduced / brunoGoal) * 100;
                 const bBar = document.getElementById('brunoGoalBar');
                 if (bBar) bBar.style.width = Math.min(100, Math.max(0, bPct)) + '%';
@@ -2263,9 +2264,9 @@
                 if (vbGoalEmptyEl) vbGoalEmptyEl.classList.add('hidden');
                 if (vbGoalContentEl) vbGoalContentEl.classList.remove('hidden');
                 const vbBreakdownEl = document.getElementById('viewerBrunoGoalBreakdown');
-                if (vbBreakdownEl) vbBreakdownEl.textContent = `Bruno: ${formatNumber(calc.bruno.bruta)} un. • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un.`;
+                if (vbBreakdownEl) vbBreakdownEl.textContent = `Bruno: ${formatNumber(calc.bruno.bruta)} un. × ${unitFmt(calc.bruno.unit)} = ${formatBRL(calc.bruno.total)} • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un. × ${unitFmt(calc.popCem.mult)} = ${formatBRL(calc.popCem.bruno.total)}`;
                 const vbTotalEl = document.getElementById('viewerBrunoGoalTotal');
-                if (vbTotalEl) vbTotalEl.textContent = `Total geral dele: ${formatNumber(brunoProduced)} un. • Total em R$: ${formatBRL(calc.bruno.total + calc.popCem.bruno.total)}`;
+                if (vbTotalEl) vbTotalEl.textContent = `Total geral dele: ${formatNumber(brunoProduced)} un.`;
                 const vbPct = (brunoProduced / brunoGoal) * 100;
                 const vbBar = document.getElementById('viewerBrunoGoalBar');
                 if (vbBar) vbBar.style.width = Math.min(100, Math.max(0, vbPct)) + '%';

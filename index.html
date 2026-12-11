@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Controle Semanal</title>
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f5f9">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
     <script src="./vendor/tailwind.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +43,13 @@
             pointer-events: none;
             background-color: #f8fafc !important;
         }
+        @media (prefers-color-scheme: dark) {
+            body.viewer-mode input:not([type="checkbox"]):not([type="radio"]),
+            body.viewer-mode select,
+            body.viewer-mode textarea {
+                background-color: #1e293b !important;
+            }
+        }
         @media print {
             .no-print {
                 display: none !important;
@@ -48,7 +57,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
     <!-- Splash própria: foto da moto em tela cheia enquanto o app carrega -->
     <div id="splashScreen" class="fixed inset-0 z-[60] bg-slate-950 transition-opacity duration-500">
         <img src="./icon-512.png" alt="Controle Semanal" class="absolute inset-0 w-full h-full object-contain" />
@@ -73,71 +82,71 @@
 
     <!-- Tela de Login com Google -->
     <div id="authGate" class="fixed inset-0 bg-slate-950/95 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-200 text-center">
-            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-2xl shadow-md">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-200 text-center dark:bg-slate-900 dark:border-slate-700">
+            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-2xl shadow-md dark:bg-slate-800">
                 <i class="fa-solid fa-calendar-week"></i>
             </div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Controle Semanal</h1>
-            <p id="authSubtitle" class="text-sm text-slate-600 mt-2 leading-relaxed">
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Controle Semanal</h1>
+            <p id="authSubtitle" class="text-sm text-slate-600 mt-2 leading-relaxed dark:text-slate-300">
                 Entre com sua conta Google autorizada para acessar e sincronizar os dados em tempo real.
             </p>
 
-            <button id="googleLoginBtn" onclick="loginWithGoogle()" class="mt-6 w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md transition cursor-pointer">
+            <button id="googleLoginBtn" onclick="loginWithGoogle()" class="mt-6 w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md transition cursor-pointer dark:bg-slate-800">
                 <i class="fa-brands fa-google text-emerald-400 text-base"></i>
                 Entrar com Google
             </button>
 
-            <p id="authErrorMsg" class="hidden mt-4 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
+            <p id="authErrorMsg" class="hidden mt-4 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3 dark:text-rose-400 dark:bg-rose-950 dark:border-rose-800"></p>
 
-            <p id="offlineLoginMsg" class="hidden mt-4 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">Sem internet — o primeiro login precisa de internet. O modo offline só funciona se você já entrou antes neste aparelho.</p>
+            <p id="offlineLoginMsg" class="hidden mt-4 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3 dark:text-amber-300 dark:bg-amber-950 dark:border-amber-800">Sem internet — o primeiro login precisa de internet. O modo offline só funciona se você já entrou antes neste aparelho.</p>
         </div>
     </div>
 
     <!-- Modal de Confirmação -->
     <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 dark:bg-slate-900 dark:border-slate-700">
             <div class="flex items-center gap-3 mb-3">
-                <div id="confirmIconBg" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                <div id="confirmIconBg" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 dark:bg-amber-900 dark:text-amber-300">
                     <i id="confirmIcon" class="fa-solid fa-triangle-exclamation text-lg"></i>
                 </div>
-                <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Confirmar Ação</h3>
+                <h3 id="confirmTitle" class="text-lg font-bold text-slate-900 dark:text-white">Confirmar Ação</h3>
             </div>
-            <p id="confirmMessage" class="text-sm text-slate-600 mb-6 leading-relaxed">Tem certeza que deseja continuar?</p>
+            <p id="confirmMessage" class="text-sm text-slate-600 mb-6 leading-relaxed dark:text-slate-300">Tem certeza que deseja continuar?</p>
             <div class="flex justify-end gap-3">
-                <button id="confirmCancelBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">Cancelar</button>
-                <button id="confirmOkBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition cursor-pointer">Confirmar</button>
+                <button id="confirmCancelBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Cancelar</button>
+                <button id="confirmOkBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition cursor-pointer dark:bg-slate-800">Confirmar</button>
             </div>
         </div>
     </div>
 
     <!-- Modal de Histórico -->
     <div id="historyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col border border-slate-200">
-            <div class="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col border border-slate-200 dark:bg-slate-900 dark:border-slate-700">
+            <div class="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between dark:border-slate-700">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center dark:bg-slate-800">
                         <i class="fa-solid fa-clock-rotate-left"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Histórico de Semanas Salvas</h3>
-                        <p class="text-xs text-slate-500">Salvo no Firestore. Carregue ou exclua fechamentos anteriores.</p>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Histórico de Semanas Salvas</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Salvo no Firestore. Carregue ou exclua fechamentos anteriores.</p>
                     </div>
                 </div>
-                <button onclick="closeHistoryModal()" class="w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer">
+                <button onclick="closeHistoryModal()" class="w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer dark:text-slate-300 dark:hover:text-slate-200 dark:hover:bg-slate-800">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
             <div id="monthlyClosingContainer" class="px-5 sm:px-6 pt-5"></div>
             <div id="historyListContainer" class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-3"></div>
-            <div class="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-between items-center">
-                <span class="text-xs text-slate-500" id="historyCountLabel">0 registros salvos</span>
-                <button onclick="closeHistoryModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">Fechar</button>
+            <div class="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-between items-center dark:border-slate-700 dark:bg-slate-800">
+                <span class="text-xs text-slate-500 dark:text-slate-400" id="historyCountLabel">0 registros salvos</span>
+                <button onclick="closeHistoryModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer dark:bg-slate-800">Fechar</button>
             </div>
         </div>
     </div>
 
     <!-- CABEÇALHO PRINCIPAL -->
-    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 dark:bg-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-800">
                 <div>
@@ -154,7 +163,7 @@
                         <span id="userEmailBadge" class="text-xs text-slate-300 bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-full hidden"></span>
                     </div>
                     <div class="mt-2.5 flex flex-wrap items-center gap-2">
-                        <label for="referenceDateInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <label for="referenceDateInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
                             <i class="fa-regular fa-calendar text-emerald-400"></i> Data de Referência:
                         </label>
                         <input
@@ -262,8 +271,8 @@
         <!-- ABA 1 -->
         <section id="tab-controle-semanal" class="tab-panel hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
+                    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between dark:bg-slate-800">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-layer-group text-emerald-400"></i>
                             <h3 class="font-bold text-base tracking-wide">GERAL</h3>
@@ -278,45 +287,45 @@
                     <div id="csGeralListWrap" class="p-4 flex-1 hidden">
                         <table class="w-full text-sm">
                             <thead>
-                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
+                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
                                     <th class="pb-2 w-12">Sigla</th>
                                     <th class="pb-2">Dia da Semana</th>
                                     <th class="pb-2 text-right w-44">Qtd. do Dia</th>
                                 </tr>
                             </thead>
-                            <tbody id="csGeralBody" class="divide-y divide-slate-100"></tbody>
+                            <tbody id="csGeralBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
                     </div>
-                    <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-2.5 text-sm">
+                    <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-2.5 text-sm dark:bg-slate-800 dark:border-slate-700">
                         <div class="flex justify-between items-center">
-                            <span class="text-slate-600 font-medium">Quantidade Bruta (Seg–Sáb):</span>
-                            <span id="csGeralBruta" class="font-bold text-slate-900">0</span>
+                            <span class="text-slate-600 font-medium dark:text-slate-300">Quantidade Bruta (Seg–Sáb):</span>
+                            <span id="csGeralBruta" class="font-bold text-slate-900 dark:text-white">0</span>
                         </div>
                         <div class="flex justify-between items-center gap-2">
-                            <label for="csGeralGarantiaInput" class="text-amber-700 font-semibold flex items-center gap-1.5">
-                                <i class="fa-solid fa-shield-halved text-amber-600"></i> Garantia / Dedução:
+                            <label for="csGeralGarantiaInput" class="text-amber-700 font-semibold flex items-center gap-1.5 dark:text-amber-300">
+                                <i class="fa-solid fa-shield-halved text-amber-600 dark:text-amber-300"></i> Garantia / Dedução:
                             </label>
-                            <input type="number" id="csGeralGarantiaInput" step="1" inputmode="numeric" class="w-24 text-right font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-500"/>
+                            <input type="number" id="csGeralGarantiaInput" step="1" inputmode="numeric" class="w-24 text-right font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-500 dark:text-rose-300 dark:bg-rose-950 dark:border-rose-800"/>
                         </div>
-                        <div class="flex justify-between items-center pt-1 border-t border-slate-200/80">
-                            <span class="text-slate-700 font-semibold">Qtd. Líquida (Bruta + Dedução):</span>
-                            <span id="csGeralLiquida" class="font-extrabold text-slate-900 text-base">0</span>
+                        <div class="flex justify-between items-center pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
+                            <span class="text-slate-700 font-semibold dark:text-slate-200">Qtd. Líquida (Bruta + Dedução):</span>
+                            <span id="csGeralLiquida" class="font-extrabold text-slate-900 text-base dark:text-white">0</span>
                         </div>
                         <div class="flex justify-between items-center gap-2">
-                            <label for="csGeralUnitInput" class="text-slate-600 font-medium">Valor Unitário (R$):</label>
+                            <label for="csGeralUnitInput" class="text-slate-600 font-medium dark:text-slate-300">Valor Unitário (R$):</label>
                             <div class="relative w-28">
-                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">R$</span>
-                                <input type="number" id="csGeralUnitInput" step="0.01" min="0" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-slate-300">R$</span>
+                                <input type="number" id="csGeralUnitInput" step="0.01" min="0" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>
                             </div>
                         </div>
-                        <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 mt-2">
-                            <span class="font-extrabold text-emerald-950 text-xs uppercase tracking-wider">TOTAL GERAL</span>
-                            <span id="csGeralTotal" class="font-extrabold text-emerald-700 text-lg">R$ 0,00</span>
+                        <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 mt-2 dark:bg-emerald-950 dark:border-emerald-800">
+                            <span class="font-extrabold text-emerald-950 text-xs uppercase tracking-wider dark:text-emerald-200">TOTAL GERAL</span>
+                            <span id="csGeralTotal" class="font-extrabold text-emerald-700 text-lg dark:text-emerald-300">R$ 0,00</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
                     <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-user-check text-sky-400"></i>
@@ -332,35 +341,35 @@
                     <div id="csBrunoListWrap" class="p-4 flex-1 hidden">
                         <table class="w-full text-sm">
                             <thead>
-                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
+                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
                                     <th class="pb-2 w-12">Dia</th>
                                     <th class="pb-2">Dia da Semana</th>
                                     <th class="pb-2 text-right w-44">Bruno (Qtd.)</th>
                                 </tr>
                             </thead>
-                            <tbody id="csBrunoBody" class="divide-y divide-slate-100"></tbody>
+                            <tbody id="csBrunoBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
                     </div>
-                    <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-2.5 text-sm">
+                    <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-2.5 text-sm dark:bg-slate-800 dark:border-slate-700">
                         <div class="flex justify-between items-center">
-                            <span class="text-slate-600 font-medium">Soma (Qtd.):</span>
-                            <span id="csBrunoSoma" class="font-extrabold text-slate-900 text-base">0</span>
+                            <span class="text-slate-600 font-medium dark:text-slate-300">Soma (Qtd.):</span>
+                            <span id="csBrunoSoma" class="font-extrabold text-slate-900 text-base dark:text-white">0</span>
                         </div>
                         <div class="flex justify-between items-center gap-2">
-                            <label for="csBrunoUnitInput" class="text-slate-600 font-medium">Valor Unitário (R$):</label>
+                            <label for="csBrunoUnitInput" class="text-slate-600 font-medium dark:text-slate-300">Valor Unitário (R$):</label>
                             <div class="relative w-28">
-                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">R$</span>
-                                <input type="number" id="csBrunoUnitInput" step="0.01" min="0" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500"/>
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-slate-300">R$</span>
+                                <input type="number" id="csBrunoUnitInput" step="0.01" min="0" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>
                             </div>
                         </div>
-                        <div class="flex justify-between items-center bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 mt-2">
-                            <span class="font-extrabold text-sky-950 text-xs uppercase tracking-wider">TOTAL BRUNO</span>
-                            <span id="csBrunoTotal" class="font-extrabold text-sky-700 text-lg">R$ 0,00</span>
+                        <div class="flex justify-between items-center bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 mt-2 dark:bg-sky-950 dark:border-sky-800">
+                            <span class="font-extrabold text-sky-950 text-xs uppercase tracking-wider dark:text-sky-200">TOTAL BRUNO</span>
+                            <span id="csBrunoTotal" class="font-extrabold text-sky-700 text-lg dark:text-sky-300">R$ 0,00</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
                     <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-user text-indigo-400"></i>
@@ -376,38 +385,38 @@
                     <div id="csEuListWrap" class="p-4 flex-1 hidden">
                         <table class="w-full text-sm">
                             <thead>
-                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
+                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
                                     <th class="pb-2 w-12">Lanç.</th>
                                     <th class="pb-2">Dia da Semana</th>
                                     <th class="pb-2 text-right w-44">Eu (Qtd.)</th>
                                 </tr>
                             </thead>
-                            <tbody id="csEuBody" class="divide-y divide-slate-100"></tbody>
+                            <tbody id="csEuBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
                     </div>
-                    <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-2.5 text-sm">
+                    <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-2.5 text-sm dark:bg-slate-800 dark:border-slate-700">
                         <div class="flex justify-between items-center">
-                            <span class="text-slate-600 font-medium">Soma (Qtd.):</span>
-                            <span id="csEuSoma" class="font-extrabold text-slate-900 text-base">0</span>
+                            <span class="text-slate-600 font-medium dark:text-slate-300">Soma (Qtd.):</span>
+                            <span id="csEuSoma" class="font-extrabold text-slate-900 text-base dark:text-white">0</span>
                         </div>
                         <div class="flex justify-between items-center gap-2">
-                            <label for="csEuUnitInput" class="text-slate-600 font-medium">Valor Unitário (R$):</label>
+                            <label for="csEuUnitInput" class="text-slate-600 font-medium dark:text-slate-300">Valor Unitário (R$):</label>
                             <div class="relative w-28">
-                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">R$</span>
-                                <input type="number" id="csEuUnitInput" step="0.01" min="0" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-slate-300">R$</span>
+                                <input type="number" id="csEuUnitInput" step="0.01" min="0" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>
                             </div>
                         </div>
-                        <div class="flex justify-between items-center bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2.5 mt-2">
-                            <span class="font-extrabold text-indigo-950 text-xs uppercase tracking-wider">TOTAL EU</span>
-                            <span id="csEuTotal" class="font-extrabold text-indigo-700 text-lg">R$ 0,00</span>
+                        <div class="flex justify-between items-center bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2.5 mt-2 dark:bg-indigo-950 dark:border-indigo-800">
+                            <span class="font-extrabold text-indigo-950 text-xs uppercase tracking-wider dark:text-indigo-200">TOTAL EU</span>
+                            <span id="csEuTotal" class="font-extrabold text-indigo-700 text-lg dark:text-indigo-300">R$ 0,00</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
+                    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between dark:bg-slate-800">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
                             <h3 class="font-bold text-base tracking-wide">ITENS DIFERENTES</h3>
@@ -416,7 +425,7 @@
                             <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleItensListBtn" onclick="toggleItensList()">
                                 <i class="fa-solid fa-eye"></i> <span id="toggleItensListLabel">Ver itens</span>
                             </button>
-                            <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg transition cursor-pointer dark:text-white">
                                 <i class="fa-solid fa-plus"></i> Adicionar Linha
                             </button>
                         </div>
@@ -424,7 +433,7 @@
                     <div id="csItensListWrap" class="p-4 overflow-x-auto flex-1 hidden">
                         <table class="w-full text-sm min-w-[460px]">
                             <thead>
-                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
+                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
                                     <th class="pb-2.5">Item / Descrição</th>
                                     <th class="pb-2.5 text-right w-28">Qtd. Produzida</th>
                                     <th class="pb-2.5 text-right w-28">Multiplicador</th>
@@ -432,22 +441,22 @@
                                     <th class="pb-2.5 text-center w-10"></th>
                                 </tr>
                             </thead>
-                            <tbody id="csItensBody" class="divide-y divide-slate-100"></tbody>
+                            <tbody id="csItensBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
                     </div>
-                    <div class="bg-amber-50/80 border-t border-amber-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+                    <div class="bg-amber-50/80 border-t border-amber-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 dark:bg-amber-950/80 dark:border-amber-800">
                         <div class="flex items-center gap-4">
-                            <span class="font-extrabold text-amber-950 text-xs uppercase tracking-wider">TOTAL ITENS</span>
-                            <span class="text-xs font-semibold text-amber-800 bg-amber-200/70 px-2.5 py-1 rounded-lg">
+                            <span class="font-extrabold text-amber-950 text-xs uppercase tracking-wider dark:text-amber-200">TOTAL ITENS</span>
+                            <span class="text-xs font-semibold text-amber-800 bg-amber-200/70 px-2.5 py-1 rounded-lg dark:text-amber-200 dark:bg-amber-900/70">
                                 Qtd. Total: <strong id="csItensQtdTotal">0</strong>
                             </span>
                         </div>
-                        <span id="csItensValorTotal" class="font-extrabold text-amber-700 text-lg">R$ 0,00</span>
+                        <span id="csItensValorTotal" class="font-extrabold text-amber-700 text-lg dark:text-amber-300">R$ 0,00</span>
                     </div>
                 </div>
 
                 <div class="lg:col-span-5 flex flex-col gap-6">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
                         <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <i class="fa-solid fa-bolt text-teal-400"></i>
@@ -462,15 +471,15 @@
                         </div>
                         <div class="p-4 space-y-3">
                             <div>
-                                <span class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Por dia — Bruno • Eu</span>
-                                <div class="text-sm text-slate-700">Bruno <strong id="csPopCemBrunoVal" class="text-sky-700">R$ 0,00</strong> • Eu <strong id="csPopCemEuVal" class="text-indigo-700">R$ 0,00</strong></div>
-                                <div class="text-sm text-slate-700">Bruno <strong id="csPopCemBrunoQty" class="text-sky-700">0 un.</strong> • Eu <strong id="csPopCemEuQty" class="text-indigo-700">0 un.</strong></div>
+                                <span class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Por dia — Bruno • Eu</span>
+                                <div class="text-sm text-slate-700 dark:text-slate-200">Bruno <strong id="csPopCemBrunoVal" class="text-sky-700 dark:text-sky-300">R$ 0,00</strong> • Eu <strong id="csPopCemEuVal" class="text-indigo-700 dark:text-indigo-300">R$ 0,00</strong></div>
+                                <div class="text-sm text-slate-700 dark:text-slate-200">Bruno <strong id="csPopCemBrunoQty" class="text-sky-700 dark:text-sky-300">0 un.</strong> • Eu <strong id="csPopCemEuQty" class="text-indigo-700 dark:text-indigo-300">0 un.</strong></div>
                             </div>
                             <div id="csPopCemListWrap" class="hidden">
                                 <div class="grid grid-cols-12 gap-3 items-center">
                                     <div class="col-span-12 sm:col-span-4">
-                                        <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Item</label>
-                                        <input type="text" id="csPopCemNameInput" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                                        <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Item</label>
+                                        <input type="text" id="csPopCemNameInput" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-slate-100 dark:bg-slate-800 dark:border-slate-700"/>
                                     </div>
                                     <div class="col-span-6 sm:col-span-4">
                                         <button type="button" data-admin-only class="hidden mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" onclick="switchTab('pop-cem')">
@@ -478,14 +487,14 @@
                                         </button>
                                     </div>
                                     <div class="col-span-6 sm:col-span-4">
-                                        <label for="csPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Multiplicador</label>
-                                        <input type="number" id="csPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                                        <label for="csPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Multiplicador</label>
+                                        <input type="number" id="csPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex justify-between items-center bg-teal-50 border border-teal-200 rounded-xl px-4 py-2.5">
-                                <span class="font-extrabold text-teal-950 text-xs uppercase tracking-wider">TOTAL POP100</span>
-                                <span id="csPopCemTotal" class="font-extrabold text-teal-700 text-lg">R$ 0,00</span>
+                            <div class="flex justify-between items-center bg-teal-50 border border-teal-200 rounded-xl px-4 py-2.5 dark:bg-teal-950 dark:border-teal-800">
+                                <span class="font-extrabold text-teal-950 text-xs uppercase tracking-wider dark:text-teal-200">TOTAL POP100</span>
+                                <span id="csPopCemTotal" class="font-extrabold text-teal-700 text-lg dark:text-teal-300">R$ 0,00</span>
                             </div>
                         </div>
                     </div>
@@ -496,48 +505,48 @@
                     <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                         <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
                     </h3>
-                    <span class="text-[11px] text-slate-400">Total em R$ do Geral • Qtd. Líquida só do Geral bruto</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-300">Total em R$ do Geral • Qtd. Líquida só do Geral bruto</span>
                 </div>
 
-                <div id="compareEmpty" class="mt-3 text-sm text-slate-400">
+                <div id="compareEmpty" class="mt-3 text-sm text-slate-400 dark:text-slate-300">
                     Sem nenhuma semana salva ainda — salve a semana atual ou use Nova Semana para comparar.
                 </div>
 
                 <div id="compareContent" class="hidden mt-3">
-                    <div id="comparePrevLabel" class="text-xs text-slate-400"></div>
+                    <div id="comparePrevLabel" class="text-xs text-slate-400 dark:text-slate-300"></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                         <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Geral</div>
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-300">Total Geral</div>
                             <div class="mt-1 flex items-baseline gap-2 flex-wrap">
                                 <span id="compareTotalNow" class="text-lg font-bold text-white">R$ 0,00</span>
-                                <span class="text-xs text-slate-400">vs <span id="compareTotalPrev">R$ 0,00</span></span>
+                                <span class="text-xs text-slate-400 dark:text-slate-300">vs <span id="compareTotalPrev">R$ 0,00</span></span>
                             </div>
-                            <div class="mt-0.5 text-sm font-semibold"><span id="compareTotalDiff">R$ 0,00</span> <span id="compareTotalPct" class="text-slate-400">(0,0%)</span></div>
+                            <div class="mt-0.5 text-sm font-semibold"><span id="compareTotalDiff">R$ 0,00</span> <span id="compareTotalPct" class="text-slate-400 dark:text-slate-300">(0,0%)</span></div>
                         </div>
                         <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Qtd. Líquida Geral (bruto)</div>
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-300">Qtd. Líquida Geral (bruto)</div>
                             <div class="mt-1 flex items-baseline gap-2 flex-wrap">
                                 <span id="compareQtyNow" class="text-lg font-bold text-white">0</span>
-                                <span class="text-xs text-slate-400">vs <span id="compareQtyPrev">0</span></span>
+                                <span class="text-xs text-slate-400 dark:text-slate-300">vs <span id="compareQtyPrev">0</span></span>
                             </div>
-                            <div class="mt-0.5 text-sm font-semibold"><span id="compareQtyDiff">0</span> <span id="compareQtyPct" class="text-slate-400">(0,0%)</span></div>
+                            <div class="mt-0.5 text-sm font-semibold"><span id="compareQtyDiff">0</span> <span id="compareQtyPct" class="text-slate-400 dark:text-slate-300">(0,0%)</span></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-slate-700/60">
-                    <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
                         <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal — Geral (qtd. produzida)
                     </label>
                     <input type="number" id="weeklyGoalInput" min="0" step="1" inputmode="numeric" placeholder="Ex: 500"
                         class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
-                    <div id="goalEmpty" class="mt-2 text-sm text-slate-400">Defina uma meta semanal em quantidade</div>
+                    <div id="goalEmpty" class="mt-2 text-sm text-slate-400 dark:text-slate-300">Defina uma meta semanal em quantidade</div>
                     <div id="goalContent" class="hidden mt-2">
                         <div class="flex items-center justify-between text-xs text-slate-300">
                             <span id="goalProgressText">0 de 0</span>
                             <span id="goalPctText" class="font-bold">0%</span>
                         </div>
-                        <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60">
+                        <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60 dark:bg-slate-800">
                             <div id="goalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
                         </div>
                         <div id="goalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
@@ -551,8 +560,8 @@
 
         <!-- ABA 2 -->
         <section id="tab-geral" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
                             <i class="fa-solid fa-layer-group text-emerald-400"></i> Aba 2: GERAL — Detalhamento Diário e Garantia
@@ -563,7 +572,7 @@
                 <div class="p-6 overflow-x-auto">
                     <table class="w-full text-sm min-w-[600px]">
                         <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">
+                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
                                 <th class="py-3 px-4 text-left rounded-l-xl w-20">Sigla</th>
                                 <th class="py-3 px-4 text-left">Dia da Semana</th>
                                 <th class="py-3 px-4 text-right w-40">Qtd. do Dia</th>
@@ -571,25 +580,25 @@
                                 <th class="py-3 px-4 text-right rounded-r-xl w-40">Ref. Bruta Dia</th>
                             </tr>
                         </thead>
-                        <tbody id="tabGeralBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="tabGeralBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
                     </table>
                 </div>
-                <div class="bg-slate-50 border-t border-slate-200 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div class="bg-white p-4 rounded-xl border border-slate-200">
-                        <span class="text-xs font-semibold text-slate-500 uppercase">Quantidade Bruta</span>
-                        <div id="tabGeralBruta" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                <div class="bg-slate-50 border-t border-slate-200 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 dark:bg-slate-800 dark:border-slate-700">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 dark:bg-slate-900 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">Quantidade Bruta</span>
+                        <div id="tabGeralBruta" class="text-2xl font-extrabold text-slate-900 mt-1 dark:text-white">0</div>
                     </div>
-                    <div class="bg-rose-50/70 p-4 rounded-xl border border-rose-200">
-                        <label for="tabGeralGarantiaInput" class="text-xs font-bold text-rose-800 uppercase block">Garantia / Dedução</label>
-                        <input type="number" id="tabGeralGarantiaInput" step="1" inputmode="numeric" class="mt-1 w-full text-xl font-extrabold text-rose-700 bg-white border border-rose-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-rose-500"/>
+                    <div class="bg-rose-50/70 p-4 rounded-xl border border-rose-200 dark:bg-rose-950/70 dark:border-rose-800">
+                        <label for="tabGeralGarantiaInput" class="text-xs font-bold text-rose-800 uppercase block dark:text-rose-200">Garantia / Dedução</label>
+                        <input type="number" id="tabGeralGarantiaInput" step="1" inputmode="numeric" class="mt-1 w-full text-xl font-extrabold text-rose-700 bg-white border border-rose-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-rose-500 dark:text-rose-300 dark:bg-slate-900 dark:border-rose-700"/>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-slate-200">
-                        <span class="text-xs font-semibold text-slate-500 uppercase">Qtd. Líquida</span>
-                        <div id="tabGeralLiquida" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 dark:bg-slate-900 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">Qtd. Líquida</span>
+                        <div id="tabGeralLiquida" class="text-2xl font-extrabold text-slate-900 mt-1 dark:text-white">0</div>
                     </div>
-                    <div class="bg-white p-4 rounded-xl border border-slate-200">
-                        <label for="tabGeralUnitInput" class="text-xs font-semibold text-slate-500 uppercase block">Valor Unitário (R$)</label>
-                        <input type="number" id="tabGeralUnitInput" step="0.01" min="0" inputmode="decimal" class="mt-1 w-full text-xl font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 dark:bg-slate-900 dark:border-slate-700">
+                        <label for="tabGeralUnitInput" class="text-xs font-semibold text-slate-500 uppercase block dark:text-slate-400">Valor Unitário (R$)</label>
+                        <input type="number" id="tabGeralUnitInput" step="0.01" min="0" inputmode="decimal" class="mt-1 w-full text-xl font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-white dark:bg-slate-800 dark:border-slate-600"/>
                     </div>
                     <div class="bg-emerald-600 text-white p-4 rounded-xl shadow-sm flex flex-col justify-center">
                         <span class="text-xs font-bold text-emerald-100 uppercase">TOTAL GERAL</span>
@@ -601,8 +610,8 @@
 
         <!-- ABA 3 -->
         <section id="tab-bruno" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
                             <i class="fa-solid fa-user-check text-sky-400"></i> Aba 3: BRUNO — Produção Detalhada
@@ -611,13 +620,13 @@
                     </div>
                     <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
                         <label for="tabBrunoUnitInput" class="text-xs font-semibold text-slate-300">Valor Unitário (R$):</label>
-                        <input type="number" id="tabBrunoUnitInput" step="0.01" min="0" inputmode="decimal" class="w-24 text-right font-bold text-white bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"/>
+                        <input type="number" id="tabBrunoUnitInput" step="0.01" min="0" inputmode="decimal" class="w-24 text-right font-bold text-white bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 dark:bg-slate-800"/>
                     </div>
                 </div>
                 <div class="p-6 overflow-x-auto">
                     <table class="w-full text-sm min-w-[580px]">
                         <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">
+                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
                                 <th class="py-3 px-4 text-left rounded-l-xl w-20">Sigla</th>
                                 <th class="py-3 px-4 text-left">Dia da Semana</th>
                                 <th class="py-3 px-4 text-right w-40">Qtd. Produzida</th>
@@ -625,13 +634,13 @@
                                 <th class="py-3 px-4 text-right rounded-r-xl w-40">Subtotal Diário</th>
                             </tr>
                         </thead>
-                        <tbody id="tabBrunoBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="tabBrunoBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
                         <tfoot>
-                            <tr class="bg-sky-50 border-t-2 border-sky-200 font-extrabold text-slate-900">
-                                <td colspan="2" class="py-4 px-4 text-sky-950 uppercase text-xs tracking-wider">TOTAL BRUNO (SEGUNDA A SÁBADO)</td>
+                            <tr class="bg-sky-50 border-t-2 border-sky-200 font-extrabold text-slate-900 dark:bg-sky-950 dark:border-sky-800 dark:text-white">
+                                <td colspan="2" class="py-4 px-4 text-sky-950 uppercase text-xs tracking-wider dark:text-sky-200">TOTAL BRUNO (SEGUNDA A SÁBADO)</td>
                                 <td id="tabBrunoQtdTotal" class="py-4 px-4 text-right text-base">0</td>
-                                <td id="tabBrunoUnitDisplay" class="py-4 px-4 text-right text-slate-600 font-semibold">R$ 0,00</td>
-                                <td id="tabBrunoTotal" class="py-4 px-4 text-right text-lg text-sky-700">R$ 0,00</td>
+                                <td id="tabBrunoUnitDisplay" class="py-4 px-4 text-right text-slate-600 font-semibold dark:text-slate-300">R$ 0,00</td>
+                                <td id="tabBrunoTotal" class="py-4 px-4 text-right text-lg text-sky-700 dark:text-sky-300">R$ 0,00</td>
                             </tr>
                         </tfoot>
                     </table>
@@ -643,13 +652,13 @@
                 <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                     <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal — Geral (qtd. produzida)
                 </h3>
-                <div id="viewerGoalEmpty" class="mt-2 text-sm text-slate-400">Nenhuma meta definida ainda</div>
+                <div id="viewerGoalEmpty" class="mt-2 text-sm text-slate-400 dark:text-slate-300">Nenhuma meta definida ainda</div>
                 <div id="viewerGoalContent" class="hidden mt-2">
                     <div class="flex items-center justify-between text-xs text-slate-300">
                         <span id="viewerGoalProgressText">0 de 0</span>
                         <span id="viewerGoalPctText" class="font-bold">0%</span>
                     </div>
-                    <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60">
+                    <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60 dark:bg-slate-800">
                         <div id="viewerGoalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
                     </div>
                     <div id="viewerGoalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
@@ -659,8 +668,8 @@
 
         <!-- ABA 4 -->
         <section id="tab-eu" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
                             <i class="fa-solid fa-user text-indigo-400"></i> Aba 4: EU — Lançamentos Individuais
@@ -669,13 +678,13 @@
                     </div>
                     <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
                         <label for="tabEuUnitInput" class="text-xs font-semibold text-slate-300">Valor Unitário (R$):</label>
-                        <input type="number" id="tabEuUnitInput" step="0.01" min="0" inputmode="decimal" class="w-24 text-right font-bold text-white bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+                        <input type="number" id="tabEuUnitInput" step="0.01" min="0" inputmode="decimal" class="w-24 text-right font-bold text-white bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-slate-800"/>
                     </div>
                 </div>
                 <div class="p-6 overflow-x-auto">
                     <table class="w-full text-sm min-w-[580px]">
                         <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">
+                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
                                 <th class="py-3 px-4 text-left rounded-l-xl w-24">Lançamento</th>
                                 <th class="py-3 px-4 text-left">Dia Referência</th>
                                 <th class="py-3 px-4 text-right w-40">Qtd. Produzida</th>
@@ -683,13 +692,13 @@
                                 <th class="py-3 px-4 text-right rounded-r-xl w-44">Subtotal por Lançamento</th>
                             </tr>
                         </thead>
-                        <tbody id="tabEuBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="tabEuBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
                         <tfoot>
-                            <tr class="bg-indigo-50 border-t-2 border-indigo-200 font-extrabold text-slate-900">
-                                <td colspan="2" class="py-4 px-4 text-indigo-950 uppercase text-xs tracking-wider">TOTAL EU</td>
+                            <tr class="bg-indigo-50 border-t-2 border-indigo-200 font-extrabold text-slate-900 dark:bg-indigo-950 dark:border-indigo-800 dark:text-white">
+                                <td colspan="2" class="py-4 px-4 text-indigo-950 uppercase text-xs tracking-wider dark:text-indigo-200">TOTAL EU</td>
                                 <td id="tabEuQtdTotal" class="py-4 px-4 text-right text-base">0</td>
-                                <td id="tabEuUnitDisplay" class="py-4 px-4 text-right text-slate-600 font-semibold">R$ 0,00</td>
-                                <td id="tabEuTotal" class="py-4 px-4 text-right text-lg text-indigo-700">R$ 0,00</td>
+                                <td id="tabEuUnitDisplay" class="py-4 px-4 text-right text-slate-600 font-semibold dark:text-slate-300">R$ 0,00</td>
+                                <td id="tabEuTotal" class="py-4 px-4 text-right text-lg text-indigo-700 dark:text-indigo-300">R$ 0,00</td>
                             </tr>
                         </tfoot>
                     </table>
@@ -699,22 +708,22 @@
 
         <!-- ABA 5 -->
         <section id="tab-itens" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 dark:bg-slate-800">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
                             <i class="fa-solid fa-boxes-stacked text-amber-400"></i> Aba 5: ITENS — Itens Diferentes e Multiplicadores
                         </h2>
                         <p class="text-xs text-slate-300 mt-0.5">Total Item = Qtd. Produzida × Multiplicador.</p>
                     </div>
-                    <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition self-start sm:self-center cursor-pointer">
+                    <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition self-start sm:self-center cursor-pointer dark:text-white">
                         <i class="fa-solid fa-plus"></i> Adicionar Nova Linha
                     </button>
                 </div>
                 <div class="p-6 overflow-x-auto">
                     <table class="w-full text-sm min-w-[600px]">
                         <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">
+                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
                                 <th class="py-3 px-4 text-left rounded-l-xl w-12">#</th>
                                 <th class="py-3 px-4 text-left">Item</th>
                                 <th class="py-3 px-4 text-right w-40">Qtd. Produzida</th>
@@ -723,13 +732,13 @@
                                 <th class="py-3 px-4 text-center rounded-r-xl w-16">Ação</th>
                             </tr>
                         </thead>
-                        <tbody id="tabItensBody" class="divide-y divide-slate-200"></tbody>
+                        <tbody id="tabItensBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
                         <tfoot>
-                            <tr class="bg-amber-50 border-t-2 border-amber-200 font-extrabold text-slate-900">
-                                <td colspan="2" class="py-4 px-4 text-amber-950 uppercase text-xs tracking-wider">TOTAL ITENS</td>
+                            <tr class="bg-amber-50 border-t-2 border-amber-200 font-extrabold text-slate-900 dark:bg-amber-950 dark:border-amber-800 dark:text-white">
+                                <td colspan="2" class="py-4 px-4 text-amber-950 uppercase text-xs tracking-wider dark:text-amber-200">TOTAL ITENS</td>
                                 <td id="tabItensQtdTotal" class="py-4 px-4 text-right text-base">0</td>
-                                <td class="py-4 px-4 text-right text-slate-400 font-normal">—</td>
-                                <td id="tabItensValorTotal" class="py-4 px-4 text-right text-lg text-amber-700">R$ 0,00</td>
+                                <td class="py-4 px-4 text-right text-slate-400 font-normal dark:text-slate-300">—</td>
+                                <td id="tabItensValorTotal" class="py-4 px-4 text-right text-lg text-amber-700 dark:text-amber-300">R$ 0,00</td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -740,8 +749,8 @@
 
         <!-- ABA 6 -->
         <section id="tab-pop-cem" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
                             <i class="fa-solid fa-bolt text-teal-400"></i> Aba 6: POP100 — Apuração Específica
@@ -752,42 +761,42 @@
                 <div class="p-6 space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Item</label>
-                            <input type="text" id="tabPopCemNameInput" class="w-full font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                            <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Item</label>
+                            <input type="text" id="tabPopCemNameInput" class="w-full font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-white dark:bg-slate-800 dark:border-slate-600"/>
                         </div>
                         <div>
-                            <label for="tabPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Multiplicador (R$)</label>
-                            <input type="number" id="tabPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                            <label for="tabPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Multiplicador (R$)</label>
+                            <input type="number" id="tabPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>
                         </div>
                     </div>
-                    <p class="text-xs text-slate-500">Total do dia = Qtd. × Multiplicador. Escolha quem fez cada dia: o valor soma no total dessa pessoa.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Total do dia = Qtd. × Multiplicador. Escolha quem fez cada dia: o valor soma no total dessa pessoa.</p>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm min-w-[560px]">
                             <thead>
-                                <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">
+                                <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
                                     <th class="py-3 px-4 text-left rounded-l-xl" colspan="2">Dia</th>
                                     <th class="py-3 px-4 text-right">Qtd.</th>
                                     <th class="py-3 px-4 text-center">Quem fez</th>
                                     <th class="py-3 px-4 text-right rounded-r-xl">Subtotal</th>
                                 </tr>
                             </thead>
-                            <tbody id="tabPopCemBody" class="divide-y divide-slate-200"></tbody>
+                            <tbody id="tabPopCemBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
                             <tfoot>
-                                <tr class="bg-sky-50 border-t-2 border-sky-200 font-extrabold text-slate-900">
-                                    <td colspan="2" class="py-3 px-4 text-sky-950 uppercase text-xs tracking-wider">Bruno</td>
+                                <tr class="bg-sky-50 border-t-2 border-sky-200 font-extrabold text-slate-900 dark:bg-sky-950 dark:border-sky-800 dark:text-white">
+                                    <td colspan="2" class="py-3 px-4 text-sky-950 uppercase text-xs tracking-wider dark:text-sky-200">Bruno</td>
                                     <td id="tabPopCemBrunoQty" class="py-3 px-4 text-right text-sm font-semibold">0</td>
                                     <td></td>
-                                    <td id="tabPopCemBrunoTotal" class="py-3 px-4 text-right text-sky-700">R$ 0,00</td>
+                                    <td id="tabPopCemBrunoTotal" class="py-3 px-4 text-right text-sky-700 dark:text-sky-300">R$ 0,00</td>
                                 </tr>
-                                <tr class="bg-indigo-50 border-t border-indigo-200 font-extrabold text-slate-900">
-                                    <td colspan="2" class="py-3 px-4 text-indigo-950 uppercase text-xs tracking-wider">Eu</td>
+                                <tr class="bg-indigo-50 border-t border-indigo-200 font-extrabold text-slate-900 dark:bg-indigo-950 dark:border-indigo-800 dark:text-white">
+                                    <td colspan="2" class="py-3 px-4 text-indigo-950 uppercase text-xs tracking-wider dark:text-indigo-200">Eu</td>
                                     <td id="tabPopCemEuQty" class="py-3 px-4 text-right text-sm font-semibold">0</td>
                                     <td></td>
-                                    <td id="tabPopCemEuTotal" class="py-3 px-4 text-right text-indigo-700">R$ 0,00</td>
+                                    <td id="tabPopCemEuTotal" class="py-3 px-4 text-right text-indigo-700 dark:text-indigo-300">R$ 0,00</td>
                                 </tr>
-                                <tr class="bg-teal-50 border-t-2 border-teal-200 font-extrabold text-slate-900">
-                                    <td colspan="4" class="py-4 px-4 text-teal-950 uppercase text-xs tracking-wider">Total Pop100</td>
-                                    <td id="tabPopCemTotal" class="py-4 px-4 text-right text-lg text-teal-700">R$ 0,00</td>
+                                <tr class="bg-teal-50 border-t-2 border-teal-200 font-extrabold text-slate-900 dark:bg-teal-950 dark:border-teal-800 dark:text-white">
+                                    <td colspan="4" class="py-4 px-4 text-teal-950 uppercase text-xs tracking-wider dark:text-teal-200">Total Pop100</td>
+                                    <td id="tabPopCemTotal" class="py-4 px-4 text-right text-lg text-teal-700 dark:text-teal-300">R$ 0,00</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -798,16 +807,16 @@
 
         <!-- ABA 7 -->
         <section id="tab-grupo-geral-eu-itens" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 dark:bg-slate-800">
                     <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-calculator text-emerald-400"></i> Total Geral + Eu + Itens</h2>
                     <p class="text-xs text-slate-300 mt-0.5">Inclui o Pop100 feito por Eu — o feito pelo Bruno soma no grupo Bruno + Pop100.</p>
                 </div>
                 <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4"><div class="text-xs font-bold uppercase text-emerald-800">Geral</div><div id="grupoGeralValor" class="text-2xl font-extrabold text-emerald-700 mt-2">R$ 0,00</div><div id="grupoGeralQtd" class="text-sm font-semibold text-emerald-700 mt-1">0 un.</div></div>
-                    <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4"><div class="text-xs font-bold uppercase text-indigo-800">Eu</div><div id="grupoEuValor" class="text-2xl font-extrabold text-indigo-700 mt-2">R$ 0,00</div><div id="grupoEuQtd" class="text-sm font-semibold text-indigo-700 mt-1">0 un.</div></div>
-                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-4"><div class="text-xs font-bold uppercase text-amber-800">Itens</div><div id="grupoItensValor" class="text-2xl font-extrabold text-amber-700 mt-2">R$ 0,00</div><div id="grupoItensQtd" class="text-sm font-semibold text-amber-700 mt-1">0 un.</div></div>
-                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop100 (Eu)</div><div id="grupoPopCemEuValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div><div id="grupoPopCemEuQtd" class="text-sm font-semibold text-teal-700 mt-1">0 un.</div></div>
+                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 dark:bg-emerald-950 dark:border-emerald-800"><div class="text-xs font-bold uppercase text-emerald-800 dark:text-emerald-200">Geral</div><div id="grupoGeralValor" class="text-2xl font-extrabold text-emerald-700 mt-2 dark:text-emerald-300">R$ 0,00</div><div id="grupoGeralQtd" class="text-sm font-semibold text-emerald-700 mt-1 dark:text-emerald-300">0 un.</div></div>
+                    <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4 dark:bg-indigo-950 dark:border-indigo-800"><div class="text-xs font-bold uppercase text-indigo-800 dark:text-indigo-200">Eu</div><div id="grupoEuValor" class="text-2xl font-extrabold text-indigo-700 mt-2 dark:text-indigo-300">R$ 0,00</div><div id="grupoEuQtd" class="text-sm font-semibold text-indigo-700 mt-1 dark:text-indigo-300">0 un.</div></div>
+                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 dark:bg-amber-950 dark:border-amber-800"><div class="text-xs font-bold uppercase text-amber-800 dark:text-amber-200">Itens</div><div id="grupoItensValor" class="text-2xl font-extrabold text-amber-700 mt-2 dark:text-amber-300">R$ 0,00</div><div id="grupoItensQtd" class="text-sm font-semibold text-amber-700 mt-1 dark:text-amber-300">0 un.</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4 dark:bg-teal-950 dark:border-teal-800"><div class="text-xs font-bold uppercase text-teal-800 dark:text-teal-200">Pop100 (Eu)</div><div id="grupoPopCemEuValor" class="text-2xl font-extrabold text-teal-700 mt-2 dark:text-teal-300">R$ 0,00</div><div id="grupoPopCemEuQtd" class="text-sm font-semibold text-teal-700 mt-1 dark:text-teal-300">0 un.</div></div>
                 </div>
                 <div class="px-6 pb-6"><div class="rounded-xl bg-emerald-600 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span class="text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoGeralEuItensTotal" class="text-3xl font-extrabold">R$ 0,00</span></div></div>
             </div>
@@ -815,13 +824,13 @@
 
         <!-- ABA 8 -->
         <section id="tab-grupo-bruno-popcem" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 dark:bg-slate-800">
                     <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-users text-sky-400"></i> Bruno + Pop100</h2>
                 </div>
                 <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="rounded-xl bg-sky-50 border border-sky-200 p-4"><div class="text-xs font-bold uppercase text-sky-800">Bruno</div><div id="grupoBrunoValor" class="text-2xl font-extrabold text-sky-700 mt-2">R$ 0,00</div><div id="grupoBrunoQtd" class="text-sm font-semibold text-sky-700 mt-1">0 un.</div></div>
-                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop100 (Bruno)</div><div id="grupoPopCemValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div><div id="grupoPopCemQtd" class="text-sm font-semibold text-teal-700 mt-1">0 un.</div></div>
+                    <div class="rounded-xl bg-sky-50 border border-sky-200 p-4 dark:bg-sky-950 dark:border-sky-800"><div class="text-xs font-bold uppercase text-sky-800 dark:text-sky-200">Bruno</div><div id="grupoBrunoValor" class="text-2xl font-extrabold text-sky-700 mt-2 dark:text-sky-300">R$ 0,00</div><div id="grupoBrunoQtd" class="text-sm font-semibold text-sky-700 mt-1 dark:text-sky-300">0 un.</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4 dark:bg-teal-950 dark:border-teal-800"><div class="text-xs font-bold uppercase text-teal-800 dark:text-teal-200">Pop100 (Bruno)</div><div id="grupoPopCemValor" class="text-2xl font-extrabold text-teal-700 mt-2 dark:text-teal-300">R$ 0,00</div><div id="grupoPopCemQtd" class="text-sm font-semibold text-teal-700 mt-1 dark:text-teal-300">0 un.</div></div>
                 </div>
                 <div class="px-6 pb-6"><div class="rounded-xl bg-sky-600 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span class="text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoBrunoPopCemTotal" class="text-3xl font-extrabold">R$ 0,00</span></div></div>
             </div>
@@ -829,8 +838,8 @@
 
     </main>
 
-    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 dark:bg-slate-900 dark:border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span><strong>Controle Semanal</strong> • Firestore + Google Auth</span>
             <span id="syncStatusText">Aguardando autenticação...</span>
         </div>
@@ -1402,68 +1411,68 @@
 
         function buildStaticTables() {
             document.getElementById('csGeralBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-2 font-bold text-slate-500">${d.sigla}</td>
-                    <td class="py-2 font-medium text-slate-800">${d.nome}</td>
+                <tr class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
+                    <td class="py-2 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
+                    <td class="py-2 font-medium text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-1.5 text-right">
-                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('geral', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"/>${stepperBtn('fa-plus', `stepDay('geral', ${idx}, 1)`, 'Aumentar quantidade')}</div>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('geral', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepDay('geral', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                 </tr>
             `).join('');
 
             document.getElementById('csBrunoBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-2 font-bold text-slate-500">${d.sigla}</td>
-                    <td class="py-2 font-medium text-slate-800">${d.nome}</td>
+                <tr class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
+                    <td class="py-2 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
+                    <td class="py-2 font-medium text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-1.5 text-right">
-                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('bruno', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="bruno-day-${idx}" oninput="handleDayChange('bruno', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition"/>${stepperBtn('fa-plus', `stepDay('bruno', ${idx}, 1)`, 'Aumentar quantidade')}</div>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('bruno', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="bruno-day-${idx}" oninput="handleDayChange('bruno', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepDay('bruno', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                 </tr>
             `).join('');
 
             document.getElementById('csEuBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-2 font-bold text-slate-500">${d.sigla}</td>
-                    <td class="py-2 font-medium text-slate-800">${d.nome}</td>
+                <tr class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
+                    <td class="py-2 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
+                    <td class="py-2 font-medium text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-1.5 text-right">
-                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('eu', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="eu-day-${idx}" oninput="handleDayChange('eu', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"/>${stepperBtn('fa-plus', `stepDay('eu', ${idx}, 1)`, 'Aumentar quantidade')}</div>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('eu', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="eu-day-${idx}" oninput="handleDayChange('eu', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepDay('eu', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                 </tr>
             `).join('');
 
             document.getElementById('tabGeralBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3 px-4 font-bold text-slate-500">${d.sigla}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-800">${d.nome}</td>
+                <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                    <td class="py-3 px-4 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
-                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('geral', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"/>${stepperBtn('fa-plus', `stepDay('geral', ${idx}, 1)`, 'Aumentar quantidade')}</div>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('geral', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepDay('geral', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
-                    <td id="tabGeralUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium">R$ 0,00</td>
-                    <td id="tabGeralSubRow-${idx}" class="py-3 px-4 text-right font-bold text-slate-800">R$ 0,00</td>
+                    <td id="tabGeralUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium dark:text-slate-400">R$ 0,00</td>
+                    <td id="tabGeralSubRow-${idx}" class="py-3 px-4 text-right font-bold text-slate-800 dark:text-slate-100">R$ 0,00</td>
                 </tr>
             `).join('');
 
             document.getElementById('tabBrunoBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3 px-4 font-bold text-slate-500">${d.sigla}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-800">${d.nome}</td>
+                <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                    <td class="py-3 px-4 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
-                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('bruno', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="bruno-day-${idx}" oninput="handleDayChange('bruno', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"/>${stepperBtn('fa-plus', `stepDay('bruno', ${idx}, 1)`, 'Aumentar quantidade')}</div>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('bruno', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="bruno-day-${idx}" oninput="handleDayChange('bruno', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepDay('bruno', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
-                    <td id="tabBrunoUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium">R$ 0,00</td>
-                    <td id="tabBrunoSubRow-${idx}" class="py-3 px-4 text-right font-bold text-sky-700">R$ 0,00</td>
+                    <td id="tabBrunoUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium dark:text-slate-400">R$ 0,00</td>
+                    <td id="tabBrunoSubRow-${idx}" class="py-3 px-4 text-right font-bold text-sky-700 dark:text-sky-300">R$ 0,00</td>
                 </tr>
             `).join('');
 
             document.getElementById('tabEuBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3 px-4 font-bold text-indigo-600">${d.sigla}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-800">${d.nome}</td>
+                <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                    <td class="py-3 px-4 font-bold text-indigo-600 dark:text-indigo-300">${d.sigla}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
-                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('eu', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="eu-day-${idx}" oninput="handleDayChange('eu', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"/>${stepperBtn('fa-plus', `stepDay('eu', ${idx}, 1)`, 'Aumentar quantidade')}</div>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('eu', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="eu-day-${idx}" oninput="handleDayChange('eu', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepDay('eu', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
-                    <td id="tabEuUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium">R$ 0,00</td>
-                    <td id="tabEuSubRow-${idx}" class="py-3 px-4 text-right font-bold text-indigo-700">R$ 0,00</td>
+                    <td id="tabEuUnitRow-${idx}" class="py-3 px-4 text-right text-slate-500 font-medium dark:text-slate-400">R$ 0,00</td>
+                    <td id="tabEuSubRow-${idx}" class="py-3 px-4 text-right font-bold text-indigo-700 dark:text-indigo-300">R$ 0,00</td>
                 </tr>
             `).join('');
 
@@ -1477,20 +1486,20 @@
             const body = document.getElementById('tabPopCemBody');
             if (!body) return;
             body.innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3 px-4 font-bold text-slate-500">${d.sigla}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-800">${d.nome}</td>
+                <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                    <td class="py-3 px-4 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
-                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepPopCemDay(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="popcem-day-${idx}" oninput="handlePopCemDayChange(${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"/>${stepperBtn('fa-plus', `stepPopCemDay(${idx}, 1)`, 'Aumentar quantidade')}</div>
+                        <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepPopCemDay(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="popcem-day-${idx}" oninput="handlePopCemDayChange(${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepPopCemDay(${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
                     <td class="py-2.5 px-4">
                         <div class="inline-flex gap-1" data-popcem-owner="${idx}">
-                            <button type="button" data-admin-only data-owner="eu" class="hidden shrink-0 px-2.5 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer" onclick="setPopCemOwner(${idx}, 'eu')">Eu</button>
-                            <button type="button" data-admin-only data-owner="bruno" class="hidden shrink-0 px-2.5 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer" onclick="setPopCemOwner(${idx}, 'bruno')">Bruno</button>
+                            <button type="button" data-admin-only data-owner="eu" class="hidden shrink-0 px-2.5 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800" onclick="setPopCemOwner(${idx}, 'eu')">Eu</button>
+                            <button type="button" data-admin-only data-owner="bruno" class="hidden shrink-0 px-2.5 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800" onclick="setPopCemOwner(${idx}, 'bruno')">Bruno</button>
                         </div>
-                        <span data-viewer-only data-popcem-owner-label="${idx}" class="text-sm font-semibold text-slate-700">Bruno</span>
+                        <span data-viewer-only data-popcem-owner-label="${idx}" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Bruno</span>
                     </td>
-                    <td id="tabPopCemSub-${idx}" class="py-3 px-4 text-right font-bold text-slate-800">R$ 0,00</td>
+                    <td id="tabPopCemSub-${idx}" class="py-3 px-4 text-right font-bold text-slate-800 dark:text-slate-100">R$ 0,00</td>
                 </tr>
             `).join('');
         }
@@ -1571,19 +1580,19 @@
             csItensBody.innerHTML = appState.itens.map((item, idx) => {
                 const sub = parseNum(item.qty, 0) * parseNum(item.mult, 0);
                 return `
-                    <tr class="hover:bg-slate-50/80 transition">
+                    <tr class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
                         <td class="py-1.5 pr-2">
-                            <input type="text" placeholder="Nome do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="w-full font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"/>
+                            <input type="text" placeholder="Nome do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="w-full font-medium text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:focus:bg-slate-900"/>
                         </td>
                         <td class="py-1.5 px-1 text-right">
-                            <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
+                            <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
                         </td>
                         <td class="py-1.5 px-1 text-right">
-                            <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-24 text-right font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"/>
+                            <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-24 text-right font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-200 dark:bg-slate-900 dark:border-slate-600"/>
                         </td>
-                        <td id="csItemSub-${idx}" class="py-1.5 pl-2 text-right font-bold text-slate-900">${formatBRL(sub)}</td>
+                        <td id="csItemSub-${idx}" class="py-1.5 pl-2 text-right font-bold text-slate-900 dark:text-white">${formatBRL(sub)}</td>
                         <td class="py-1.5 pl-1 text-center">
-                            ${appState.itens.length > 1 ? `<button onclick="removeItemRow(${idx})" data-admin-only class="hidden text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>` : ''}
+                            ${appState.itens.length > 1 ? `<button onclick="removeItemRow(${idx})" data-admin-only class="hidden text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer dark:text-slate-300 dark:hover:text-rose-400"><i class="fa-solid fa-trash-can text-xs"></i></button>` : ''}
                         </td>
                     </tr>
                 `;
@@ -1592,20 +1601,20 @@
             tabItensBody.innerHTML = appState.itens.map((item, idx) => {
                 const sub = parseNum(item.qty, 0) * parseNum(item.mult, 0);
                 return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-3 px-4 font-bold text-slate-400">${idx + 1}</td>
+                    <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                        <td class="py-3 px-4 font-bold text-slate-400 dark:text-slate-300">${idx + 1}</td>
                         <td class="py-2.5 px-4">
-                            <input type="text" placeholder="Descrição do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"/>
+                            <input type="text" placeholder="Descrição do item..." value="${escapeHtml(item.name)}" data-item-sync="name-${idx}" oninput="handleItemChange(${idx}, 'name', this.value)" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>
                         </td>
                         <td class="py-2.5 px-4 text-right">
-                            <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
+                            <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepItemQty(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" value="${item.qty}" data-item-sync="qty-${idx}" oninput="handleItemChange(${idx}, 'qty', this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>${stepperBtn('fa-plus', `stepItemQty(${idx}, 1)`, 'Aumentar quantidade')}</div>
                         </td>
                         <td class="py-2.5 px-4 text-right">
-                            <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-32 text-right font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"/>
+                            <input type="number" min="0" step="0.01" inputmode="decimal" value="${item.mult}" data-item-sync="mult-${idx}" oninput="handleItemChange(${idx}, 'mult', this.value)" onfocus="this.select()" class="w-32 text-right font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-slate-100 dark:bg-slate-900 dark:border-slate-600"/>
                         </td>
-                        <td id="tabItemSub-${idx}" class="py-3 px-4 text-right font-extrabold text-slate-900 text-base">${formatBRL(sub)}</td>
+                        <td id="tabItemSub-${idx}" class="py-3 px-4 text-right font-extrabold text-slate-900 text-base dark:text-white">${formatBRL(sub)}</td>
                         <td class="py-3 px-4 text-center">
-                            ${appState.itens.length > 1 ? `<button onclick="removeItemRow(${idx})" data-admin-only class="hidden text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+                            ${appState.itens.length > 1 ? `<button onclick="removeItemRow(${idx})" data-admin-only class="hidden text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition cursor-pointer dark:text-slate-300 dark:hover:text-rose-400 dark:hover:bg-rose-950"><i class="fa-solid fa-trash-can"></i></button>` : ''}
                         </td>
                     </tr>
                 `;
@@ -1683,13 +1692,13 @@
             if (keys.length === 0) { container.innerHTML = ''; return; }
             const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
             container.innerHTML = `
-                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-calendar-days text-emerald-600"></i> Fechamento do mês</h4>
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 dark:text-white"><i class="fa-solid fa-calendar-days text-emerald-600 dark:text-emerald-400"></i> Fechamento do mês</h4>
                 <div class="mt-2 space-y-2">
                     ${keys.map(key => {
                         const m = months[key];
-                        return `<div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                            <div class="font-bold text-slate-900 text-sm">${monthNames[m.date.getMonth()]}/${m.date.getFullYear()}</div>
-                            <div class="text-xs text-slate-600">Produzido: <strong>${formatNumber(m.qtd)} un.</strong> • Total: <strong class="text-emerald-700">${formatBRL(m.total)}</strong></div>
+                        return `<div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 dark:bg-slate-800 dark:border-slate-700">
+                            <div class="font-bold text-slate-900 text-sm dark:text-white">${monthNames[m.date.getMonth()]}/${m.date.getFullYear()}</div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300">Produzido: <strong>${formatNumber(m.qtd)} un.</strong> • Total: <strong class="text-emerald-700 dark:text-emerald-300">${formatBRL(m.total)}</strong></div>
                         </div>`;
                     }).join('')}
                 </div>`;
@@ -2002,7 +2011,7 @@
         // mostrados/escondidos por applyRolePermissions(), como os outros
         // controles de admin. O input digitável continua existindo.
         function stepperBtn(icon, onclick, label) {
-            return `<button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer" onclick="${onclick}" aria-label="${label}"><i class="fa-solid ${icon} text-xs"></i></button>`;
+            return `<button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="${onclick}" aria-label="${label}"><i class="fa-solid ${icon} text-xs"></i></button>`;
         }
 
         window.stepDay = function(section, dayIndex, delta) {
@@ -2147,20 +2156,20 @@
             renderMonthlyClosing();
 
             container.innerHTML = historyRecords.length === 0
-                ? `<div class="text-center py-10 px-4"><h4 class="font-bold text-slate-700">Nenhuma semana salva</h4></div>`
+                ? `<div class="text-center py-10 px-4"><h4 class="font-bold text-slate-700 dark:text-slate-200">Nenhuma semana salva</h4></div>`
                 : historyRecords.map(item => `
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 dark:bg-slate-800 dark:border-slate-700">
                         <div>
-                            <div class="font-bold text-slate-900 text-sm">${escapeHtml(item.referenceDate)}</div>
-                            <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-3">
+                            <div class="font-bold text-slate-900 text-sm dark:text-white">${escapeHtml(item.referenceDate)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-3 dark:text-slate-400">
                                 <span>Salvo em: ${item.savedAt}</span>
                                 <span>Qtd. Líquida: <strong>${formatNumber(item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0))}</strong></span>
-                                <span class="text-emerald-700 font-bold">${formatBRL(item.totalConsolidado)}</span>
+                                <span class="text-emerald-700 font-bold dark:text-emerald-300">${formatBRL(item.totalConsolidado)}</span>
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <button onclick="loadHistoryRecord('${item.docId}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">Carregar</button>
-                            <button onclick="deleteHistoryRecord('${item.docId}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 transition cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+                            <button onclick="deleteHistoryRecord('${item.docId}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 transition cursor-pointer dark:bg-slate-900 dark:hover:bg-rose-950 dark:text-rose-400 dark:border-slate-700"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
                 `).join('');
@@ -2473,7 +2482,7 @@
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-l-4 border-emerald-500 bg-slate-900 text-white text-xs sm:text-sm font-medium';
+            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-l-4 border-emerald-500 bg-slate-900 text-white text-xs sm:text-sm font-medium dark:bg-slate-800';
             toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 3000);

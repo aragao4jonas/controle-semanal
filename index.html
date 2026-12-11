@@ -257,19 +257,6 @@
 
         <!-- ABA 1 -->
         <section id="tab-controle-semanal" class="tab-panel hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        Controle Semanal — Painel Operacional Integrado
-                    </h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Base principal da planilha. Alterações do Admin sincronizam em tempo real.</p>
-                </div>
-                <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 self-start sm:self-center">
-                    Fórmulas & Cálculos em Tempo Real
-                </span>
-            </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
                     <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
@@ -277,9 +264,14 @@
                             <i class="fa-solid fa-layer-group text-emerald-400"></i>
                             <h3 class="font-bold text-base tracking-wide">GERAL</h3>
                         </div>
-                        <span class="text-xs font-medium text-slate-300 bg-slate-800 px-2.5 py-1 rounded-lg">Com Garantia</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-medium text-slate-300 bg-slate-800 px-2.5 py-1 rounded-lg">Com Garantia</span>
+                            <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleGeralListBtn" onclick="toggleGeralList()">
+                                <i class="fa-solid fa-eye"></i> <span id="toggleGeralListLabel">Ver dias</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="p-4 flex-1">
+                    <div id="csGeralListWrap" class="p-4 flex-1 hidden">
                         <table class="w-full text-sm">
                             <thead>
                                 <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
@@ -1498,7 +1490,7 @@
             });
         }
 
-        // Listas recolhíveis da tela principal (Bruno, Eu e Itens): começam
+        // Listas recolhíveis da tela principal (Geral, Bruno, Eu e Itens): começam
         // recolhidas; os totais de cada seção ficam fora do wrapper e continuam
         // sempre visíveis. O estado sobrevive às atualizações porque os renders
         // só reescrevem o innerHTML dos tbodys. Funções em window.* porque o
@@ -1507,6 +1499,7 @@
         let euListExpanded = false;
         let itensListExpanded = false;
         let popCemListExpanded = false;
+        let geralListExpanded = false;
 
         function toggleListSection(wrapId, btnId, labelId, isExpanded, labelShow, labelHide) {
             document.getElementById(wrapId).classList.toggle('hidden', !isExpanded);
@@ -1536,6 +1529,11 @@
         window.togglePopCemList = function() {
             popCemListExpanded = !popCemListExpanded;
             toggleListSection('csPopCemListWrap', 'togglePopCemListBtn', 'togglePopCemListLabel', popCemListExpanded, 'Ver detalhes', 'Ocultar detalhes');
+        };
+
+        window.toggleGeralList = function() {
+            geralListExpanded = !geralListExpanded;
+            toggleListSection('csGeralListWrap', 'toggleGeralListBtn', 'toggleGeralListLabel', geralListExpanded, 'Ver dias', 'Ocultar dias');
         };
 
         function renderItensTables() {

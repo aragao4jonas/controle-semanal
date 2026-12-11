@@ -315,14 +315,11 @@
                     <button data-tab="pop-cem" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-bolt"></i> 6. Pop100
                     </button>
-                    <button data-tab="resumo-geral" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-chart-pie"></i> 7. Resumo Geral
-                    </button>
                     <button data-tab="grupo-geral-eu-itens" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-calculator"></i> 8. Geral + Eu + Itens
+                        <i class="fa-solid fa-calculator"></i> 7. Geral + Eu + Itens
                     </button>
                     <button data-tab="grupo-bruno-popcem" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-users"></i> 9. Bruno + Pop100
+                        <i class="fa-solid fa-users"></i> 8. Bruno + Pop100
                     </button>
                 </div>
             </div>
@@ -403,9 +400,14 @@
                             <i class="fa-solid fa-user-check text-sky-400"></i>
                             <h3 class="font-bold text-base tracking-wide">BRUNO</h3>
                         </div>
-                        <span class="text-xs font-medium text-sky-200 bg-slate-700 px-2.5 py-1 rounded-lg">Produção Diária</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-medium text-sky-200 bg-slate-700 px-2.5 py-1 rounded-lg">Produção Diária</span>
+                            <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleBrunoListBtn" onclick="toggleBrunoList()">
+                                <i class="fa-solid fa-eye"></i> <span id="toggleBrunoListLabel">Ver dias</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="p-4 flex-1">
+                    <div id="csBrunoListWrap" class="p-4 flex-1 hidden">
                         <table class="w-full text-sm">
                             <thead>
                                 <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
@@ -442,9 +444,14 @@
                             <i class="fa-solid fa-user text-indigo-400"></i>
                             <h3 class="font-bold text-base tracking-wide">EU</h3>
                         </div>
-                        <span class="text-xs font-medium text-indigo-200 bg-slate-700 px-2.5 py-1 rounded-lg">Lançamentos</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-medium text-indigo-200 bg-slate-700 px-2.5 py-1 rounded-lg">Lançamentos</span>
+                            <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleEuListBtn" onclick="toggleEuList()">
+                                <i class="fa-solid fa-eye"></i> <span id="toggleEuListLabel">Ver dias</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="p-4 flex-1">
+                    <div id="csEuListWrap" class="p-4 flex-1 hidden">
                         <table class="w-full text-sm">
                             <thead>
                                 <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
@@ -483,11 +490,16 @@
                             <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
                             <h3 class="font-bold text-base tracking-wide">ITENS DIFERENTES</h3>
                         </div>
-                        <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg transition cursor-pointer">
-                            <i class="fa-solid fa-plus"></i> Adicionar Linha
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleItensListBtn" onclick="toggleItensList()">
+                                <i class="fa-solid fa-eye"></i> <span id="toggleItensListLabel">Ver itens</span>
+                            </button>
+                            <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> Adicionar Linha
+                            </button>
+                        </div>
                     </div>
-                    <div class="p-4 overflow-x-auto flex-1">
+                    <div id="csItensListWrap" class="p-4 overflow-x-auto flex-1 hidden">
                         <table class="w-full text-sm min-w-[460px]">
                             <thead>
                                 <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200">
@@ -546,43 +558,6 @@
                         </div>
                     </div>
 
-                    <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-md overflow-hidden flex-1 flex flex-col justify-between">
-                        <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-calculator text-emerald-400"></i>
-                                <h3 class="font-bold text-base tracking-wide">RESUMO (DINÂMICO)</h3>
-                            </div>
-                            <button onclick="switchTab('resumo-geral')" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold underline cursor-pointer">
-                                Ver Aba Resumo →
-                            </button>
-                        </div>
-                        <div class="p-4 space-y-2 text-sm">
-                            <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
-                                <span class="text-slate-300">Geral (Líq. <span id="csResGeralQtd" class="text-slate-400">0</span>)</span>
-                                <span id="csResGeralVal" class="font-bold text-emerald-400">R$ 0,00</span>
-                            </div>
-                            <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
-                                <span class="text-slate-300">Bruno (<span id="csResBrunoQtd" class="text-slate-400">0</span>)</span>
-                                <span id="csResBrunoVal" class="font-bold text-sky-400">R$ 0,00</span>
-                            </div>
-                            <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
-                                <span class="text-slate-300">Eu (<span id="csResEuQtd" class="text-slate-400">0</span>)</span>
-                                <span id="csResEuVal" class="font-bold text-indigo-400">R$ 0,00</span>
-                            </div>
-                            <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
-                                <span class="text-slate-300">Itens Diferentes (<span id="csResItensQtd" class="text-slate-400">0</span>)</span>
-                                <span id="csResItensVal" class="font-bold text-amber-400">R$ 0,00</span>
-                            </div>
-                            <div class="flex justify-between items-center py-1">
-                                <span class="text-slate-300">Pop100 (<span id="csResPopQtd" class="text-slate-400">0</span>)</span>
-                                <span id="csResPopVal" class="font-bold text-teal-400">R$ 0,00</span>
-                            </div>
-                        </div>
-                        <div class="bg-emerald-600 px-5 py-3.5 flex justify-between items-center">
-                            <span class="font-extrabold text-xs uppercase tracking-wider text-emerald-50">TOTAL CONSOLIDADO</span>
-                            <span id="csResConsolidado" class="font-extrabold text-xl text-white">R$ 0,00</span>
-                        </div>
-                    </div>
                 </div>
             </div>
         </section>
@@ -817,68 +792,6 @@
         </section>
 
         <!-- ABA 7 -->
-        <section id="tab-resumo-geral" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-lg font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-chart-pie text-emerald-400"></i> Aba 7: RESUMO GERAL
-                        </h2>
-                    </div>
-                    <button onclick="window.print()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition self-start sm:self-center no-print cursor-pointer">
-                        <i class="fa-solid fa-print text-emerald-400"></i> Imprimir Fechamento
-                    </button>
-                </div>
-                <div class="p-6 overflow-x-auto">
-                    <table class="w-full text-sm min-w-[640px]">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider">
-                                <th class="py-3.5 px-4 text-left rounded-l-xl">Frente / Aba</th>
-                                <th class="py-3.5 px-4 text-right">Qtd. Bruta</th>
-                                <th class="py-3.5 px-4 text-right">Dedução</th>
-                                <th class="py-3.5 px-4 text-right">Qtd. Líquida</th>
-                                <th class="py-3.5 px-4 text-right rounded-r-xl">Valor Total</th>
-                            </tr>
-                        </thead>
-                        <tbody id="resumoGeralTableBody" class="divide-y divide-slate-200"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="rounded-2xl bg-emerald-600 text-white p-5 shadow-sm">
-                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-100">Geral + Eu + Itens</div>
-                    <div id="rgGrupoGeralEuItens" class="text-3xl font-extrabold mt-2">R$ 0,00</div>
-                    <div class="text-[11px] text-emerald-100/80 mt-1">inclui Pop100 (Eu)</div>
-                </div>
-                <div class="rounded-2xl bg-sky-600 text-white p-5 shadow-sm">
-                    <div class="text-xs font-bold uppercase tracking-wider text-sky-100">Bruno + Pop100</div>
-                    <div id="rgGrupoBrunoPopCem" class="text-3xl font-extrabold mt-2">R$ 0,00</div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col">
-                    <div class="mb-4">
-                        <h3 class="text-base font-bold text-slate-900">Distribuição do Faturamento por Frente (R$)</h3>
-                    </div>
-                    <div class="relative h-72 w-full flex-1 flex items-center justify-center">
-                        <canvas id="revenueChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col">
-                    <div class="mb-4">
-                        <h3 class="text-base font-bold text-slate-900">Produção Diária (Geral vs. Bruno vs. Eu)</h3>
-                    </div>
-                    <div class="relative h-72 w-full flex-1 flex items-center justify-center">
-                        <canvas id="dailyProductionChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABA 8 -->
         <section id="tab-grupo-geral-eu-itens" class="tab-panel hidden space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="bg-slate-900 text-white px-6 py-4">
@@ -895,7 +808,7 @@
             </div>
         </section>
 
-        <!-- ABA 9 -->
+        <!-- ABA 8 -->
         <section id="tab-grupo-bruno-popcem" class="tab-panel hidden space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="bg-slate-900 text-white px-6 py-4">
@@ -1073,8 +986,6 @@
         let appState = getInitialDefaultState();
         let historyRecords = [];
         let activeTab = 'controle-semanal';
-        let revenueChartInstance = null;
-        let dailyChartInstance = null;
         let unsubData = null;
         let unsubHistory = null;
         let isApplyingRemoteUpdate = false;
@@ -1586,6 +1497,40 @@
             });
         }
 
+        // Listas recolhíveis da tela principal (Bruno, Eu e Itens): começam
+        // recolhidas; os totais de cada seção ficam fora do wrapper e continuam
+        // sempre visíveis. O estado sobrevive às atualizações porque os renders
+        // só reescrevem o innerHTML dos tbodys. Funções em window.* porque o
+        // script é um módulo e os botões usam onclick inline.
+        let brunoListExpanded = false;
+        let euListExpanded = false;
+        let itensListExpanded = false;
+
+        function toggleListSection(wrapId, btnId, labelId, isExpanded, labelShow, labelHide) {
+            document.getElementById(wrapId).classList.toggle('hidden', !isExpanded);
+            document.getElementById(labelId).textContent = isExpanded ? labelHide : labelShow;
+            const icon = document.getElementById(btnId).querySelector('i');
+            if (icon) {
+                icon.classList.toggle('fa-eye', !isExpanded);
+                icon.classList.toggle('fa-eye-slash', isExpanded);
+            }
+        }
+
+        window.toggleBrunoList = function() {
+            brunoListExpanded = !brunoListExpanded;
+            toggleListSection('csBrunoListWrap', 'toggleBrunoListBtn', 'toggleBrunoListLabel', brunoListExpanded, 'Ver dias', 'Ocultar dias');
+        };
+
+        window.toggleEuList = function() {
+            euListExpanded = !euListExpanded;
+            toggleListSection('csEuListWrap', 'toggleEuListBtn', 'toggleEuListLabel', euListExpanded, 'Ver dias', 'Ocultar dias');
+        };
+
+        window.toggleItensList = function() {
+            itensListExpanded = !itensListExpanded;
+            toggleListSection('csItensListWrap', 'toggleItensListBtn', 'toggleItensListLabel', itensListExpanded, 'Ver itens', 'Ocultar itens');
+        };
+
         function renderItensTables() {
             const csItensBody = document.getElementById('csItensBody');
             const tabItensBody = document.getElementById('tabItensBody');
@@ -1819,18 +1764,6 @@
             document.getElementById('csPopCemBrunoVal').textContent = formatBRL(calc.popCem.bruno.total);
             document.getElementById('csPopCemEuVal').textContent = formatBRL(calc.popCem.eu.total);
 
-            document.getElementById('csResGeralQtd').textContent = formatNumber(calc.geral.liquida);
-            document.getElementById('csResGeralVal').textContent = formatBRL(calc.geral.total);
-            document.getElementById('csResBrunoQtd').textContent = formatNumber(calc.bruno.liquida);
-            document.getElementById('csResBrunoVal').textContent = formatBRL(calc.bruno.total);
-            document.getElementById('csResEuQtd').textContent = formatNumber(calc.eu.liquida);
-            document.getElementById('csResEuVal').textContent = formatBRL(calc.eu.total);
-            document.getElementById('csResItensQtd').textContent = formatNumber(calc.itens.qtdTotal);
-            document.getElementById('csResItensVal').textContent = formatBRL(calc.itens.valorTotal);
-            document.getElementById('csResPopQtd').textContent = formatNumber(calc.popCem.qty);
-            document.getElementById('csResPopVal').textContent = formatBRL(calc.popCem.total);
-            document.getElementById('csResConsolidado').textContent = formatBRL(calc.consolidado.total);
-
             DAYS_OF_WEEK.forEach((_, idx) => {
                 document.getElementById(`tabGeralUnitRow-${idx}`).textContent = formatBRL(calc.geral.unit);
                 document.getElementById(`tabGeralSubRow-${idx}`).textContent = formatBRL(parseNum(appState.geral.days[idx], 0) * calc.geral.unit);
@@ -1866,43 +1799,14 @@
             document.getElementById('grupoPopCemEuValor').textContent = formatBRL(calc.popCem.eu.total);
             document.getElementById('grupoGeralEuItensTotal').textContent = formatBRL(grupoGeralEuItens);
             document.getElementById('kpiGrupoGeralEuItens').textContent = formatBRL(grupoGeralEuItens);
-            document.getElementById('rgGrupoGeralEuItens').textContent = formatBRL(grupoGeralEuItens);
             document.getElementById('grupoBrunoValor').textContent = formatBRL(calc.bruno.total);
             document.getElementById('grupoPopCemValor').textContent = formatBRL(calc.popCem.bruno.total);
             document.getElementById('grupoBrunoPopCemTotal').textContent = formatBRL(grupoBrunoPopCem);
             document.getElementById('kpiGrupoBrunoPopCem').textContent = formatBRL(grupoBrunoPopCem);
-            document.getElementById('rgGrupoBrunoPopCem').textContent = formatBRL(grupoBrunoPopCem);
 
-            renderResumoGeralTable(calc);
             syncPopCemOwnerButtons();
-            if (activeTab === 'resumo-geral' && isAdmin()) updateCharts(calc);
             updateHistoryBadge();
             updateCompareAndGoal(calc);
-        }
-
-        function renderResumoGeralTable(calc) {
-            const tbody = document.getElementById('resumoGeralTableBody');
-            const rows = [
-                { label: `Geral (× ${formatBRL(calc.geral.unit)})`, badgeColor: 'bg-emerald-100 text-emerald-800', bruta: calc.geral.bruta, deducao: calc.geral.deducao, liquida: calc.geral.liquida, total: calc.geral.total, tabTarget: 'geral' },
-                { label: `Bruno (× ${formatBRL(calc.bruno.unit)})`, badgeColor: 'bg-sky-100 text-sky-800', bruta: calc.bruno.bruta, deducao: 0, liquida: calc.bruno.liquida, total: calc.bruno.total, tabTarget: 'bruno' },
-                { label: `Eu (× ${formatBRL(calc.eu.unit)})`, badgeColor: 'bg-indigo-100 text-indigo-800', bruta: calc.eu.bruta, deducao: 0, liquida: calc.eu.liquida, total: calc.eu.total, tabTarget: 'eu' },
-                { label: 'Itens Diferentes', badgeColor: 'bg-amber-100 text-amber-800', bruta: calc.itens.qtdTotal, deducao: 0, liquida: calc.itens.qtdTotal, total: calc.itens.valorTotal, tabTarget: 'itens' },
-                { label: `Pop100 — Bruno (× ${formatNumber(calc.popCem.mult)})`, badgeColor: 'bg-sky-100 text-sky-800', bruta: calc.popCem.bruno.qty, deducao: 0, liquida: calc.popCem.bruno.qty, total: calc.popCem.bruno.total, tabTarget: 'pop-cem' },
-                { label: `Pop100 — Eu (× ${formatNumber(calc.popCem.mult)})`, badgeColor: 'bg-indigo-100 text-indigo-800', bruta: calc.popCem.eu.qty, deducao: 0, liquida: calc.popCem.eu.qty, total: calc.popCem.eu.total, tabTarget: 'pop-cem' }
-            ];
-            tbody.innerHTML = rows.map(r => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3.5 px-4 font-semibold text-slate-800">
-                        <button onclick="switchTab('${r.tabTarget}')" class="inline-flex items-center gap-2 hover:underline text-left cursor-pointer">
-                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${r.badgeColor}">${r.label}</span>
-                        </button>
-                    </td>
-                    <td class="py-3.5 px-4 text-right font-medium text-slate-700">${formatNumber(r.bruta)}</td>
-                    <td class="py-3.5 px-4 text-right font-semibold ${r.deducao < 0 ? 'text-rose-600' : 'text-slate-400'}">${r.deducao !== 0 ? formatNumber(r.deducao) : '0'}</td>
-                    <td class="py-3.5 px-4 text-right font-bold text-slate-900">${formatNumber(r.liquida)}</td>
-                    <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">${formatBRL(r.total)}</td>
-                </tr>
-            `).join('');
         }
 
         // Botões + / − de quantidade (só admin; o "−" nunca deixa abaixo de 0).
@@ -2004,57 +1908,7 @@
             document.querySelectorAll('.tab-panel').forEach(panel => {
                 panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
             });
-
-            if (tabId === 'resumo-geral' && isAdmin()) updateCharts(calculateAll());
         };
-
-        function updateCharts(calc) {
-            if (typeof Chart === 'undefined') return;
-            const revCtx = document.getElementById('revenueChart');
-            const dailyCtx = document.getElementById('dailyProductionChart');
-            if (!revCtx || !dailyCtx) return;
-
-            const revData = [
-                Math.max(0, calc.geral.total), Math.max(0, calc.bruno.total),
-                Math.max(0, calc.eu.total), Math.max(0, calc.itens.valorTotal),
-                Math.max(0, calc.popCem.bruno.total), Math.max(0, calc.popCem.eu.total)
-            ];
-
-            if (revenueChartInstance) {
-                revenueChartInstance.data.datasets[0].data = revData;
-                revenueChartInstance.update();
-            } else {
-                revenueChartInstance = new Chart(revCtx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Geral', 'Bruno', 'Eu', 'Itens Diferentes', 'Pop100 — Bruno', 'Pop100 — Eu'],
-                        datasets: [{ data: revData, backgroundColor: ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#14b8a6', '#2dd4bf'], borderWidth: 2, borderColor: '#ffffff' }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
-                });
-            }
-
-            const labelsDays = ['Seg (S)', 'Ter (T)', 'Qua (Q)', 'Qui (Q)', 'Sex (S)', 'Sáb (S)'];
-            if (dailyChartInstance) {
-                dailyChartInstance.data.datasets[0].data = [...appState.geral.days];
-                dailyChartInstance.data.datasets[1].data = [...appState.bruno.days];
-                dailyChartInstance.data.datasets[2].data = [...appState.eu.days];
-                dailyChartInstance.update();
-            } else {
-                dailyChartInstance = new Chart(dailyCtx, {
-                    type: 'bar',
-                    data: {
-                        labels: labelsDays,
-                        datasets: [
-                            { label: 'Geral', data: [...appState.geral.days], backgroundColor: '#10b981', borderRadius: 6 },
-                            { label: 'Bruno', data: [...appState.bruno.days], backgroundColor: '#0ea5e9', borderRadius: 6 },
-                            { label: 'Eu', data: [...appState.eu.days], backgroundColor: '#6366f1', borderRadius: 6 }
-                        ]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { position: 'bottom' } } }
-                });
-            }
-        }
 
         function updateHistoryBadge() {
             const badge = document.getElementById('historyBadgeCount');

@@ -148,6 +148,7 @@
                 </button>
             </div>
             <div id="monthlyClosingContainer" class="px-5 sm:px-6 pt-5"></div>
+            <div id="yearlyClosingContainer" class="px-5 sm:px-6 pt-5"></div>
             <div id="historyListContainer" class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-3"></div>
             <div class="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-between items-center dark:border-slate-700 dark:bg-slate-800">
                 <span class="text-xs text-slate-500 dark:text-slate-400" id="historyCountLabel">0 registros salvos</span>
@@ -552,6 +553,8 @@
                         </div>
                     </div>
                 </div>
+
+                <div id="recordLine" class="hidden mt-3 text-sm font-semibold text-slate-300"></div>
 
                 <div class="mt-4 pt-3 border-t border-slate-700/60">
                     <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
@@ -1676,7 +1679,10 @@
             let m = String(text).match(/(\d{1,2})\/(\d{1,2})\s*(?:a|-|–)\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
             if (m) {
                 const y = m[5] ? parseInt(m[5], 10) : year;
-                return { start: new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10)), end: new Date(y, parseInt(m[4], 10) - 1, parseInt(m[3], 10)) };
+                // Semana que cruza a virada do ano (ex.: 28/12 a 02/01/2027):
+                // o ano informado é o do sábado, então a segunda é do ano anterior.
+                const startYear = (m[5] && parseInt(m[4], 10) < parseInt(m[2], 10)) ? y - 1 : y;
+                return { start: new Date(startYear, parseInt(m[2], 10) - 1, parseInt(m[1], 10)), end: new Date(y, parseInt(m[4], 10) - 1, parseInt(m[3], 10)) };
             }
             m = String(text).match(/(\d{1,2})\s*[-–]\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
             if (m) {
@@ -1780,24 +1786,48 @@
         // segunda-feira da semana de referência), mostrando o total
         // produzido (Geral bruto) e o total em R$ (Total Geral) de cada mês.
         // Só aparece no modal de histórico; sem semanas salvas, some.
-        // Totais mensais das semanas salvas (mês da segunda-feira da
-        // semana de referência): { keys, months }. Usado pelo fechamento
-        // do mês e pelo resumo do mês pro WhatsApp — não duplicar a soma.
-        function computeMonthlyTotals() {
-            const months = {};
+        // Soma das semanas salvas agrupadas por um período (mês ou ano), pela
+        // segunda-feira da semana de referência (mesma regra do fechamento
+        // mensal). keyFn(d) devolve a chave do grupo e dateFn(d) a data usada
+        // para ordenar/rotular. Usado pelo fechamento do mês e do ano — não
+        // duplicar a soma.
+        function computePeriodTotals(keyFn, dateFn) {
+            const groups = {};
             historyRecords.forEach(item => {
                 const week = parseReferenceWeek(item.referenceDate);
                 const d = week ? week.start : (item.savedAtMs ? new Date(item.savedAtMs) : null);
                 if (!d || isNaN(d.getTime())) return;
-                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                if (!months[key]) months[key] = { date: new Date(d.getFullYear(), d.getMonth(), 1), qtd: 0, total: 0 };
+                const key = keyFn(d);
+                if (!groups[key]) groups[key] = { date: dateFn(d), qtd: 0, total: 0 };
                 // Mesmo recálculo da comparação: do snapshot, com fallback
                 // nos campos gravados; sem snapshot, o total em R$ fica 0.
-                months[key].qtd += item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0);
-                months[key].total += item.snapshot ? calculateGeralTotal(item.snapshot) : 0;
+                groups[key].qtd += item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0);
+                groups[key].total += item.snapshot ? calculateGeralTotal(item.snapshot) : 0;
             });
-            const keys = Object.keys(months).sort().reverse();
-            return { keys, months };
+            const keys = Object.keys(groups).sort().reverse();
+            return { keys, groups };
+        }
+
+        // Totais mensais das semanas salvas (mês da segunda-feira da
+        // semana de referência): { keys, months }. Usado pelo fechamento
+        // do mês e pelo resumo do mês pro WhatsApp — não duplicar a soma.
+        function computeMonthlyTotals() {
+            const { keys, groups } = computePeriodTotals(
+                d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+                d => new Date(d.getFullYear(), d.getMonth(), 1)
+            );
+            return { keys, months: groups };
+        }
+
+        // Totais anuais das semanas salvas (ano da segunda-feira da
+        // semana de referência): { keys, years }. Usado pelo fechamento
+        // do ano.
+        function computeYearlyTotals() {
+            const { keys, groups } = computePeriodTotals(
+                d => `${d.getFullYear()}`,
+                d => new Date(d.getFullYear(), 0, 1)
+            );
+            return { keys, years: groups };
         }
 
         function renderMonthlyClosing() {
@@ -1837,10 +1867,34 @@
                 </div>`;
         }
 
-        // Resumo da semana pronto para o WhatsApp: monta o texto com os
-        // valores da semana atual e copia para a área de transferência.
-        window.copyWhatsAppSummary = async function() {
-            if (!isAdmin()) return;
+        // Fechamento do ano: soma as semanas salvas por ano (ano da
+        // segunda-feira da semana de referência), mostrando o total
+        // produzido (Geral bruto) e o total em R$ (Total Geral) de cada ano.
+        // Só aparece no modal de histórico; sem semanas salvas, some.
+        function renderYearlyClosing() {
+            const container = document.getElementById('yearlyClosingContainer');
+            if (!container) return;
+            if (historyRecords.length === 0) { container.innerHTML = ''; return; }
+            const { keys, years } = computeYearlyTotals();
+            if (keys.length === 0) { container.innerHTML = ''; return; }
+            container.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 dark:text-white"><i class="fa-solid fa-calendar text-emerald-600 dark:text-emerald-400"></i> Fechamento do ano</h4>
+                </div>
+                <div class="mt-2 space-y-2">
+                    ${keys.map(key => {
+                        const y = years[key];
+                        return `<div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 dark:bg-slate-800 dark:border-slate-700">
+                            <div class="font-bold text-slate-900 text-sm dark:text-white">${y.date.getFullYear()}</div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300">Produzido: <strong>${formatNumber(y.qtd)} un.</strong> • Total: <strong class="text-emerald-700 dark:text-emerald-300">${formatBRL(y.total)}</strong></div>
+                        </div>`;
+                    }).join('')}
+                </div>`;
+        }
+
+        // Texto do resumo da semana (mesmo formato usado pelo botão "Resumo
+        // WhatsApp" e pelo fechamento da semana em startNewWeek()).
+        function buildWhatsAppSummaryText() {
             const calc = calculateAll();
             const grupoGeralEuItens = calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total;
             const grupoBrunoPopCem = calc.bruno.total + calc.popCem.bruno.total;
@@ -1849,17 +1903,21 @@
             const goalLine = goal > 0
                 ? ` (meta ${formatNumber(goal)} — ${Math.round((produced / goal) * 100)}%)`
                 : '';
-            const text = [
+            return [
                 `Controle Semanal — ${appState.referenceDate}`,
                 `Geral produzido: ${formatNumber(produced)} un.${goalLine}`,
                 `Total Geral: ${formatBRL(calc.geral.total)}`,
                 `Geral + Eu + Itens: ${formatBRL(grupoGeralEuItens)}`,
                 `Bruno + Pop100: ${formatBRL(grupoBrunoPopCem)}`
             ].join('\n');
-            let copied = false;
+        }
+
+        // Copia um texto para a área de transferência (com fallback via
+        // textarea). Retorna true quando copiou.
+        async function copyTextToClipboard(text) {
             try {
                 await navigator.clipboard.writeText(text);
-                copied = true;
+                return true;
             } catch (_) {
                 try {
                     const ta = document.createElement('textarea');
@@ -1867,10 +1925,18 @@
                     ta.style.position = 'fixed'; ta.style.opacity = '0';
                     document.body.appendChild(ta);
                     ta.select();
-                    copied = document.execCommand('copy');
+                    const ok = document.execCommand('copy');
                     ta.remove();
-                } catch (_) {}
+                    return ok;
+                } catch (_) { return false; }
             }
+        }
+
+        // Resumo da semana pronto para o WhatsApp: monta o texto com os
+        // valores da semana atual e copia para a área de transferência.
+        window.copyWhatsAppSummary = async function() {
+            if (!isAdmin()) return;
+            const copied = await copyTextToClipboard(buildWhatsAppSummaryText());
             showToast(copied ? 'Resumo copiado, é só colar no WhatsApp' : 'Não foi possível copiar o resumo.', copied ? 'success' : 'error');
         };
 
@@ -2043,6 +2109,23 @@
                     vRemainingEl.className = vProduced >= goal
                         ? 'mt-1.5 text-sm font-bold text-emerald-400'
                         : 'mt-1.5 text-sm font-semibold text-slate-300';
+                }
+            }
+
+            // Recorde: semana salva com maior Geral bruto (quantidade produzida).
+            // Só aparece quando há pelo menos 1 semana salva.
+            const recordEl = document.getElementById('recordLine');
+            if (recordEl) {
+                let best = null;
+                historyRecords.forEach(item => {
+                    const qtd = item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0);
+                    if (!best || qtd > best.qtd) best = { qtd, referenceDate: item.referenceDate || 'Sem data' };
+                });
+                if (best) {
+                    recordEl.classList.remove('hidden');
+                    recordEl.textContent = `Recorde: ${formatNumber(best.qtd)} un. — ${best.referenceDate}`;
+                } else {
+                    recordEl.classList.add('hidden');
                 }
             }
         }
@@ -2324,6 +2407,7 @@
             const container = document.getElementById('historyListContainer');
             document.getElementById('historyCountLabel').textContent = `${historyRecords.length} registros salvos`;
             renderMonthlyClosing();
+            renderYearlyClosing();
 
             container.innerHTML = historyRecords.length === 0
                 ? `<div class="text-center py-10 px-4"><h4 class="font-bold text-slate-700 dark:text-slate-200">Nenhuma semana salva</h4></div>`
@@ -2589,6 +2673,8 @@
                 confirmText: 'Salvar e Começar Nova Semana',
                 type: 'warning',
                 onConfirm: async () => {
+                    // Resumo da semana que vai fechar, capturado ANTES de zerar.
+                    const closedWeekText = buildWhatsAppSummaryText();
                     // 1) Salva a semana atual no histórico. Se falhar, aborta
                     // sem zerar nada, para a semana atual nunca ser perdida.
                     try {
@@ -2609,7 +2695,9 @@
                     // 5) Atualiza a tela (o campo de data reflete o novo valor).
                     renderItensTables();
                     syncAllUI(false);
-                    showToast('Nova semana criada — semana anterior salva no histórico!', 'success');
+                    // 6) Resumo da semana fechada, já copiado para enviar no WhatsApp.
+                    const copied = await copyTextToClipboard(closedWeekText);
+                    showToast(copied ? 'Semana fechada! Resumo copiado, é só colar no WhatsApp' : 'Nova semana criada — semana anterior salva no histórico!', 'success');
                 }
             });
         };

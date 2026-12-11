@@ -1722,10 +1722,10 @@
         // segunda-feira da semana de referência), mostrando o total
         // produzido (Geral bruto) e o total em R$ (Total Geral) de cada mês.
         // Só aparece no modal de histórico; sem semanas salvas, some.
-        function renderMonthlyClosing() {
-            const container = document.getElementById('monthlyClosingContainer');
-            if (!container) return;
-            if (historyRecords.length === 0) { container.innerHTML = ''; return; }
+        // Totais mensais das semanas salvas (mês da segunda-feira da
+        // semana de referência): { keys, months }. Usado pelo fechamento
+        // do mês e pelo resumo do mês pro WhatsApp — não duplicar a soma.
+        function computeMonthlyTotals() {
             const months = {};
             historyRecords.forEach(item => {
                 const week = parseReferenceWeek(item.referenceDate);
@@ -1739,6 +1739,14 @@
                 months[key].total += item.snapshot ? calculateGeralTotal(item.snapshot) : 0;
             });
             const keys = Object.keys(months).sort().reverse();
+            return { keys, months };
+        }
+
+        function renderMonthlyClosing() {
+            const container = document.getElementById('monthlyClosingContainer');
+            if (!container) return;
+            if (historyRecords.length === 0) { container.innerHTML = ''; return; }
+            const { keys, months } = computeMonthlyTotals();
             if (keys.length === 0) { container.innerHTML = ''; return; }
             const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
             const pctText = (diff, prevVal, nowVal) => {
@@ -1748,7 +1756,10 @@
             };
             const shortNames = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
             container.innerHTML = `
-                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 dark:text-white"><i class="fa-solid fa-calendar-days text-emerald-600 dark:text-emerald-400"></i> Fechamento do mês</h4>
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 dark:text-white"><i class="fa-solid fa-calendar-days text-emerald-600 dark:text-emerald-400"></i> Fechamento do mês</h4>
+                    <button onclick="copyMonthlyWhatsAppSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Resumo do Mês</button>
+                </div>
                 <div class="mt-2 space-y-2">
                     ${keys.map((key, i) => {
                         const m = months[key];
@@ -1803,6 +1814,58 @@
                 } catch (_) {}
             }
             showToast(copied ? 'Resumo copiado, é só colar no WhatsApp' : 'Não foi possível copiar o resumo.', copied ? 'success' : 'error');
+        };
+
+        // Resumo do mês pronto para o WhatsApp: monta o texto com os
+        // totais do mês atual (do fechamento do mês) e copia para a área
+        // de transferência. Sem semana salva no mês atual, só avisa.
+        window.copyMonthlyWhatsAppSummary = async function() {
+            if (!isAdmin()) return;
+            const { keys, months } = computeMonthlyTotals();
+            const now = new Date();
+            const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const m = months[currentKey];
+            if (!m) {
+                showToast('Nenhuma semana salva neste mês ainda.', 'error');
+                return;
+            }
+            const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            const shortNames = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+            const lines = [
+                `Fechamento — ${monthNames[m.date.getMonth()]}/${m.date.getFullYear()}`,
+                `Geral produzido: ${formatNumber(m.qtd)} un.`,
+                `Total Geral: ${formatBRL(m.total)}`
+            ];
+            const idx = keys.indexOf(currentKey);
+            const prevKey = idx >= 0 ? keys[idx + 1] : undefined;
+            if (prevKey) {
+                const p = months[prevKey];
+                const qDiff = m.qtd - p.qtd;
+                const tDiff = m.total - p.total;
+                const pctText = (diff, prevVal, nowVal) => {
+                    if (prevVal === 0) return nowVal === 0 ? '0,0%' : '—';
+                    const p = (diff / prevVal) * 100;
+                    return (p >= 0 ? '+' : '') + p.toFixed(1).replace('.', ',') + '%';
+                };
+                lines.push(`vs ${shortNames[p.date.getMonth()]}: ${qDiff >= 0 ? '+' : ''}${formatNumber(qDiff)} un. (${pctText(qDiff, p.qtd, m.qtd)}) • ${tDiff >= 0 ? '+' : ''}${formatBRL(tDiff)} (${pctText(tDiff, p.total, m.total)})`);
+            }
+            const text = lines.join('\n');
+            let copied = false;
+            try {
+                await navigator.clipboard.writeText(text);
+                copied = true;
+            } catch (_) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    copied = document.execCommand('copy');
+                    ta.remove();
+                } catch (_) {}
+            }
+            showToast(copied ? 'Resumo do mês copiado, é só colar no WhatsApp' : 'Não foi possível copiar o resumo.', copied ? 'success' : 'error');
         };
 
         // Atualiza a comparação com a semana passada e o progresso da meta.

@@ -1645,25 +1645,41 @@
 
         // Ritmo da meta: quanto falta produzir por dia útil (segunda a
         // sábado) para bater a meta até o sábado da semana de referência.
-        // O sábado só vai até meio-dia, então vale 0,5 dia. Retorna null
-        // quando não há meta, quando já bateu, quando hoje está fora da
-        // semana de referência ou quando não há mais dias.
+        // Dias restantes, de hoje até o sábado: o dia de hoje conta se
+        // ainda não tem nada lançado no Geral (o dia inteiro ainda está
+        // pela frente); se já tem quantidade lançada, o dia já foi
+        // trabalhado e não conta. Dias futuros sempre contam. O sábado
+        // só vai até meio-dia, então vale 0,5 dia, e conta sempre que
+        // estiver no intervalo — inclusive hoje, sábado de manhã; depois
+        // do meio-dia (12h) não conta mais. Retorna null quando não há
+        // meta, quando já bateu, quando hoje está fora da semana de
+        // referência ou quando não há mais dias.
         function getGoalPace(goal, produced) {
             const falta = goal - produced;
             if (goal <= 0 || falta <= 0) return null;
             const week = parseReferenceWeek(appState.referenceDate);
             if (!week) return null;
-            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const now = new Date();
+            const today = new Date(now); today.setHours(0, 0, 0, 0);
             const start = new Date(week.start); start.setHours(0, 0, 0, 0);
             const end = new Date(week.end); end.setHours(0, 0, 0, 0);
             if (today < start || today > end) return null;
-            // Dias úteis que ainda faltam, de amanhã até o sábado (a semana
-            // de referência é segunda a sábado). O sábado vale 0,5 dia
-            // (trabalho só até meio-dia); no sábado, esse meio dia de hoje
-            // ainda conta, então o ritmo continua aparecendo.
-            let daysLeft = today.getDay() === 6 ? 0.5 : 0;
-            const d = new Date(today); d.setDate(d.getDate() + 1);
-            while (d <= end) { daysLeft += d.getDay() === 6 ? 0.5 : 1; d.setDate(d.getDate() + 1); }
+            const geralDays = normalizeState(appState).geral.days;
+            let daysLeft = 0;
+            const d = new Date(today);
+            while (d <= end) {
+                const isToday = d.getTime() === today.getTime();
+                if (d.getDay() === 6) {
+                    // Sábado: 0,5 dia (só até meio-dia). Conta mesmo sendo
+                    // hoje, desde que ainda não tenha passado do meio-dia.
+                    if (!isToday || now.getHours() < 12) daysLeft += 0.5;
+                } else if (d.getDay() >= 1 && d.getDay() <= 5) {
+                    // Segunda a sexta: dia futuro sempre conta; hoje só
+                    // conta se ainda não tem nada lançado no Geral.
+                    if (!isToday || parseNum(geralDays[d.getDay() - 1], 0) === 0) daysLeft += 1;
+                }
+                d.setDate(d.getDate() + 1);
+            }
             if (daysLeft <= 0) return null;
             return { falta, perDay: Math.ceil(falta / daysLeft) };
         }

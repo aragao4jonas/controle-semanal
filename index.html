@@ -637,6 +637,24 @@
                     </table>
                 </div>
             </div>
+
+            <!-- Meta semanal (só visualização — o Bruno vê, só o admin edita) -->
+            <div data-viewer-only class="hidden bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
+                <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal — Geral (qtd. produzida)
+                </h3>
+                <div id="viewerGoalEmpty" class="mt-2 text-sm text-slate-400">Nenhuma meta definida ainda</div>
+                <div id="viewerGoalContent" class="hidden mt-2">
+                    <div class="flex items-center justify-between text-xs text-slate-300">
+                        <span id="viewerGoalProgressText">0 de 0</span>
+                        <span id="viewerGoalPctText" class="font-bold">0%</span>
+                    </div>
+                    <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60">
+                        <div id="viewerGoalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                    <div id="viewerGoalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
+                </div>
+            </div>
         </section>
 
         <!-- ABA 4 -->
@@ -1094,6 +1112,10 @@
                 };
                 const brunoPayload = {
                     referenceDate: appState.referenceDate,
+                    // Meta e Geral bruto: é o que o Bruno precisa para ver a
+                    // meta e o ritmo (só visualização, na aba dele).
+                    goalQtdGeral: appState.goalQtdGeral,
+                    geral: JSON.parse(JSON.stringify(appState.geral)),
                     bruno: JSON.parse(JSON.stringify(appState.bruno)),
                     popCem: brunoPopCem(appState.popCem),
                     updatedAt: Date.now()
@@ -1163,6 +1185,8 @@
                     isApplyingRemoteUpdate = true;
                     appState = normalizeState({
                         referenceDate: data.referenceDate,
+                        goalQtdGeral: data.goalQtdGeral,
+                        geral: data.geral,
                         bruno: data.bruno,
                         popCem: data.popCem
                     });
@@ -1803,6 +1827,43 @@
                             ? `Faltam ${formatNumber(goal - produced)} • ${formatNumber(pace.perDay)}/dia até sábado`
                             : `Faltam ${formatNumber(goal - produced)}`;
                         remainingEl.className = 'mt-1.5 text-sm font-semibold text-slate-300';
+                    }
+                }
+            }
+
+            // Espelho da meta para o Bruno (só visualização, na aba dele):
+            // os mesmos valores e o mesmo ritmo da meta, sem campo de
+            // edição. A seção "Comparar semanas e meta" fica na aba 1, que
+            // é só do admin (o Bruno não abre essa aba), então o cartão do
+            // Bruno fica na aba dele. A lógica do ritmo (getGoalPace) é a
+            // mesma; aqui só mudam os elementos de destino.
+            const vGoalEmptyEl = document.getElementById('viewerGoalEmpty');
+            const vGoalContentEl = document.getElementById('viewerGoalContent');
+            if (goal <= 0) {
+                if (vGoalEmptyEl) vGoalEmptyEl.classList.remove('hidden');
+                if (vGoalContentEl) vGoalContentEl.classList.add('hidden');
+            } else {
+                if (vGoalEmptyEl) vGoalEmptyEl.classList.add('hidden');
+                if (vGoalContentEl) vGoalContentEl.classList.remove('hidden');
+                const vProduced = nowGroup.qtd;
+                const vPct = (vProduced / goal) * 100;
+                const vBar = document.getElementById('viewerGoalBar');
+                if (vBar) vBar.style.width = Math.min(100, Math.max(0, vPct)) + '%';
+                const vProgressEl = document.getElementById('viewerGoalProgressText');
+                if (vProgressEl) vProgressEl.textContent = `${formatNumber(vProduced)} de ${formatNumber(goal)}`;
+                const vPctEl = document.getElementById('viewerGoalPctText');
+                if (vPctEl) vPctEl.textContent = vPct.toFixed(0).replace('.', ',') + '%';
+                const vRemainingEl = document.getElementById('viewerGoalRemainingText');
+                if (vRemainingEl) {
+                    if (vProduced >= goal) {
+                        vRemainingEl.textContent = 'Meta batida!';
+                        vRemainingEl.className = 'mt-1.5 text-sm font-bold text-emerald-400';
+                    } else {
+                        const vPace = getGoalPace(goal, vProduced);
+                        vRemainingEl.textContent = vPace
+                            ? `Faltam ${formatNumber(goal - vProduced)} • ${formatNumber(vPace.perDay)}/dia até sábado`
+                            : `Faltam ${formatNumber(goal - vProduced)}`;
+                        vRemainingEl.className = 'mt-1.5 text-sm font-semibold text-slate-300';
                     }
                 }
             }

@@ -2011,21 +2011,20 @@
             if (!isAdmin()) return;
             const calc = calculateAll();
             const sep = ';';
+            const grupoGeralEuItens = calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total;
+            const grupoBrunoPopCem = calc.bruno.total + calc.popCem.bruno.total;
             const lines = [
-                '"Controle Semanal"',
-                `"Data de Referência";"${(appState.referenceDate || '').replace(/"/g, '""')}"`,
+                `Controle Semanal — ${(appState.referenceDate || '').replace(/"/g, '""')}`,
                 '',
-                ['Sigla', 'Dia da Semana', 'Geral (Qtd)', 'Bruno (Qtd)', 'Eu (Qtd)'].join(sep),
-                ...DAYS_OF_WEEK.map((d, idx) => [d.sigla, d.nome, appState.geral.days[idx], appState.bruno.days[idx], appState.eu.days[idx]].join(sep)),
+                ['Dia', 'Geral'].join(sep),
+                ...DAYS_OF_WEEK.map((d, idx) => [d.nome, appState.geral.days[idx]].join(sep)),
                 '',
-                ['TOTAL GERAL', calc.geral.total.toFixed(2).replace('.', ',')].join(sep),
-                ['TOTAL BRUNO', calc.bruno.total.toFixed(2).replace('.', ',')].join(sep),
-                ['TOTAL EU', calc.eu.total.toFixed(2).replace('.', ',')].join(sep),
-                ['TOTAL ITENS', calc.itens.valorTotal.toFixed(2).replace('.', ',')].join(sep),
-                ['POP100 BRUNO', calc.popCem.bruno.total.toFixed(2).replace('.', ',')].join(sep),
-                ['POP100 EU', calc.popCem.eu.total.toFixed(2).replace('.', ',')].join(sep),
-                ['TOTAL POP100', calc.popCem.total.toFixed(2).replace('.', ',')].join(sep),
-                ['TOTAL CONSOLIDADO', calc.consolidado.total.toFixed(2).replace('.', ',')].join(sep)
+                ['GERAL + EU + ITENS', formatBRL(grupoGeralEuItens)].join(sep),
+                ['BRUNO + POP100', formatBRL(grupoBrunoPopCem)].join(sep),
+                ['Geral produzido (bruto)', formatNumber(calc.geral.bruta) + ' un.'].join(sep),
+                ['Eu', formatNumber(calc.eu.liquida) + ' un.'].join(sep),
+                ['Itens', formatNumber(calc.itens.qtdTotal) + ' un.'].join(sep),
+                ['Bruno', formatNumber(calc.bruno.liquida) + ' un.'].join(sep)
             ];
             const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);

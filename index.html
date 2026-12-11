@@ -166,6 +166,7 @@
             </div>
             <div id="monthlyClosingContainer" class="px-5 sm:px-6 pt-5"></div>
             <div id="yearlyClosingContainer" class="px-5 sm:px-6 pt-5"></div>
+            <div id="evolutionContainer" class="px-5 sm:px-6 pt-5"></div>
             <div id="historyListContainer" class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-3"></div>
             <div class="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-between items-center dark:border-slate-700 dark:bg-slate-800">
                 <span class="text-xs text-slate-500 dark:text-slate-400" id="historyCountLabel">0 registros salvos</span>
@@ -287,6 +288,21 @@
                 <div class="p-4">
                     <div class="relative h-44">
                         <canvas id="weekChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-900/5 dark:shadow-black/25 overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between dark:bg-slate-800">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-chart-column text-amber-400"></i>
+                        <h3 class="font-bold text-base tracking-wide">PRODUÇÃO DO MÊS — GERAL</h3>
+                    </div>
+                    <span class="text-xs font-medium text-slate-300">Unidades por semana</span>
+                </div>
+                <div class="p-4">
+                    <div class="relative h-44">
+                        <canvas id="monthChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -1938,6 +1954,16 @@
             return Math.round(produced / daysElapsed);
         }
 
+        // Projeção do total final do mês mantendo a média atual:
+        // produzido no mês + (média por dia × dias restantes no mês).
+        // Mesma ideia da projeção semanal (getProjection).
+        function getMonthlyProjection(goal, produced) {
+            const pace = getMonthlyGoalPace(goal, produced);
+            const avg = getMonthlyDailyAverage(goal, produced);
+            if (!pace || avg === null) return null;
+            return Math.round(produced + avg * pace.daysLeft);
+        }
+
         // Fechamento do mês: soma as semanas salvas por mês (mês da
         // segunda-feira da semana de referência), mostrando o total
         // produzido (Geral bruto) e o total em R$ (Total Geral) de cada mês.
@@ -2050,6 +2076,49 @@
                         </div>`;
                     }).join('')}
                 </div>`;
+        }
+
+        // Evolução das semanas (modal de histórico): gráfico de linha com o
+        // Geral bruto de cada semana salva, em ordem cronológica, para ver se
+        // a produção está subindo. Só aparece com 2+ semanas salvas. O
+        // gráfico é destruído e recriado a cada abertura do modal, porque o
+        // innerHTML do container é refeito.
+        var evolutionChart = null;
+        function renderEvolutionChart() {
+            const container = document.getElementById('evolutionContainer');
+            if (!container) return;
+            const weeks = historyRecords.map(item => {
+                const week = parseReferenceWeek(item.referenceDate);
+                const d = week ? week.start : (item.savedAtMs ? new Date(item.savedAtMs) : null);
+                return { date: d, label: shortWeekLabel(item.referenceDate, d), qtd: item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0) };
+            }).filter(w => w.date && !isNaN(w.date.getTime()));
+            weeks.sort((a, b) => a.date - b.date);
+            if (evolutionChart) { evolutionChart.destroy(); evolutionChart = null; }
+            if (weeks.length < 2) { container.innerHTML = ''; return; }
+            container.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 dark:text-white"><i class="fa-solid fa-chart-line text-emerald-600 dark:text-emerald-400"></i> Evolução das semanas</h4>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Geral bruto por semana</span>
+                </div>
+                <div class="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-4 dark:bg-slate-800 dark:border-slate-700">
+                    <div class="relative h-44">
+                        <canvas id="evolutionChart"></canvas>
+                    </div>
+                </div>`;
+            const canvas = document.getElementById('evolutionChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            evolutionChart = new Chart(canvas, {
+                type: 'line',
+                data: { labels: weeks.map(w => w.label), datasets: [{ data: weeks.map(w => w.qtd), borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.15)', fill: true, tension: 0.3, pointBackgroundColor: '#10b981', pointRadius: 4 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + formatNumber(c.parsed.y) + ' un.' } } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11, weight: '600' } } },
+                        y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.15)' }, ticks: { color: '#94a3b8', precision: 0 } }
+                    }
+                }
+            });
         }
 
         // Texto do resumo da semana (mesmo formato usado pelo botão "Resumo
@@ -2337,8 +2406,8 @@
             // se a segunda dela for do mês atual. Se a semana atual já foi
             // salva ("Salvar Semana"), ela não entra duas vezes: registros
             // salvos com a mesma data de referência da semana atual são
-            // pulados, porque a semana atual entra ao vivo. Sem ritmo, média
-            // ou projeção — só "X de Y", % e "Faltam N un.".
+            // pulados, porque a semana atual entra ao vivo. Com ritmo, média
+            // e projeção (mesma ideia da meta semanal).
             const monthlyGoal = parseNum(appState.goalQtdMensal, 0);
             const mGoalEmptyEl = document.getElementById('monthlyGoalEmpty');
             const mGoalContentEl = document.getElementById('monthlyGoalContent');
@@ -2380,6 +2449,8 @@
                         const mAvg = getMonthlyDailyAverage(monthlyGoal, monthProduced);
                         if (mPace) mText += ` • ${formatNumber(mPace.perDay)}/dia até o fim do mês`;
                         if (mAvg !== null) mText += ` • Média: ${formatNumber(mAvg)}/dia`;
+                        const mProj = getMonthlyProjection(monthlyGoal, monthProduced);
+                        if (mProj !== null) mText += ` • Projeção: fecha com ~${formatNumber(mProj)} un.`;
                         mRemainingEl.textContent = mText;
                     }
                     mRemainingEl.className = monthProduced >= monthlyGoal
@@ -2542,6 +2613,69 @@
             kpiAnimState[key + '_raf'] = requestAnimationFrame(tick);
         }
 
+        // Rotulo curto de uma semana ("7/12"): dia/mes da segunda-feira.
+        function shortWeekLabel(referenceDate, startDate) {
+            const d = startDate || (parseReferenceWeek(referenceDate) || {}).start;
+            if (!d || isNaN(d.getTime())) return referenceDate || '';
+            return `${d.getDate()}/${d.getMonth() + 1}`;
+        }
+
+        // Semanas do mes atual, para o grafico do mes: semanas salvas do mes
+        // (mes da segunda-feira, mesma regra do fechamento mensal) + semana
+        // atual ao vivo, sem duplicar se a semana atual ja foi salva.
+        function getMonthWeeks() {
+            const nowDate = new Date();
+            const currentMonthKey = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}`;
+            const monthKeyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            const weeks = [];
+            historyRecords.forEach(item => {
+                if (item.referenceDate === appState.referenceDate) return; // semana atual entra ao vivo
+                const week = parseReferenceWeek(item.referenceDate);
+                const d = week ? week.start : (item.savedAtMs ? new Date(item.savedAtMs) : null);
+                if (!d || isNaN(d.getTime()) || monthKeyOf(d) !== currentMonthKey) return;
+                weeks.push({ date: d, label: shortWeekLabel(item.referenceDate, d), qtd: item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0), current: false });
+            });
+            const currentWeek = parseReferenceWeek(appState.referenceDate);
+            if (currentWeek && monthKeyOf(currentWeek.start) === currentMonthKey) {
+                weeks.push({ date: currentWeek.start, label: shortWeekLabel(appState.referenceDate, currentWeek.start), qtd: calculateQtdLiquida(appState), current: true });
+            }
+            weeks.sort((a, b) => a.date - b.date);
+            return weeks;
+        }
+
+        // Grafico do mes (aba 1): producao do Geral (bruto) por semana do mes
+        // atual. Semana atual em verde, semanas salvas em ambar — mesma ideia
+        // do "hoje" em destaque no grafico da semana. Usa o Chart.js embutido.
+        var monthChart = null; // var intencional: sem TDZ caso syncAllUI rode antes
+        function renderMonthChart() {
+            const canvas = document.getElementById('monthChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            if (!monthChart && !canvas.offsetParent) return; // aba 1 oculta (ex.: Bruno)
+            const weeks = getMonthWeeks();
+            const labels = weeks.map(w => w.label);
+            const data = weeks.map(w => w.qtd);
+            const colors = weeks.map(w => w.current ? '#10b981' : '#f59e0b');
+            if (!monthChart) {
+                monthChart = new Chart(canvas, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 6, maxBarThickness: 44 }] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + formatNumber(c.parsed.y) + ' un.' } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11, weight: '600' } } },
+                            y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.15)' }, ticks: { color: '#94a3b8', precision: 0 } }
+                        }
+                    }
+                });
+            } else {
+                monthChart.data.labels = labels;
+                monthChart.data.datasets[0].data = data;
+                monthChart.data.datasets[0].backgroundColor = colors;
+                monthChart.update();
+            }
+        }
+
         // Grafico da semana (aba 1): producao diaria do Geral (Seg-Sab), com
         // o dia de hoje em destaque. Usa o Chart.js ja embutido (vendor/).
         var weekChart = null; // var intencional: sem TDZ caso syncAllUI rode antes
@@ -2697,6 +2831,7 @@
             updateCompareAndGoal(calc);
             highlightTodayRows();
             renderWeekChart();
+            renderMonthChart();
         }
 
         // Botões + / − de quantidade (só admin; o "−" nunca deixa abaixo de 0).
@@ -2801,7 +2936,7 @@
             // A barra rola sozinha para mostrar a aba ativa.
             const activeBtn = document.querySelector(`#tabsNav [data-tab="${tabId}"]`);
             if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            if (tabId === 'controle-semanal') renderWeekChart();
+            if (tabId === 'controle-semanal') { renderWeekChart(); renderMonthChart(); }
         };
 
         // Barra de abas: some ao descer a pagina e volta ao subir.
@@ -2866,6 +3001,7 @@
             document.getElementById('historyCountLabel').textContent = `${historyRecords.length} registros salvos`;
             renderMonthlyClosing();
             renderYearlyClosing();
+            renderEvolutionChart();
 
             container.innerHTML = historyRecords.length === 0
                 ? `<div class="text-center py-10 px-4"><h4 class="font-bold text-slate-700 dark:text-slate-200">Nenhuma semana salva</h4></div>`

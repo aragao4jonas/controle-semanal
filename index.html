@@ -74,7 +74,8 @@
         }
         .tab-btn:active { transform: scale(.94); }
         /* Barra inferior: respeita a area segura do celular. */
-        #bottomNav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        #bottomNav { padding-bottom: env(safe-area-inset-bottom, 0px); transition: transform .3s ease; }
+        #bottomNav.nav-hidden { transform: translateY(110%); }
         /* Anel da meta semanal. */
         .goal-ring-fg { transition: stroke-dashoffset .7s ease; }
         @media print {
@@ -261,12 +262,12 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28">
         <!-- KPIs em Tempo Real (fixos no topo ao rolar) -->
         <div id="kpiGrid" class="sticky top-0 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-3 bg-slate-100 dark:bg-slate-950 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            <div data-role-kpi="admin" class="hidden col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl p-3 border border-emerald-500/40 shadow-sm">
+            <div data-role-kpi="admin" onclick="switchTab('grupo-geral-eu-itens')" title="Toque para ver o detalhe" class="hidden col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-2xl p-3 border border-emerald-500/40 shadow-sm cursor-pointer transition active:scale-[0.98]">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Geral + Eu + Itens</div>
                 <div id="kpiGrupoGeralEuItens" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
                 <div class="text-[10px] text-emerald-100/80">inclui Pop100 (Eu)</div>
             </div>
-            <div data-role-kpi="both" class="col-span-2 sm:col-span-1 bg-gradient-to-br from-sky-600 to-sky-700 rounded-2xl p-3 border border-sky-500/40 shadow-sm">
+            <div data-role-kpi="both" onclick="switchTab('grupo-bruno-popcem')" title="Toque para ver o detalhe" class="col-span-2 sm:col-span-1 bg-gradient-to-br from-sky-600 to-sky-700 rounded-2xl p-3 border border-sky-500/40 shadow-sm cursor-pointer transition active:scale-[0.98]">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Bruno + Pop100</div>
                 <div id="kpiGrupoBrunoPopCem" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
             </div>
@@ -901,7 +902,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div id="tabsNav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2.5" role="tablist">
                     <button data-tab="controle-semanal" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-table-columns"></i> 1. Controle Semanal
+                        <i class="fa-solid fa-table-columns"></i> 1. Semana
                     </button>
                     <button data-tab="geral" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-layer-group"></i> 2. Geral
@@ -2797,8 +2798,25 @@
             document.querySelectorAll('.tab-panel').forEach(panel => {
                 panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
             });
+            // A barra rola sozinha para mostrar a aba ativa.
+            const activeBtn = document.querySelector(`#tabsNav [data-tab="${tabId}"]`);
+            if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             if (tabId === 'controle-semanal') renderWeekChart();
         };
+
+        // Barra de abas: some ao descer a pagina e volta ao subir.
+        (function() {
+            const nav = document.getElementById('bottomNav');
+            if (!nav) return;
+            let lastY = window.scrollY || 0;
+            let hidden = false;
+            window.addEventListener('scroll', () => {
+                const y = window.scrollY || 0;
+                if (y > lastY && y > 80 && !hidden) { nav.classList.add('nav-hidden'); hidden = true; }
+                else if (y < lastY && hidden) { nav.classList.remove('nav-hidden'); hidden = false; }
+                lastY = y;
+            }, { passive: true });
+        })();
 
         function updateHistoryBadge() {
             const badge = document.getElementById('historyBadgeCount');

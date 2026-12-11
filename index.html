@@ -1513,7 +1513,7 @@
             document.getElementById('csGeralBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
                 <tr data-day-idx="${idx}" class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
                     <td class="py-2 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
-                    <td class="py-2 font-medium text-slate-800 dark:text-slate-100">${d.nome}</td>
+                    <td class="py-2 font-medium text-slate-800 dark:text-slate-100">${d.nome}<div class="text-[11px] font-normal text-slate-400 dark:text-slate-500" data-prev-week-geral="${idx}"></div></td>
                     <td class="py-1.5 text-right">
                         <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('geral', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-16 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepDay('geral', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
@@ -1543,7 +1543,7 @@
             document.getElementById('tabGeralBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
                 <tr data-day-idx="${idx}" class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
                     <td class="py-3 px-4 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}<div class="text-[11px] font-normal text-slate-400 dark:text-slate-500" data-prev-week-geral="${idx}"></div></td>
                     <td class="py-2.5 px-4 text-right">
                         <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepDay('geral', ${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="geral-day-${idx}" oninput="handleDayChange('geral', ${idx}, this.value)" onfocus="this.select()" class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepDay('geral', ${idx}, 1)`, 'Aumentar quantidade')}</div>
                     </td>
@@ -1578,6 +1578,7 @@
 
             buildPopCemTable();
             highlightTodayRows();
+            updatePrevWeekComparison();
         }
 
         // Tabela do Pop100 por dia (segunda a sábado), com quantidade e
@@ -1618,6 +1619,25 @@
             if (today < start || today > end || today.getDay() === 0) return;
             const idx = Math.round((today - start) / 86400000);
             document.querySelectorAll(`tr[data-day-idx="${idx}"]`).forEach(tr => tr.classList.add('day-today'));
+        }
+
+        // Comparação dia a dia com a semana passada: em cada linha do Geral,
+        // mostra a quantidade do Geral do mesmo dia da semana salva mais
+        // recente (sem ser a semana atual). A semana atual salva no meio da
+        // semana via "Salvar Semana" é pulada (senão mostraria a própria
+        // semana). Sem semana anterior com snapshot, não mostra nada — não
+        // inventar dias (registro antigo sem snapshot não tem valores por dia).
+        function updatePrevWeekComparison() {
+            const prev = historyRecords.find(item =>
+                item.referenceDate !== appState.referenceDate &&
+                item.snapshot && normalizeState(item.snapshot).geral &&
+                Array.isArray(normalizeState(item.snapshot).geral.days));
+            document.querySelectorAll('[data-prev-week-geral]').forEach(el => {
+                if (!prev) { el.textContent = ''; return; }
+                const days = normalizeState(prev.snapshot).geral.days;
+                const idx = parseNum(el.getAttribute('data-prev-week-geral'), 0);
+                el.textContent = `sem. passada: ${formatNumber(parseNum(days[idx], 0))} un.`;
+            });
         }
 
         // Destaca o botão do dono ativo de cada dia do Pop100 e atualiza o
@@ -1863,6 +1883,57 @@
             if (avg !== null) text += ` • Média: ${formatNumber(avg)}/dia`;
             if (proj !== null) text += ` • Projeção: fecha com ~${formatNumber(proj)} un.`;
             return text;
+        }
+
+        // Ritmo da meta mensal: igual ao ritmo semanal, mas até o fim do
+        // mês (último dia do mês atual). Dias restantes de hoje até o fim
+        // do mês: segunda a sexta conta se for futuro, ou se for hoje e o
+        // Geral de hoje ainda for zero; sábado 0,5 até o meio-dia; domingo
+        // nunca conta (no domingo, sem ritmo). Retorna null quando não há
+        // meta, quando já bateu, quando não há mais dias úteis no mês ou
+        // quando hoje é domingo.
+        function getMonthlyGoalPace(goal, produced) {
+            const falta = goal - produced;
+            if (goal <= 0 || falta <= 0) return null;
+            const now = new Date();
+            const today = new Date(now); today.setHours(0, 0, 0, 0);
+            if (today.getDay() === 0) return null; // domingo: sem ritmo, como no semanal
+            const end = new Date(now.getFullYear(), now.getMonth() + 1, 0); // último dia do mês
+            end.setHours(0, 0, 0, 0);
+            if (today > end) return null;
+            const paceDays = normalizeState(appState).geral.days;
+            let daysLeft = 0;
+            const d = new Date(today);
+            while (d <= end) {
+                const isToday = d.getTime() === today.getTime();
+                if (d.getDay() === 6) {
+                    if (!isToday || now.getHours() < 12) daysLeft += 0.5;
+                } else if (d.getDay() >= 1 && d.getDay() <= 5) {
+                    if (!isToday || parseNum(paceDays[d.getDay() - 1], 0) === 0) daysLeft += 1;
+                }
+                d.setDate(d.getDate() + 1);
+            }
+            if (daysLeft <= 0) return null;
+            return { falta, perDay: Math.ceil(falta / daysLeft), daysLeft };
+        }
+
+        // Média do mês: produzido no mês ÷ dias úteis decorridos no mês
+        // (dia 1 até hoje, segunda a sábado; o sábado conta como dia
+        // inteiro, como na média semanal). No domingo, sem média.
+        function getMonthlyDailyAverage(goal, produced) {
+            if (goal <= 0) return null;
+            const now = new Date();
+            const today = new Date(now); today.setHours(0, 0, 0, 0);
+            if (today.getDay() === 0) return null; // domingo
+            const start = new Date(now.getFullYear(), now.getMonth(), 1);
+            let daysElapsed = 0;
+            const d = new Date(start);
+            while (d <= today) {
+                if (d.getDay() >= 1 && d.getDay() <= 6) daysElapsed += 1;
+                d.setDate(d.getDate() + 1);
+            }
+            if (daysElapsed <= 0) return null;
+            return Math.round(produced / daysElapsed);
         }
 
         // Fechamento do mês: soma as semanas salvas por mês (mês da
@@ -2299,9 +2370,16 @@
                 if (mPctEl) mPctEl.textContent = mPct.toFixed(0).replace('.', ',') + '%';
                 const mRemainingEl = document.getElementById('monthlyGoalRemainingText');
                 if (mRemainingEl) {
-                    mRemainingEl.textContent = monthProduced >= monthlyGoal
-                        ? 'Meta batida!'
-                        : `Faltam ${formatNumber(monthlyGoal - monthProduced)} un.`;
+                    if (monthProduced >= monthlyGoal) {
+                        mRemainingEl.textContent = 'Meta batida!';
+                    } else {
+                        let mText = `Faltam ${formatNumber(monthlyGoal - monthProduced)} un.`;
+                        const mPace = getMonthlyGoalPace(monthlyGoal, monthProduced);
+                        const mAvg = getMonthlyDailyAverage(monthlyGoal, monthProduced);
+                        if (mPace) mText += ` • ${formatNumber(mPace.perDay)}/dia até o fim do mês`;
+                        if (mAvg !== null) mText += ` • Média: ${formatNumber(mAvg)}/dia`;
+                        mRemainingEl.textContent = mText;
+                    }
                     mRemainingEl.className = monthProduced >= monthlyGoal
                         ? 'mt-1.5 text-sm font-bold text-emerald-400'
                         : 'mt-1.5 text-sm font-semibold text-slate-300';
@@ -2434,6 +2512,8 @@
                     worstMonthEl.classList.add('hidden');
                 }
             }
+
+            updatePrevWeekComparison();
         }
 
         function syncAllUI(skipActiveElement = true) {

@@ -348,50 +348,6 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
                     <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-user-check text-sky-400"></i>
-                            <h3 class="font-bold text-base tracking-wide">BRUNO</h3>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-medium text-sky-200 bg-slate-700 px-2.5 py-1 rounded-lg">Produção Diária</span>
-                            <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleBrunoListBtn" onclick="toggleBrunoList()">
-                                <i class="fa-solid fa-eye"></i> <span id="toggleBrunoListLabel">Ver dias</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="csBrunoListWrap" class="p-4 flex-1 hidden">
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
-                                    <th class="pb-2 w-12">Dia</th>
-                                    <th class="pb-2">Dia da Semana</th>
-                                    <th class="pb-2 text-right w-44">Bruno (Qtd.)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="csBrunoBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-                        </table>
-                    </div>
-                    <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-2.5 text-sm dark:bg-slate-800 dark:border-slate-700">
-                        <div class="flex justify-between items-center">
-                            <span class="text-slate-600 font-medium dark:text-slate-300">Soma (Qtd.):</span>
-                            <span id="csBrunoSoma" class="font-extrabold text-slate-900 text-base dark:text-white">0</span>
-                        </div>
-                        <div class="flex justify-between items-center gap-2">
-                            <label for="csBrunoUnitInput" class="text-slate-600 font-medium dark:text-slate-300">Valor Unitário (R$):</label>
-                            <div class="relative w-28">
-                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-slate-300">R$</span>
-                                <input type="number" id="csBrunoUnitInput" step="0.01" min="0" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>
-                            </div>
-                        </div>
-                        <div class="flex justify-between items-center bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 mt-2 dark:bg-sky-950 dark:border-sky-800">
-                            <span class="font-extrabold text-sky-950 text-xs uppercase tracking-wider dark:text-sky-200">TOTAL BRUNO</span>
-                            <span id="csBrunoTotal" class="font-extrabold text-sky-700 text-lg dark:text-sky-300">R$ 0,00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
-                    <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
                             <i class="fa-solid fa-user text-indigo-400"></i>
                             <h3 class="font-bold text-base tracking-wide">EU</h3>
                         </div>
@@ -432,51 +388,54 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
+                    <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-user-check text-sky-400"></i>
+                            <h3 class="font-bold text-base tracking-wide">BRUNO</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-medium text-sky-200 bg-slate-700 px-2.5 py-1 rounded-lg">Produção Diária</span>
+                            <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleBrunoListBtn" onclick="toggleBrunoList()">
+                                <i class="fa-solid fa-eye"></i> <span id="toggleBrunoListLabel">Ver dias</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="csBrunoListWrap" class="p-4 flex-1 hidden">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
+                                    <th class="pb-2 w-12">Dia</th>
+                                    <th class="pb-2">Dia da Semana</th>
+                                    <th class="pb-2 text-right w-44">Bruno (Qtd.)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="csBrunoBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                    <div class="bg-slate-50 p-4 border-t border-slate-200 space-y-2.5 text-sm dark:bg-slate-800 dark:border-slate-700">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600 font-medium dark:text-slate-300">Soma (Qtd.):</span>
+                            <span id="csBrunoSoma" class="font-extrabold text-slate-900 text-base dark:text-white">0</span>
+                        </div>
+                        <div class="flex justify-between items-center gap-2">
+                            <label for="csBrunoUnitInput" class="text-slate-600 font-medium dark:text-slate-300">Valor Unitário (R$):</label>
+                            <div class="relative w-28">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-slate-300">R$</span>
+                                <input type="number" id="csBrunoUnitInput" step="0.01" min="0" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 mt-2 dark:bg-sky-950 dark:border-sky-800">
+                            <span class="font-extrabold text-sky-950 text-xs uppercase tracking-wider dark:text-sky-200">TOTAL BRUNO</span>
+                            <span id="csBrunoTotal" class="font-extrabold text-sky-700 text-lg dark:text-sky-300">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
-                    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between dark:bg-slate-800">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
-                            <h3 class="font-bold text-base tracking-wide">ITENS DIFERENTES</h3>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleItensListBtn" onclick="toggleItensList()">
-                                <i class="fa-solid fa-eye"></i> <span id="toggleItensListLabel">Ver itens</span>
-                            </button>
-                            <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg transition cursor-pointer dark:text-white">
-                                <i class="fa-solid fa-plus"></i> Adicionar Linha
-                            </button>
-                        </div>
-                    </div>
-                    <div id="csItensListWrap" class="p-4 overflow-x-auto flex-1 hidden">
-                        <table class="w-full text-sm min-w-[460px]">
-                            <thead>
-                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
-                                    <th class="pb-2.5">Item / Descrição</th>
-                                    <th class="pb-2.5 text-right w-28">Qtd. Produzida</th>
-                                    <th class="pb-2.5 text-right w-28">Multiplicador</th>
-                                    <th class="pb-2.5 text-right w-32">Total Item</th>
-                                    <th class="pb-2.5 text-center w-10"></th>
-                                </tr>
-                            </thead>
-                            <tbody id="csItensBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-                        </table>
-                    </div>
-                    <div class="bg-amber-50/80 border-t border-amber-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 dark:bg-amber-950/80 dark:border-amber-800">
-                        <div class="flex items-center gap-4">
-                            <span class="font-extrabold text-amber-950 text-xs uppercase tracking-wider dark:text-amber-200">TOTAL ITENS</span>
-                            <span class="text-xs font-semibold text-amber-800 bg-amber-200/70 px-2.5 py-1 rounded-lg dark:text-amber-200 dark:bg-amber-900/70">
-                                Qtd. Total: <strong id="csItensQtdTotal">0</strong>
-                            </span>
-                        </div>
-                        <span id="csItensValorTotal" class="font-extrabold text-amber-700 text-lg dark:text-amber-300">R$ 0,00</span>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-5 flex flex-col gap-6">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
                         <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <i class="fa-solid fa-bolt text-teal-400"></i>
@@ -519,8 +478,48 @@
                         </div>
                     </div>
 
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-700">
+                    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between dark:bg-slate-800">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
+                            <h3 class="font-bold text-base tracking-wide">ITENS DIFERENTES</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="toggleItensListBtn" onclick="toggleItensList()">
+                                <i class="fa-solid fa-eye"></i> <span id="toggleItensListLabel">Ver itens</span>
+                            </button>
+                            <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg transition cursor-pointer dark:text-white">
+                                <i class="fa-solid fa-plus"></i> Adicionar Linha
+                            </button>
+                        </div>
+                    </div>
+                    <div id="csItensListWrap" class="p-4 overflow-x-auto flex-1 hidden">
+                        <table class="w-full text-sm min-w-[460px]">
+                            <thead>
+                                <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
+                                    <th class="pb-2.5">Item / Descrição</th>
+                                    <th class="pb-2.5 text-right w-28">Qtd. Produzida</th>
+                                    <th class="pb-2.5 text-right w-28">Multiplicador</th>
+                                    <th class="pb-2.5 text-right w-32">Total Item</th>
+                                    <th class="pb-2.5 text-center w-10"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="csItensBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                    <div class="bg-amber-50/80 border-t border-amber-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 dark:bg-amber-950/80 dark:border-amber-800">
+                        <div class="flex items-center gap-4">
+                            <span class="font-extrabold text-amber-950 text-xs uppercase tracking-wider dark:text-amber-200">TOTAL ITENS</span>
+                            <span class="text-xs font-semibold text-amber-800 bg-amber-200/70 px-2.5 py-1 rounded-lg dark:text-amber-200 dark:bg-amber-900/70">
+                                Qtd. Total: <strong id="csItensQtdTotal">0</strong>
+                            </span>
+                        </div>
+                        <span id="csItensValorTotal" class="font-extrabold text-amber-700 text-lg dark:text-amber-300">R$ 0,00</span>
+                    </div>
+                </div>
+
             <!-- Comparar semanas e meta (só admin) -->
-            <div data-role-kpi="admin" class="hidden bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
+            <div data-role-kpi="admin" class="hidden lg:col-span-12 bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                         <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
@@ -626,8 +625,6 @@
                 </div>
                 </div>
             </div>
-
-                </div>
             </div>
         </section>
 

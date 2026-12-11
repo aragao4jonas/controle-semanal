@@ -249,17 +249,17 @@
                     <button data-tab="geral" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-layer-group"></i> 2. Geral
                     </button>
-                    <button data-tab="bruno" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-user-check"></i> 3. Bruno
-                    </button>
                     <button data-tab="eu" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-user"></i> 4. Eu
+                        <i class="fa-solid fa-user"></i> 3. Eu
                     </button>
-                    <button data-tab="itens" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-boxes-stacked"></i> 5. Itens
+                    <button data-tab="bruno" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-user-check"></i> 4. Bruno
                     </button>
                     <button data-tab="pop-cem" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-bolt"></i> 6. Pop100
+                        <i class="fa-solid fa-bolt"></i> 5. Pop100
+                    </button>
+                    <button data-tab="itens" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-boxes-stacked"></i> 6. Itens
                     </button>
                     <button data-tab="grupo-geral-eu-itens" data-role-tab="admin" class="hidden tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-calculator"></i> 7. Geral + Eu + Itens
@@ -682,12 +682,52 @@
         </section>
 
         <!-- ABA 3 -->
+        <section id="tab-eu" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
+                    <div>
+                        <h2 class="text-lg font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-user text-indigo-400"></i> Aba 3: EU — Lançamentos Individuais
+                        </h2>
+                        <p class="text-xs text-slate-300 mt-0.5">Tabela detalhada por lançamento com subtotal automático.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                        <label for="tabEuUnitInput" class="text-xs font-semibold text-slate-300">Valor Unitário (R$):</label>
+                        <input type="number" id="tabEuUnitInput" step="0.01" min="0" inputmode="decimal" class="w-24 text-right font-bold text-white bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-slate-800"/>
+                    </div>
+                </div>
+                <div class="p-6 overflow-x-auto">
+                    <table class="w-full text-sm min-w-[580px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
+                                <th class="py-3 px-4 text-left rounded-l-xl w-24">Lançamento</th>
+                                <th class="py-3 px-4 text-left">Dia Referência</th>
+                                <th class="py-3 px-4 text-right w-40">Qtd. Produzida</th>
+                                <th class="py-3 px-4 text-right w-36">Valor Unitário</th>
+                                <th class="py-3 px-4 text-right rounded-r-xl w-44">Subtotal por Lançamento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabEuBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+                        <tfoot>
+                            <tr class="bg-indigo-50 border-t-2 border-indigo-200 font-extrabold text-slate-900 dark:bg-indigo-950 dark:border-indigo-800 dark:text-white">
+                                <td colspan="2" class="py-4 px-4 text-indigo-950 uppercase text-xs tracking-wider dark:text-indigo-200">TOTAL EU</td>
+                                <td id="tabEuQtdTotal" class="py-4 px-4 text-right text-base">0</td>
+                                <td id="tabEuUnitDisplay" class="py-4 px-4 text-right text-slate-600 font-semibold dark:text-slate-300">R$ 0,00</td>
+                                <td id="tabEuTotal" class="py-4 px-4 text-right text-lg text-indigo-700 dark:text-indigo-300">R$ 0,00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 4 -->
         <section id="tab-bruno" class="tab-panel hidden space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
                 <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-user-check text-sky-400"></i> Aba 3: BRUNO — Produção Detalhada
+                            <i class="fa-solid fa-user-check text-sky-400"></i> Aba 4: BRUNO — Produção Detalhada
                         </h2>
                         <p class="text-xs text-slate-300 mt-0.5">Acompanhamento diário de Segunda a Sábado com subtotal automático.</p>
                     </div>
@@ -759,94 +799,13 @@
             </div>
         </section>
 
-        <!-- ABA 4 -->
-        <section id="tab-eu" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
-                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
-                    <div>
-                        <h2 class="text-lg font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-user text-indigo-400"></i> Aba 4: EU — Lançamentos Individuais
-                        </h2>
-                        <p class="text-xs text-slate-300 mt-0.5">Tabela detalhada por lançamento com subtotal automático.</p>
-                    </div>
-                    <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
-                        <label for="tabEuUnitInput" class="text-xs font-semibold text-slate-300">Valor Unitário (R$):</label>
-                        <input type="number" id="tabEuUnitInput" step="0.01" min="0" inputmode="decimal" class="w-24 text-right font-bold text-white bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-slate-800"/>
-                    </div>
-                </div>
-                <div class="p-6 overflow-x-auto">
-                    <table class="w-full text-sm min-w-[580px]">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
-                                <th class="py-3 px-4 text-left rounded-l-xl w-24">Lançamento</th>
-                                <th class="py-3 px-4 text-left">Dia Referência</th>
-                                <th class="py-3 px-4 text-right w-40">Qtd. Produzida</th>
-                                <th class="py-3 px-4 text-right w-36">Valor Unitário</th>
-                                <th class="py-3 px-4 text-right rounded-r-xl w-44">Subtotal por Lançamento</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabEuBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
-                        <tfoot>
-                            <tr class="bg-indigo-50 border-t-2 border-indigo-200 font-extrabold text-slate-900 dark:bg-indigo-950 dark:border-indigo-800 dark:text-white">
-                                <td colspan="2" class="py-4 px-4 text-indigo-950 uppercase text-xs tracking-wider dark:text-indigo-200">TOTAL EU</td>
-                                <td id="tabEuQtdTotal" class="py-4 px-4 text-right text-base">0</td>
-                                <td id="tabEuUnitDisplay" class="py-4 px-4 text-right text-slate-600 font-semibold dark:text-slate-300">R$ 0,00</td>
-                                <td id="tabEuTotal" class="py-4 px-4 text-right text-lg text-indigo-700 dark:text-indigo-300">R$ 0,00</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
-        </section>
-
         <!-- ABA 5 -->
-        <section id="tab-itens" class="tab-panel hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
-                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 dark:bg-slate-800">
-                    <div>
-                        <h2 class="text-lg font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-boxes-stacked text-amber-400"></i> Aba 5: ITENS — Itens Diferentes e Multiplicadores
-                        </h2>
-                        <p class="text-xs text-slate-300 mt-0.5">Total Item = Qtd. Produzida × Multiplicador.</p>
-                    </div>
-                    <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition self-start sm:self-center cursor-pointer dark:text-white">
-                        <i class="fa-solid fa-plus"></i> Adicionar Nova Linha
-                    </button>
-                </div>
-                <div class="p-6 overflow-x-auto">
-                    <table class="w-full text-sm min-w-[600px]">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
-                                <th class="py-3 px-4 text-left rounded-l-xl w-12">#</th>
-                                <th class="py-3 px-4 text-left">Item</th>
-                                <th class="py-3 px-4 text-right w-40">Qtd. Produzida</th>
-                                <th class="py-3 px-4 text-right w-40">Multiplicador (R$)</th>
-                                <th class="py-3 px-4 text-right w-44">Total Item</th>
-                                <th class="py-3 px-4 text-center rounded-r-xl w-16">Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabItensBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
-                        <tfoot>
-                            <tr class="bg-amber-50 border-t-2 border-amber-200 font-extrabold text-slate-900 dark:bg-amber-950 dark:border-amber-800 dark:text-white">
-                                <td colspan="2" class="py-4 px-4 text-amber-950 uppercase text-xs tracking-wider dark:text-amber-200">TOTAL ITENS</td>
-                                <td id="tabItensQtdTotal" class="py-4 px-4 text-right text-base">0</td>
-                                <td class="py-4 px-4 text-right text-slate-400 font-normal dark:text-slate-300">—</td>
-                                <td id="tabItensValorTotal" class="py-4 px-4 text-right text-lg text-amber-700 dark:text-amber-300">R$ 0,00</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABA 6 -->
         <section id="tab-pop-cem" class="tab-panel hidden space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
                 <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-bolt text-teal-400"></i> Aba 6: POP100 — Apuração Específica
+                            <i class="fa-solid fa-bolt text-teal-400"></i> Aba 5: POP100 — Apuração Específica
                         </h2>
                         <p class="text-xs text-slate-300 mt-0.5">Total do dia = Qtd. × Multiplicador — escolha quem fez cada dia.</p>
                     </div>
@@ -894,6 +853,47 @@
                             </tfoot>
                         </table>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 6 -->
+        <section id="tab-itens" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-700">
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 dark:bg-slate-800">
+                    <div>
+                        <h2 class="text-lg font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-boxes-stacked text-amber-400"></i> Aba 6: ITENS — Itens Diferentes e Multiplicadores
+                        </h2>
+                        <p class="text-xs text-slate-300 mt-0.5">Total Item = Qtd. Produzida × Multiplicador.</p>
+                    </div>
+                    <button onclick="addItemRow()" data-admin-only class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition self-start sm:self-center cursor-pointer dark:text-white">
+                        <i class="fa-solid fa-plus"></i> Adicionar Nova Linha
+                    </button>
+                </div>
+                <div class="p-6 overflow-x-auto">
+                    <table class="w-full text-sm min-w-[600px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
+                                <th class="py-3 px-4 text-left rounded-l-xl w-12">#</th>
+                                <th class="py-3 px-4 text-left">Item</th>
+                                <th class="py-3 px-4 text-right w-40">Qtd. Produzida</th>
+                                <th class="py-3 px-4 text-right w-40">Multiplicador (R$)</th>
+                                <th class="py-3 px-4 text-right w-44">Total Item</th>
+                                <th class="py-3 px-4 text-center rounded-r-xl w-16">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabItensBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+                        <tfoot>
+                            <tr class="bg-amber-50 border-t-2 border-amber-200 font-extrabold text-slate-900 dark:bg-amber-950 dark:border-amber-800 dark:text-white">
+                                <td colspan="2" class="py-4 px-4 text-amber-950 uppercase text-xs tracking-wider dark:text-amber-200">TOTAL ITENS</td>
+                                <td id="tabItensQtdTotal" class="py-4 px-4 text-right text-base">0</td>
+                                <td class="py-4 px-4 text-right text-slate-400 font-normal dark:text-slate-300">—</td>
+                                <td id="tabItensValorTotal" class="py-4 px-4 text-right text-lg text-amber-700 dark:text-amber-300">R$ 0,00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
             </div>
         </section>

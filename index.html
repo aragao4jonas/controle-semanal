@@ -243,7 +243,7 @@
                     <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                         <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
                     </h3>
-                    <span class="text-[11px] text-slate-400">Inclui o Pop100 feito por Eu — sem Bruno</span>
+                    <span class="text-[11px] text-slate-400">Total em R$ do seu grupo • Qtd. Líquida só do Geral bruto</span>
                 </div>
 
                 <div id="compareEmpty" class="mt-3 text-sm text-slate-400">
@@ -262,7 +262,7 @@
                             <div class="mt-0.5 text-sm font-semibold"><span id="compareTotalDiff">R$ 0,00</span> <span id="compareTotalPct" class="text-slate-400">(0,0%)</span></div>
                         </div>
                         <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Qtd. Líquida Geral + Eu + Itens</div>
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Qtd. Líquida Geral (bruto)</div>
                             <div class="mt-1 flex items-baseline gap-2 flex-wrap">
                                 <span id="compareQtyNow" class="text-lg font-bold text-white">0</span>
                                 <span class="text-xs text-slate-400">vs <span id="compareQtyPrev">0</span></span>
@@ -1415,7 +1415,10 @@
 
             const consolidadoBruta = geralBruta + brunoBruta + euBruta + itensQtdTotal + popQty;
             const consolidadoDeducao = geralDeducao;
-            const consolidadoLiquida = geralLiquida + brunoLiquida + euLiquida + itensQtdTotal + popQty;
+            // Quantidade Líquida = SÓ o Geral bruto (soma dos dias de Geral),
+            // sem descontar a garantia e sem Bruno, Eu, Itens ou Pop100.
+            // A garantia continua valendo para o total em R$ de Geral.
+            const consolidadoLiquida = geralBruta;
             const consolidadoTotal = geralTotal + brunoTotal + euTotal + itensValorTotal + popTotal;
 
             return {
@@ -1454,6 +1457,15 @@
             });
             const popEuTotal = popEuQtd * parseNum(s.popCem.mult, 0);
             return { total: geralTotal + euTotal + itensValor + popEuTotal, qtd: geralLiquida + euLiquida + itensQtd + popEuQtd };
+        }
+
+        // Quantidade Líquida = SÓ o Geral bruto (soma dos dias de Geral),
+        // sem descontar a garantia e sem Bruno, Eu, Itens ou Pop100.
+        // Recebe qualquer state (appState atual ou snapshot de uma semana
+        // salva); normalizeState protege contra snapshots antigos/incompletos.
+        function calculateQtdLiquida(state) {
+            const s = normalizeState(state);
+            return s.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
         }
 
         function buildStaticTables() {
@@ -1637,10 +1649,12 @@
             const contentEl = document.getElementById('compareContent');
             const prev = historyRecords.length > 0 ? historyRecords[0] : null;
             // Grupo Geral + Eu + Itens + Pop100 (Eu) da semana atual
-            // (sem Bruno e sem o Pop100 feito pelo Bruno).
+            // (sem Bruno e sem o Pop100 feito pelo Bruno) — só para o Total
+            // em R$. A Quantidade Líquida é só o Geral bruto (ver
+            // calculateQtdLiquida), não a quantidade do grupo.
             const nowGroup = {
                 total: calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total,
-                qtd: calc.geral.liquida + calc.eu.liquida + calc.itens.qtdTotal + calc.popCem.eu.qty
+                qtd: calculateQtdLiquida(appState)
             };
             if (!prev) {
                 if (emptyEl) emptyEl.classList.remove('hidden');
@@ -1660,7 +1674,10 @@
                     prevGroup = { total: 0, qtd: 0 };
                 }
                 const prevTotal = prevGroup.total;
-                const prevQty = prevGroup.qtd;
+                // Quantidade Líquida da semana passada = só o Geral bruto,
+                // recalculado do snapshot; registros sem snapshot usam o
+                // valor gravado (fórmula antiga) como fallback.
+                const prevQty = prev.snapshot ? calculateQtdLiquida(prev.snapshot) : parseNum(prev.qtdLiquida, 0);
                 const totalDiff = nowGroup.total - prevTotal;
                 const qtyDiff = nowGroup.qtd - prevQty;
                 const setEl = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
@@ -2092,7 +2109,7 @@
                             <div class="font-bold text-slate-900 text-sm">${escapeHtml(item.referenceDate)}</div>
                             <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-3">
                                 <span>Salvo em: ${item.savedAt}</span>
-                                <span>Qtd. Líquida: <strong>${formatNumber(item.qtdLiquida)}</strong></span>
+                                <span>Qtd. Líquida: <strong>${formatNumber(item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0))}</strong></span>
                                 <span class="text-emerald-700 font-bold">${formatBRL(item.totalConsolidado)}</span>
                             </div>
                         </div>

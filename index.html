@@ -231,10 +231,6 @@
                     <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Itens</div>
                     <div id="kpiTotalItens" class="text-lg font-bold text-amber-400 mt-1">R$ 0,00</div>
                 </div>
-                <div data-role-kpi="both" class="bg-slate-800/80 rounded-xl p-3 border border-slate-700/80">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Pop100</div>
-                    <div id="kpiTotalPopCem" class="text-lg font-bold text-teal-400 mt-1">R$ 0,00</div>
-                </div>
             </div>
 
             <!-- Comparar semanas e meta (só admin) -->
@@ -531,24 +527,34 @@
                                 <i class="fa-solid fa-bolt text-teal-400"></i>
                                 <h3 class="font-bold text-base tracking-wide">POP100</h3>
                             </div>
-                            <span class="text-xs font-medium text-teal-200 bg-slate-700 px-2.5 py-1 rounded-lg">Item Especial</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="togglePopCemListBtn" onclick="togglePopCemList()">
+                                    <i class="fa-solid fa-eye"></i> <span id="togglePopCemListLabel">Ver detalhes</span>
+                                </button>
+                                <span class="text-xs font-medium text-teal-200 bg-slate-700 px-2.5 py-1 rounded-lg">Item Especial</span>
+                            </div>
                         </div>
                         <div class="p-4 space-y-3">
-                            <div class="grid grid-cols-12 gap-3 items-center">
-                                <div class="col-span-12 sm:col-span-4">
-                                    <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Item</label>
-                                    <input type="text" id="csPopCemNameInput" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/>
-                                </div>
-                                <div class="col-span-6 sm:col-span-4">
-                                    <span class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Por dia — Bruno • Eu</span>
-                                    <div class="text-sm text-slate-700">Bruno <strong id="csPopCemBrunoVal" class="text-sky-700">R$ 0,00</strong> • Eu <strong id="csPopCemEuVal" class="text-indigo-700">R$ 0,00</strong></div>
-                                    <button type="button" data-admin-only class="hidden mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" onclick="switchTab('pop-cem')">
-                                        <i class="fa-solid fa-calendar-days"></i> Editar por dia
-                                    </button>
-                                </div>
-                                <div class="col-span-6 sm:col-span-4">
-                                    <label for="csPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Multiplicador</label>
-                                    <input type="number" id="csPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                            <div>
+                                <span class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Por dia — Bruno • Eu</span>
+                                <div class="text-sm text-slate-700">Bruno <strong id="csPopCemBrunoVal" class="text-sky-700">R$ 0,00</strong> • Eu <strong id="csPopCemEuVal" class="text-indigo-700">R$ 0,00</strong></div>
+                                <div class="text-sm text-slate-700">Bruno <strong id="csPopCemBrunoQty" class="text-sky-700">0 un.</strong> • Eu <strong id="csPopCemEuQty" class="text-indigo-700">0 un.</strong></div>
+                            </div>
+                            <div id="csPopCemListWrap" class="hidden">
+                                <div class="grid grid-cols-12 gap-3 items-center">
+                                    <div class="col-span-12 sm:col-span-4">
+                                        <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Item</label>
+                                        <input type="text" id="csPopCemNameInput" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                                    </div>
+                                    <div class="col-span-6 sm:col-span-4">
+                                        <button type="button" data-admin-only class="hidden mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" onclick="switchTab('pop-cem')">
+                                            <i class="fa-solid fa-calendar-days"></i> Editar por dia
+                                        </button>
+                                    </div>
+                                    <div class="col-span-6 sm:col-span-4">
+                                        <label for="csPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Multiplicador</label>
+                                        <input type="number" id="csPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"/>
+                                    </div>
                                 </div>
                             </div>
                             <div class="flex justify-between items-center bg-teal-50 border border-teal-200 rounded-xl px-4 py-2.5">
@@ -1505,6 +1511,7 @@
         let brunoListExpanded = false;
         let euListExpanded = false;
         let itensListExpanded = false;
+        let popCemListExpanded = false;
 
         function toggleListSection(wrapId, btnId, labelId, isExpanded, labelShow, labelHide) {
             document.getElementById(wrapId).classList.toggle('hidden', !isExpanded);
@@ -1529,6 +1536,11 @@
         window.toggleItensList = function() {
             itensListExpanded = !itensListExpanded;
             toggleListSection('csItensListWrap', 'toggleItensListBtn', 'toggleItensListLabel', itensListExpanded, 'Ver itens', 'Ocultar itens');
+        };
+
+        window.togglePopCemList = function() {
+            popCemListExpanded = !popCemListExpanded;
+            toggleListSection('csPopCemListWrap', 'togglePopCemListBtn', 'togglePopCemListLabel', popCemListExpanded, 'Ver detalhes', 'Ocultar detalhes');
         };
 
         function renderItensTables() {
@@ -1749,7 +1761,6 @@
             document.getElementById('kpiTotalBruno').textContent = formatBRL(calc.bruno.total);
             document.getElementById('kpiTotalEu').textContent = formatBRL(calc.eu.total);
             document.getElementById('kpiTotalItens').textContent = formatBRL(calc.itens.valorTotal);
-            document.getElementById('kpiTotalPopCem').textContent = formatBRL(calc.popCem.total);
 
             document.getElementById('csGeralBruta').textContent = formatNumber(calc.geral.bruta);
             document.getElementById('csGeralLiquida').textContent = formatNumber(calc.geral.liquida);
@@ -1763,6 +1774,8 @@
             document.getElementById('csPopCemTotal').textContent = formatBRL(calc.popCem.total);
             document.getElementById('csPopCemBrunoVal').textContent = formatBRL(calc.popCem.bruno.total);
             document.getElementById('csPopCemEuVal').textContent = formatBRL(calc.popCem.eu.total);
+            document.getElementById('csPopCemBrunoQty').textContent = formatNumber(calc.popCem.bruno.qty) + ' un.';
+            document.getElementById('csPopCemEuQty').textContent = formatNumber(calc.popCem.eu.qty) + ' un.';
 
             DAYS_OF_WEEK.forEach((_, idx) => {
                 document.getElementById(`tabGeralUnitRow-${idx}`).textContent = formatBRL(calc.geral.unit);

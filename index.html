@@ -217,60 +217,6 @@
                 </div>
             </div>
 
-            <!-- Comparar semanas e meta (só admin) -->
-            <div data-role-kpi="admin" class="hidden mt-3 bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
-                    </h3>
-                    <span class="text-[11px] text-slate-400">Total em R$ do Geral • Qtd. Líquida só do Geral bruto</span>
-                </div>
-
-                <div id="compareEmpty" class="mt-3 text-sm text-slate-400">
-                    Sem nenhuma semana salva ainda — salve a semana atual ou use Nova Semana para comparar.
-                </div>
-
-                <div id="compareContent" class="hidden mt-3">
-                    <div id="comparePrevLabel" class="text-xs text-slate-400"></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
-                        <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Geral</div>
-                            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
-                                <span id="compareTotalNow" class="text-lg font-bold text-white">R$ 0,00</span>
-                                <span class="text-xs text-slate-400">vs <span id="compareTotalPrev">R$ 0,00</span></span>
-                            </div>
-                            <div class="mt-0.5 text-sm font-semibold"><span id="compareTotalDiff">R$ 0,00</span> <span id="compareTotalPct" class="text-slate-400">(0,0%)</span></div>
-                        </div>
-                        <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Qtd. Líquida Geral (bruto)</div>
-                            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
-                                <span id="compareQtyNow" class="text-lg font-bold text-white">0</span>
-                                <span class="text-xs text-slate-400">vs <span id="compareQtyPrev">0</span></span>
-                            </div>
-                            <div class="mt-0.5 text-sm font-semibold"><span id="compareQtyDiff">0</span> <span id="compareQtyPct" class="text-slate-400">(0,0%)</span></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-slate-700/60">
-                    <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal — Geral (qtd. produzida)
-                    </label>
-                    <input type="number" id="weeklyGoalInput" min="0" step="1" inputmode="numeric" placeholder="Ex: 500"
-                        class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
-                    <div id="goalEmpty" class="mt-2 text-sm text-slate-400">Defina uma meta semanal em quantidade</div>
-                    <div id="goalContent" class="hidden mt-2">
-                        <div class="flex items-center justify-between text-xs text-slate-300">
-                            <span id="goalProgressText">0 de 0</span>
-                            <span id="goalPctText" class="font-bold">0%</span>
-                        </div>
-                        <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60">
-                            <div id="goalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
-                        </div>
-                        <div id="goalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- Barra de Navegação das Abas -->
@@ -547,6 +493,61 @@
                             </div>
                         </div>
                     </div>
+
+            <!-- Comparar semanas e meta (só admin) -->
+            <div data-role-kpi="admin" class="hidden bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
+                    </h3>
+                    <span class="text-[11px] text-slate-400">Total em R$ do Geral • Qtd. Líquida só do Geral bruto</span>
+                </div>
+
+                <div id="compareEmpty" class="mt-3 text-sm text-slate-400">
+                    Sem nenhuma semana salva ainda — salve a semana atual ou use Nova Semana para comparar.
+                </div>
+
+                <div id="compareContent" class="hidden mt-3">
+                    <div id="comparePrevLabel" class="text-xs text-slate-400"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                        <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Geral</div>
+                            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+                                <span id="compareTotalNow" class="text-lg font-bold text-white">R$ 0,00</span>
+                                <span class="text-xs text-slate-400">vs <span id="compareTotalPrev">R$ 0,00</span></span>
+                            </div>
+                            <div class="mt-0.5 text-sm font-semibold"><span id="compareTotalDiff">R$ 0,00</span> <span id="compareTotalPct" class="text-slate-400">(0,0%)</span></div>
+                        </div>
+                        <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Qtd. Líquida Geral (bruto)</div>
+                            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+                                <span id="compareQtyNow" class="text-lg font-bold text-white">0</span>
+                                <span class="text-xs text-slate-400">vs <span id="compareQtyPrev">0</span></span>
+                            </div>
+                            <div class="mt-0.5 text-sm font-semibold"><span id="compareQtyDiff">0</span> <span id="compareQtyPct" class="text-slate-400">(0,0%)</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-700/60">
+                    <label for="weeklyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal — Geral (qtd. produzida)
+                    </label>
+                    <input type="number" id="weeklyGoalInput" min="0" step="1" inputmode="numeric" placeholder="Ex: 500"
+                        class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+                    <div id="goalEmpty" class="mt-2 text-sm text-slate-400">Defina uma meta semanal em quantidade</div>
+                    <div id="goalContent" class="hidden mt-2">
+                        <div class="flex items-center justify-between text-xs text-slate-300">
+                            <span id="goalProgressText">0 de 0</span>
+                            <span id="goalPctText" class="font-bold">0%</span>
+                        </div>
+                        <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60">
+                            <div id="goalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                        <div id="goalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
+                    </div>
+                </div>
+            </div>
 
                 </div>
             </div>

@@ -598,6 +598,25 @@
                         <div id="brunoGoalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
                     </div>
                 </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-700/60">
+                    <label for="monthlyGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
+                        <i class="fa-solid fa-bullseye text-amber-400"></i> Meta mensal (qtd. produzida)
+                    </label>
+                    <input type="number" id="monthlyGoalInput" min="0" step="1" inputmode="numeric" placeholder="Ex: 2000"
+                        class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition" />
+                    <div id="monthlyGoalEmpty" class="mt-2 text-sm text-slate-400 dark:text-slate-300">Defina uma meta mensal em quantidade</div>
+                    <div id="monthlyGoalContent" class="hidden mt-2">
+                        <div class="flex items-center justify-between text-xs text-slate-300">
+                            <span id="monthlyGoalProgressText">0 de 0</span>
+                            <span id="monthlyGoalPctText" class="font-bold">0%</span>
+                        </div>
+                        <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60 dark:bg-slate-800">
+                            <div id="monthlyGoalBar" class="h-full bg-amber-500 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                        <div id="monthlyGoalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
+                    </div>
+                </div>
             </div>
 
                 </div>
@@ -976,6 +995,7 @@
                 referenceDate: 'Semana Atual — Controle Semanal',
                 goalQtdGeral: 0,
                 goalQtdBruno: 0,
+                goalQtdMensal: 0,
                 geral: { days: [72, 0, 0, 0, 0, 0], garantia: -7, unitPrice: 2.50 },
                 bruno: { days: [72, 0, 0, 0, 0, 0], unitPrice: 1.50 },
                 eu: { days: [0, 0, 0, 0, 0, 0], unitPrice: 1.50 },
@@ -1033,6 +1053,7 @@
                 referenceDate: parsed?.referenceDate ?? def.referenceDate,
                 goalQtdGeral: parseNum(parsed?.goalQtdGeral, 0),
                 goalQtdBruno: parseNum(parsed?.goalQtdBruno, 0),
+                goalQtdMensal: parseNum(parsed?.goalQtdMensal, 0),
                 geral: {
                     days: Array.isArray(parsed?.geral?.days) && parsed.geral.days.length === 6
                         ? parsed.geral.days.map(v => parseNum(v, 0))
@@ -1376,26 +1397,30 @@
                 .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        function calculateAll() {
-            const geralBruta = appState.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
-            const geralDeducao = parseNum(appState.geral.garantia, 0);
+        // calculateAllFrom: calcula a partir de qualquer state (appState
+        // atual ou snapshot de uma semana salva). calculateAll() é só o
+        // atalho para o appState atual.
+        function calculateAllFrom(state) {
+            const s = normalizeState(state);
+            const geralBruta = s.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
+            const geralDeducao = parseNum(s.geral.garantia, 0);
             const geralLiquida = geralBruta + geralDeducao;
-            const geralUnit = parseNum(appState.geral.unitPrice, 0);
+            const geralUnit = parseNum(s.geral.unitPrice, 0);
             const geralTotal = geralLiquida * geralUnit;
 
-            const brunoBruta = appState.bruno.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
+            const brunoBruta = s.bruno.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
             const brunoLiquida = brunoBruta;
-            const brunoUnit = parseNum(appState.bruno.unitPrice, 0);
+            const brunoUnit = parseNum(s.bruno.unitPrice, 0);
             const brunoTotal = brunoLiquida * brunoUnit;
 
-            const euBruta = appState.eu.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
+            const euBruta = s.eu.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
             const euLiquida = euBruta;
-            const euUnit = parseNum(appState.eu.unitPrice, 0);
+            const euUnit = parseNum(s.eu.unitPrice, 0);
             const euTotal = euLiquida * euUnit;
 
             let itensQtdTotal = 0;
             let itensValorTotal = 0;
-            const itensRows = appState.itens.map(item => {
+            const itensRows = s.itens.map(item => {
                 const q = parseNum(item.qty, 0);
                 const m = parseNum(item.mult, 0);
                 const sub = q * m;
@@ -1404,9 +1429,9 @@
                 return { ...item, qty: q, mult: m, total: sub };
             });
 
-            const popMult = parseNum(appState.popCem.mult, 0);
-            const popDays = (Array.isArray(appState.popCem.days) ? appState.popCem.days : []).map(v => parseNum(v, 0));
-            const popOwners = (Array.isArray(appState.popCem.owners) ? appState.popCem.owners : []).map(o => o === 'eu' ? 'eu' : 'bruno');
+            const popMult = parseNum(s.popCem.mult, 0);
+            const popDays = (Array.isArray(s.popCem.days) ? s.popCem.days : []).map(v => parseNum(v, 0));
+            const popOwners = (Array.isArray(s.popCem.owners) ? s.popCem.owners : []).map(o => o === 'eu' ? 'eu' : 'bruno');
             let popBrunoQty = 0;
             let popEuQty = 0;
             popDays.forEach((q, i) => { if (popOwners[i] === 'eu') popEuQty += q; else popBrunoQty += q; });
@@ -1431,6 +1456,10 @@
                 popCem: { qty: popQty, mult: popMult, total: popTotal, bruno: { qty: popBrunoQty, total: popBrunoTotal }, eu: { qty: popEuQty, total: popEuTotal } },
                 consolidado: { bruta: consolidadoBruta, deducao: consolidadoDeducao, liquida: consolidadoLiquida, total: consolidadoTotal }
             };
+        }
+
+        function calculateAll() {
+            return calculateAllFrom(appState);
         }
 
         // Total (R$) e quantidade líquida do grupo Geral + Eu + Itens +
@@ -1900,7 +1929,10 @@
             container.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
                     <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 dark:text-white"><i class="fa-solid fa-calendar-days text-emerald-600 dark:text-emerald-400"></i> Fechamento do mês</h4>
-                    <button onclick="copyMonthlyWhatsAppSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Resumo do Mês</button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportMonthlyCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"><i class="fa-solid fa-file-csv"></i> CSV do Mês</button>
+                        <button onclick="copyMonthlyWhatsAppSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Resumo do Mês</button>
+                    </div>
                 </div>
                 <div class="mt-2 space-y-2">
                     ${keys.map((key, i) => {
@@ -2095,6 +2127,11 @@
                 const brunoGoal = parseNum(appState.goalQtdBruno, 0);
                 brunoGoalInput.value = brunoGoal > 0 ? brunoGoal : '';
             }
+            const monthlyGoalInput = document.getElementById('monthlyGoalInput');
+            if (monthlyGoalInput && document.activeElement !== monthlyGoalInput) {
+                const monthlyGoal = parseNum(appState.goalQtdMensal, 0);
+                monthlyGoalInput.value = monthlyGoal > 0 ? monthlyGoal : '';
+            }
 
             const emptyEl = document.getElementById('compareEmpty');
             const contentEl = document.getElementById('compareContent');
@@ -2216,6 +2253,56 @@
                     // multiplicador do Pop100).
                     bRemainingEl.textContent = goalRemainingText(brunoGoal, brunoProduced, 0, brunoGoalDays);
                     bRemainingEl.className = brunoProduced >= brunoGoal
+                        ? 'mt-1.5 text-sm font-bold text-emerald-400'
+                        : 'mt-1.5 text-sm font-semibold text-slate-300';
+                }
+            }
+
+            // Meta mensal: em quantidade produzida (Geral bruto) no mês atual.
+            // Produzido no mês = semanas salvas do mês atual (mês da
+            // segunda-feira, mesma regra do fechamento mensal) + semana atual,
+            // se a segunda dela for do mês atual. Se a semana atual já foi
+            // salva ("Salvar Semana"), ela não entra duas vezes: registros
+            // salvos com a mesma data de referência da semana atual são
+            // pulados, porque a semana atual entra ao vivo. Sem ritmo, média
+            // ou projeção — só "X de Y", % e "Faltam N un.".
+            const monthlyGoal = parseNum(appState.goalQtdMensal, 0);
+            const mGoalEmptyEl = document.getElementById('monthlyGoalEmpty');
+            const mGoalContentEl = document.getElementById('monthlyGoalContent');
+            if (monthlyGoal <= 0) {
+                if (mGoalEmptyEl) mGoalEmptyEl.classList.remove('hidden');
+                if (mGoalContentEl) mGoalContentEl.classList.add('hidden');
+            } else {
+                if (mGoalEmptyEl) mGoalEmptyEl.classList.add('hidden');
+                if (mGoalContentEl) mGoalContentEl.classList.remove('hidden');
+                const nowDate = new Date();
+                const currentMonthKey = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}`;
+                const monthKeyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                let monthProduced = 0;
+                historyRecords.forEach(item => {
+                    if (item.referenceDate === appState.referenceDate) return; // semana atual entra ao vivo
+                    const week = parseReferenceWeek(item.referenceDate);
+                    const d = week ? week.start : (item.savedAtMs ? new Date(item.savedAtMs) : null);
+                    if (!d || isNaN(d.getTime()) || monthKeyOf(d) !== currentMonthKey) return;
+                    monthProduced += item.snapshot ? calculateQtdLiquida(item.snapshot) : parseNum(item.qtdLiquida, 0);
+                });
+                const currentWeek = parseReferenceWeek(appState.referenceDate);
+                if (currentWeek && monthKeyOf(currentWeek.start) === currentMonthKey) {
+                    monthProduced += calculateQtdLiquida(appState);
+                }
+                const mPct = (monthProduced / monthlyGoal) * 100;
+                const mBar = document.getElementById('monthlyGoalBar');
+                if (mBar) mBar.style.width = Math.min(100, Math.max(0, mPct)) + '%';
+                const mProgressEl = document.getElementById('monthlyGoalProgressText');
+                if (mProgressEl) mProgressEl.textContent = `${formatNumber(monthProduced)} de ${formatNumber(monthlyGoal)}`;
+                const mPctEl = document.getElementById('monthlyGoalPctText');
+                if (mPctEl) mPctEl.textContent = mPct.toFixed(0).replace('.', ',') + '%';
+                const mRemainingEl = document.getElementById('monthlyGoalRemainingText');
+                if (mRemainingEl) {
+                    mRemainingEl.textContent = monthProduced >= monthlyGoal
+                        ? 'Meta batida!'
+                        : `Faltam ${formatNumber(monthlyGoal - monthProduced)} un.`;
+                    mRemainingEl.className = monthProduced >= monthlyGoal
                         ? 'mt-1.5 text-sm font-bold text-emerald-400'
                         : 'mt-1.5 text-sm font-semibold text-slate-300';
                 }
@@ -2611,7 +2698,7 @@
                 bruno: record.snapshot.bruno,
                 popCem: brunoPopCem(record.snapshot.popCem)
             });
-            return record;
+            return { docId: id, ...record };
         }
 
         window.saveWeekToHistory = async function() {
@@ -2680,19 +2767,21 @@
             showToast('Registro removido.', 'info');
         };
 
-        window.exportToCSV = function() {
-            if (!isAdmin()) return;
-            const calc = calculateAll();
+        // Linhas do CSV de uma semana, no mesmo formato do CSV semanal
+        // (cabeçalho, tabela de dias e totais "quantidade X preço = valor").
+        // Usado pelo CSV semanal e pelo CSV do mês — não duplicar o formato.
+        function buildWeekCSVLines(state, referenceDate) {
+            const s = normalizeState(state);
+            const calc = calculateAllFrom(s);
             const sep = ';';
+            const unitFmt = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
             const grupoGeralEuItens = calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total;
             const grupoBrunoPopCem = calc.bruno.total + calc.popCem.bruno.total;
-            // Preço unitário no formato "2,50" (sem "R$"), como o Jonas escreve no CSV.
-            const unitFmt = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
-            const lines = [
-                `Controle Semanal — ${(appState.referenceDate || '').replace(/"/g, '""')}`,
+            return [
+                `Controle Semanal — ${(referenceDate || '').replace(/"/g, '""')}`,
                 '',
                 ['Dia', 'Geral'].join(sep),
-                ...DAYS_OF_WEEK.map((d, idx) => [d.nome, appState.geral.days[idx]].join(sep)),
+                ...DAYS_OF_WEEK.map((d, idx) => [d.nome, s.geral.days[idx]].join(sep)),
                 '',
                 ['GERAL + EU + ITENS', formatBRL(grupoGeralEuItens)].join(sep),
                 ['BRUNO + POP100', formatBRL(grupoBrunoPopCem)].join(sep),
@@ -2703,49 +2792,21 @@
                 ] : []),
                 ['Eu', formatNumber(calc.eu.liquida) + ' un. X ' + unitFmt(calc.eu.unit) + ' = ' + formatBRL(calc.eu.total)].join(sep),
                 ['Itens', formatNumber(calc.itens.qtdTotal) + ' un.'].join(sep),
-                // Uma linha por item com quantidade, com nome, qtd e valor; itens zerados não aparecem.
                 ...calc.itens.rows.map((r, idx) => {
                     if (r.qty <= 0) return null;
                     const nome = (String(r.name || '').replace(/;/g, ',').replace(/[\r\n]/g, ' ').trim()) || ('Item ' + (idx + 1));
                     return [nome, formatNumber(r.qty) + ' un. X ' + unitFmt(r.mult) + ' = ' + formatBRL(r.total)].join(sep);
                 }).filter(Boolean),
-                // Total dos itens listados; só aparece quando há pelo menos um item com quantidade.
                 ...(calc.itens.rows.some(r => r.qty > 0) ? [['Total Itens', formatNumber(calc.itens.qtdTotal) + ' un. = ' + formatBRL(calc.itens.valorTotal)].join(sep)] : []),
                 ['Bruno', formatNumber(calc.bruno.liquida) + ' un. X ' + unitFmt(calc.bruno.unit) + ' = ' + formatBRL(calc.bruno.total)].join(sep),
                 ...(calc.popCem.eu.qty > 0 ? [['Pop100 (Eu)', formatNumber(calc.popCem.eu.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.eu.total)].join(sep)] : []),
                 ...(calc.popCem.bruno.qty > 0 ? [['Pop100 (Bruno)', formatNumber(calc.popCem.bruno.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.bruno.total)].join(sep)] : [])
             ];
-            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', 'controle_semanal.csv');
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        };
+        }
 
-        // Backup em JSON: baixa o estado atual + o histórico de semanas
-        // salvas num arquivo, e restaura um backup de volta ao app.
-        // Só o admin exporta/importa. Antes de restaurar, a semana atual
-        // é salva no histórico (via saveCurrentWeekToHistory), para poder
-        // voltar atrás em "Semanas Salvas"; se esse salvamento falhar,
-        // nada é restaurado.
-        window.exportBackupJSON = function() {
-            if (!isAdmin()) return;
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            const fileName = `controle-semanal-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
-            const backup = {
-                app: 'controle-semanal',
-                version: 1,
-                exportedAt: now.toISOString(),
-                exportedBy: currentUser?.email || '',
-                state: JSON.parse(JSON.stringify(appState)),
-                history: JSON.parse(JSON.stringify(historyRecords))
-            };
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
+        // Baixa linhas de CSV (separador ';', BOM), com o nome de arquivo dado.
+        function downloadCSV(lines, fileName) {
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -2754,7 +2815,98 @@
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            showToast('Backup em JSON baixado!', 'success');
+        }
+
+        window.exportToCSV = function() {
+            if (!isAdmin()) return;
+            downloadCSV(buildWeekCSVLines(appState, appState.referenceDate), 'controle_semanal.csv');
+        };
+
+        // CSV do mês: baixa as semanas salvas do MÊS ATUAL (mês da
+        // segunda-feira, mesma regra do fechamento mensal), em ordem
+        // cronológica, no mesmo formato do CSV semanal, com uma linha
+        // "Total do mês" no final. Sem semana salva no mês atual, só avisa.
+        window.exportMonthlyCSV = function() {
+            if (!isAdmin()) return;
+            const now = new Date();
+            const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const { months } = computeMonthlyTotals();
+            const m = months[currentKey];
+            if (!m) {
+                showToast('Nenhuma semana salva neste mês ainda.', 'error');
+                return;
+            }
+            const monthKeyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            const weeks = historyRecords.filter(item => {
+                const week = parseReferenceWeek(item.referenceDate);
+                const d = week ? week.start : (item.savedAtMs ? new Date(item.savedAtMs) : null);
+                return d && !isNaN(d.getTime()) && monthKeyOf(d) === currentKey;
+            }).sort((a, b) => (a.savedAtMs || 0) - (b.savedAtMs || 0));
+            const lines = [];
+            weeks.forEach((item, i) => {
+                if (i > 0) lines.push('');
+                if (item.snapshot) {
+                    lines.push(...buildWeekCSVLines(item.snapshot, item.referenceDate));
+                } else {
+                    // Registro antigo sem snapshot: só os valores gravados, sem inventar dias.
+                    lines.push(
+                        `Controle Semanal — ${(item.referenceDate || '').replace(/"/g, '""')}`,
+                        '',
+                        ['Qtd. Líquida', formatNumber(parseNum(item.qtdLiquida, 0))].join(';'),
+                        ['Total Consolidado', formatBRL(item.totalConsolidado)].join(';')
+                    );
+                }
+            });
+            lines.push('');
+            lines.push(['Total do mês', `${formatNumber(m.qtd)} un. = ${formatBRL(m.total)}`].join(';'));
+            downloadCSV(lines, `controle_semanal_mes_${currentKey}.csv`);
+        };
+
+        // Backup em JSON: baixa o estado atual + o histórico de semanas
+        // salvas num arquivo, e restaura um backup de volta ao app.
+        // Só o admin exporta/importa. Antes de restaurar, a semana atual
+        // é salva no histórico (via saveCurrentWeekToHistory), para poder
+        // voltar atrás em "Semanas Salvas"; se esse salvamento falhar,
+        // nada é restaurado.
+        // Monta o backup (estado atual + histórico) e baixa o JSON.
+        // extraRecord: registro recém-salvo ainda fora do historyRecords
+        // em memória (o listener do Firestore ainda não atualizou) — entra
+        // no backup para a semana fechada nunca ficar de fora.
+        // Retorna true quando o download foi disparado.
+        function downloadBackupJSON(extraRecord) {
+            try {
+                const now = new Date();
+                const pad = (n) => String(n).padStart(2, '0');
+                const fileName = `controle-semanal-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+                const history = JSON.parse(JSON.stringify(historyRecords));
+                if (extraRecord) history.push(JSON.parse(JSON.stringify(extraRecord)));
+                const backup = {
+                    app: 'controle-semanal',
+                    version: 1,
+                    exportedAt: now.toISOString(),
+                    exportedBy: currentUser?.email || '',
+                    state: JSON.parse(JSON.stringify(appState)),
+                    history
+                };
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        window.exportBackupJSON = function() {
+            if (!isAdmin()) return;
+            const ok = downloadBackupJSON();
+            showToast(ok ? 'Backup em JSON baixado!' : 'Não foi possível baixar o backup.', ok ? 'success' : 'error');
         };
 
         window.triggerRestoreBackup = function() {
@@ -2896,13 +3048,18 @@
                     const closedWeekText = buildWhatsAppSummaryText();
                     // 1) Salva a semana atual no histórico. Se falhar, aborta
                     // sem zerar nada, para a semana atual nunca ser perdida.
+                    let savedRecord = null;
                     try {
-                        await saveCurrentWeekToHistory();
+                        savedRecord = await saveCurrentWeekToHistory();
                     } catch (err) {
                         console.error('Falha ao salvar semana no histórico:', err);
                         showToast('Não foi possível salvar a semana no histórico. Nada foi zerado — tente novamente.', 'error');
                         return;
                     }
+                    // 1b) Backup automático da semana que fechou, com o estado ainda
+                    // da semana fechada e o registro recém-salvo incluído no histórico.
+                    let backupOk = false;
+                    try { backupOk = downloadBackupJSON(savedRecord); } catch (_) { backupOk = false; }
                     // 2) Zera as quantidades.
                     resetQuantities();
                     // 3) Nova data de referência (próxima segunda a sábado).
@@ -2916,7 +3073,11 @@
                     syncAllUI(false);
                     // 6) Resumo da semana fechada, já copiado para enviar no WhatsApp.
                     const copied = await copyTextToClipboard(closedWeekText);
-                    showToast(copied ? 'Semana fechada! Resumo copiado, é só colar no WhatsApp' : 'Nova semana criada — semana anterior salva no histórico!', 'success');
+                    showToast(
+                        copied && backupOk ? 'Semana fechada! Resumo copiado e backup baixado.'
+                        : copied ? 'Semana fechada! Resumo copiado, é só colar no WhatsApp'
+                        : 'Nova semana criada — semana anterior salva no histórico!',
+                        'success');
                 }
             });
         };
@@ -2999,6 +3160,14 @@
             document.getElementById('brunoGoalInput').addEventListener('input', e => {
                 if (!isAdmin()) return;
                 appState.goalQtdBruno = parseNum(e.target.value, 0);
+                saveLocalCache(appState);
+                scheduleFirestoreSave();
+                updateCompareAndGoal(calculateAll());
+            });
+
+            document.getElementById('monthlyGoalInput').addEventListener('input', e => {
+                if (!isAdmin()) return;
+                appState.goalQtdMensal = parseNum(e.target.value, 0);
                 saveLocalCache(appState);
                 scheduleFirestoreSave();
                 updateCompareAndGoal(calculateAll());

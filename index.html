@@ -2030,6 +2030,14 @@
                 ] : []),
                 ['Eu', formatNumber(calc.eu.liquida) + ' un. X ' + unitFmt(calc.eu.unit) + ' = ' + formatBRL(calc.eu.total)].join(sep),
                 ['Itens', formatNumber(calc.itens.qtdTotal) + ' un.'].join(sep),
+                // Uma linha por item com quantidade, com nome, qtd e valor; itens zerados não aparecem.
+                ...calc.itens.rows.map((r, idx) => {
+                    if (r.qty <= 0) return null;
+                    const nome = (String(r.name || '').replace(/;/g, ',').replace(/[\r\n]/g, ' ').trim()) || ('Item ' + (idx + 1));
+                    return [nome, formatNumber(r.qty) + ' un. X ' + unitFmt(r.mult) + ' = ' + formatBRL(r.total)].join(sep);
+                }).filter(Boolean),
+                // Total dos itens listados; só aparece quando há pelo menos um item com quantidade.
+                ...(calc.itens.rows.some(r => r.qty > 0) ? [['Total Itens', formatNumber(calc.itens.qtdTotal) + ' un. = ' + formatBRL(calc.itens.valorTotal)].join(sep)] : []),
                 ['Bruno', formatNumber(calc.bruno.liquida) + ' un. X ' + unitFmt(calc.bruno.unit) + ' = ' + formatBRL(calc.bruno.total)].join(sep),
                 ...(calc.popCem.eu.qty > 0 ? [['Pop100 (Eu)', formatNumber(calc.popCem.eu.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.eu.total)].join(sep)] : []),
                 ...(calc.popCem.bruno.qty > 0 ? [['Pop100 (Bruno)', formatNumber(calc.popCem.bruno.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.bruno.total)].join(sep)] : [])

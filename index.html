@@ -2013,6 +2013,8 @@
             const sep = ';';
             const grupoGeralEuItens = calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total;
             const grupoBrunoPopCem = calc.bruno.total + calc.popCem.bruno.total;
+            // Preço unitário no formato "2,50" (sem "R$"), como o Jonas escreve no CSV.
+            const unitFmt = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
             const lines = [
                 `Controle Semanal — ${(appState.referenceDate || '').replace(/"/g, '""')}`,
                 '',
@@ -2021,10 +2023,16 @@
                 '',
                 ['GERAL + EU + ITENS', formatBRL(grupoGeralEuItens)].join(sep),
                 ['BRUNO + POP100', formatBRL(grupoBrunoPopCem)].join(sep),
-                ['Geral produzido (bruto)', formatNumber(calc.geral.bruta) + ' un.'].join(sep),
-                ['Eu', formatNumber(calc.eu.liquida) + ' un.'].join(sep),
+                ['Geral produzido (bruto)', formatNumber(calc.geral.bruta) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.bruta * calc.geral.unit)].join(sep),
+                ...(calc.geral.deducao !== 0 ? [
+                    ['Garantia / Dedução', formatNumber(calc.geral.deducao) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.deducao * calc.geral.unit)].join(sep),
+                    ['Geral líquido', formatNumber(calc.geral.liquida) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.total)].join(sep)
+                ] : []),
+                ['Eu', formatNumber(calc.eu.liquida) + ' un. X ' + unitFmt(calc.eu.unit) + ' = ' + formatBRL(calc.eu.total)].join(sep),
                 ['Itens', formatNumber(calc.itens.qtdTotal) + ' un.'].join(sep),
-                ['Bruno', formatNumber(calc.bruno.liquida) + ' un.'].join(sep)
+                ['Bruno', formatNumber(calc.bruno.liquida) + ' un. X ' + unitFmt(calc.bruno.unit) + ' = ' + formatBRL(calc.bruno.total)].join(sep),
+                ...(calc.popCem.eu.qty > 0 ? [['Pop100 (Eu)', formatNumber(calc.popCem.eu.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.eu.total)].join(sep)] : []),
+                ...(calc.popCem.bruno.qty > 0 ? [['Pop100 (Bruno)', formatNumber(calc.popCem.bruno.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.bruno.total)].join(sep)] : [])
             ];
             const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);

@@ -239,7 +239,7 @@
                     <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                         <i class="fa-solid fa-chart-line text-emerald-400"></i> Comparar semanas e meta
                     </h3>
-                    <span class="text-[11px] text-slate-400">Total em R$ do seu grupo • Qtd. Líquida só do Geral bruto</span>
+                    <span class="text-[11px] text-slate-400">Total em R$ do Geral • Qtd. Líquida só do Geral bruto</span>
                 </div>
 
                 <div id="compareEmpty" class="mt-3 text-sm text-slate-400">
@@ -250,7 +250,7 @@
                     <div id="comparePrevLabel" class="text-xs text-slate-400"></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                         <div class="bg-slate-900/60 rounded-lg p-3 border border-slate-700/60">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Geral + Eu + Itens</div>
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Geral</div>
                             <div class="mt-1 flex items-baseline gap-2 flex-wrap">
                                 <span id="compareTotalNow" class="text-lg font-bold text-white">R$ 0,00</span>
                                 <span class="text-xs text-slate-400">vs <span id="compareTotalPrev">R$ 0,00</span></span>
@@ -1376,6 +1376,16 @@
             return { total: geralTotal + euTotal + itensValor + popEuTotal, qtd: geralLiquida + euLiquida + itensQtd + popEuQtd };
         }
 
+        // Total em R$ só do Geral (líquida com dedução da garantia × preço
+        // unitário), a partir de qualquer state (appState atual ou snapshot de
+        // semana salva); normalizeState protege contra snapshots antigos/incompletos.
+        function calculateGeralTotal(state) {
+            const s = normalizeState(state);
+            const geralBruta = s.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
+            const geralLiquida = geralBruta + parseNum(s.geral.garantia, 0);
+            return geralLiquida * parseNum(s.geral.unitPrice, 0);
+        }
+
         // Quantidade Líquida = SÓ o Geral bruto (soma dos dias de Geral),
         // sem descontar a garantia e sem Bruno, Eu, Itens ou Pop100.
         // Recebe qualquer state (appState atual ou snapshot de uma semana
@@ -1605,12 +1615,11 @@
             const emptyEl = document.getElementById('compareEmpty');
             const contentEl = document.getElementById('compareContent');
             const prev = historyRecords.length > 0 ? historyRecords[0] : null;
-            // Grupo Geral + Eu + Itens + Pop100 (Eu) da semana atual
-            // (sem Bruno e sem o Pop100 feito pelo Bruno) — só para o Total
-            // em R$. A Quantidade Líquida é só o Geral bruto (ver
-            // calculateQtdLiquida), não a quantidade do grupo.
+            // Total em R$ da semana atual: SÓ o Geral (com a dedução da
+            // garantia), igual ao cartão TOTAL GERAL. A Quantidade Líquida
+            // é só o Geral bruto (ver calculateQtdLiquida).
             const nowGroup = {
-                total: calc.geral.total + calc.eu.total + calc.itens.valorTotal + calc.popCem.eu.total,
+                total: calc.geral.total,
                 qtd: calculateQtdLiquida(appState)
             };
             if (!prev) {
@@ -1619,18 +1628,10 @@
             } else {
                 if (emptyEl) emptyEl.classList.add('hidden');
                 if (contentEl) contentEl.classList.remove('hidden');
-                // Grupo da semana passada: usa os campos gravados no registro
-                // quando existirem; registros antigos só têm o snapshot, então
-                // recalcula a partir dele como fallback.
-                let prevGroup;
-                if (typeof prev.grupoGeralEuItensTotal === 'number' && typeof prev.grupoGeralEuItensQtd === 'number') {
-                    prevGroup = { total: parseNum(prev.grupoGeralEuItensTotal, 0), qtd: parseNum(prev.grupoGeralEuItensQtd, 0) };
-                } else if (prev.snapshot) {
-                    prevGroup = calculateGroupGeralEuItens(prev.snapshot);
-                } else {
-                    prevGroup = { total: 0, qtd: 0 };
-                }
-                const prevTotal = prevGroup.total;
+                // Total em R$ do Geral da semana passada: recalculado do
+                // snapshot (não há campo gravado só com o Geral); sem
+                // snapshot, o fallback é 0.
+                const prevTotal = prev.snapshot ? calculateGeralTotal(prev.snapshot) : 0;
                 // Quantidade Líquida da semana passada = só o Geral bruto,
                 // recalculado do snapshot; registros sem snapshot usam o
                 // valor gravado (fórmula antiga) como fallback.

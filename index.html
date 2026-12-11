@@ -555,6 +555,7 @@
                 </div>
 
                 <div id="recordLine" class="hidden mt-3 text-sm font-semibold text-slate-300"></div>
+                <div id="recordGapLine" class="hidden mt-1 text-sm font-semibold text-slate-300"></div>
                 <div id="worstWeekLine" class="hidden mt-1 text-sm font-semibold text-slate-300"></div>
                 <div id="worstMonthLine" class="hidden mt-1 text-sm font-semibold text-slate-300"></div>
 
@@ -574,6 +575,27 @@
                             <div id="goalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
                         </div>
                         <div id="goalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-700/60">
+                    <label for="brunoGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
+                        <i class="fa-solid fa-bullseye text-sky-400"></i> Meta do Bruno (qtd. produzida)
+                    </label>
+                    <input type="number" id="brunoGoalInput" min="0" step="1" inputmode="numeric" placeholder="Ex: 400"
+                        class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition" />
+                    <div id="brunoGoalEmpty" class="mt-2 text-sm text-slate-400 dark:text-slate-300">Defina uma meta semanal em quantidade para o Bruno (Bruno + Pop100 dele)</div>
+                    <div id="brunoGoalContent" class="hidden mt-2">
+                        <div id="brunoGoalBreakdown" class="text-sm font-semibold text-slate-300"></div>
+                        <div id="brunoGoalTotal" class="mt-0.5 text-sm font-semibold text-slate-300"></div>
+                        <div class="mt-2 flex items-center justify-between text-xs text-slate-300">
+                            <span id="brunoGoalProgressText">0 de 0</span>
+                            <span id="brunoGoalPctText" class="font-bold">0%</span>
+                        </div>
+                        <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60 dark:bg-slate-800">
+                            <div id="brunoGoalBar" class="h-full bg-sky-500 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                        <div id="brunoGoalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
                     </div>
                 </div>
             </div>
@@ -686,6 +708,26 @@
                         <div id="viewerGoalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
                     </div>
                     <div id="viewerGoalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
+                </div>
+            </div>
+
+            <!-- Meta do Bruno (só visualização — o Bruno vê, só o admin edita) -->
+            <div data-viewer-only class="hidden bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
+                <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye text-sky-400"></i> Meta do Bruno (qtd. produzida)
+                </h3>
+                <div id="viewerBrunoGoalEmpty" class="mt-2 text-sm text-slate-400 dark:text-slate-300">Nenhuma meta definida ainda</div>
+                <div id="viewerBrunoGoalContent" class="hidden mt-2">
+                    <div id="viewerBrunoGoalBreakdown" class="text-sm font-semibold text-slate-300"></div>
+                    <div id="viewerBrunoGoalTotal" class="mt-0.5 text-sm font-semibold text-slate-300"></div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-slate-300">
+                        <span id="viewerBrunoGoalProgressText">0 de 0</span>
+                        <span id="viewerBrunoGoalPctText" class="font-bold">0%</span>
+                    </div>
+                    <div class="mt-1.5 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60 dark:bg-slate-800">
+                        <div id="viewerBrunoGoalBar" class="h-full bg-sky-500 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                    <div id="viewerBrunoGoalRemainingText" class="mt-1.5 text-sm font-semibold text-slate-300">Faltam 0</div>
                 </div>
             </div>
         </section>
@@ -933,6 +975,7 @@
             return {
                 referenceDate: 'Semana Atual — Controle Semanal',
                 goalQtdGeral: 0,
+                goalQtdBruno: 0,
                 geral: { days: [72, 0, 0, 0, 0, 0], garantia: -7, unitPrice: 2.50 },
                 bruno: { days: [72, 0, 0, 0, 0, 0], unitPrice: 1.50 },
                 eu: { days: [0, 0, 0, 0, 0, 0], unitPrice: 1.50 },
@@ -989,6 +1032,7 @@
             return {
                 referenceDate: parsed?.referenceDate ?? def.referenceDate,
                 goalQtdGeral: parseNum(parsed?.goalQtdGeral, 0),
+                goalQtdBruno: parseNum(parsed?.goalQtdBruno, 0),
                 geral: {
                     days: Array.isArray(parsed?.geral?.days) && parsed.geral.days.length === 6
                         ? parsed.geral.days.map(v => parseNum(v, 0))
@@ -1146,8 +1190,10 @@
                 const brunoPayload = {
                     referenceDate: appState.referenceDate,
                     // Meta e Geral bruto: é o que o Bruno precisa para ver a
-                    // meta e o ritmo (só visualização, na aba dele).
+                    // meta e o ritmo (só visualização, na aba dele). A meta
+                    // do Bruno vai junto (goalQtdBruno).
                     goalQtdGeral: appState.goalQtdGeral,
+                    goalQtdBruno: appState.goalQtdBruno,
                     geral: JSON.parse(JSON.stringify(appState.geral)),
                     bruno: JSON.parse(JSON.stringify(appState.bruno)),
                     popCem: brunoPopCem(appState.popCem),
@@ -1219,6 +1265,7 @@
                     appState = normalizeState({
                         referenceDate: data.referenceDate,
                         goalQtdGeral: data.goalQtdGeral,
+                        goalQtdBruno: data.goalQtdBruno,
                         geral: data.geral,
                         bruno: data.bruno,
                         popCem: data.popCem
@@ -1704,8 +1751,11 @@
         // estiver no intervalo — inclusive hoje, sábado de manhã; depois
         // do meio-dia (12h) não conta mais. Retorna null quando não há
         // meta, quando já bateu, quando hoje está fora da semana de
-        // referência ou quando não há mais dias.
-        function getGoalPace(goal, produced) {
+        // referência ou quando não há mais dias. O parâmetro opcional
+        // `days` é a quantidade por dia usada para saber se hoje já tem
+        // produção (padrão: os dias do Geral); a meta do Bruno passa os
+        // dias dele (Bruno + Pop100 dele).
+        function getGoalPace(goal, produced, days) {
             const falta = goal - produced;
             if (goal <= 0 || falta <= 0) return null;
             const week = parseReferenceWeek(appState.referenceDate);
@@ -1715,7 +1765,9 @@
             const start = new Date(week.start); start.setHours(0, 0, 0, 0);
             const end = new Date(week.end); end.setHours(0, 0, 0, 0);
             if (today < start || today > end) return null;
-            const geralDays = normalizeState(appState).geral.days;
+            const paceDays = Array.isArray(days) && days.length === 6
+                ? days
+                : normalizeState(appState).geral.days;
             let daysLeft = 0;
             const d = new Date(today);
             while (d <= end) {
@@ -1726,8 +1778,8 @@
                     if (!isToday || now.getHours() < 12) daysLeft += 0.5;
                 } else if (d.getDay() >= 1 && d.getDay() <= 5) {
                     // Segunda a sexta: dia futuro sempre conta; hoje só
-                    // conta se ainda não tem nada lançado no Geral.
-                    if (!isToday || parseNum(geralDays[d.getDay() - 1], 0) === 0) daysLeft += 1;
+                    // conta se ainda não tem nada lançado.
+                    if (!isToday || parseNum(paceDays[d.getDay() - 1], 0) === 0) daysLeft += 1;
                 }
                 d.setDate(d.getDate() + 1);
             }
@@ -1759,8 +1811,8 @@
         // Projeção do total final da semana mantendo a média atual:
         // Geral bruto + (média por dia × dias restantes). Só existe quando há
         // ritmo (dias restantes > 0) e média (pelo menos 1 dia decorrido).
-        function getProjection(goal, produced) {
-            const pace = getGoalPace(goal, produced);
+        function getProjection(goal, produced, days) {
+            const pace = getGoalPace(goal, produced, days);
             const avg = getDailyAverage(goal, produced);
             if (!pace || avg === null) return null;
             return Math.round(produced + avg * pace.daysLeft);
@@ -1769,12 +1821,12 @@
         // Texto da meta: falta (qtd. e R$), ritmo, média e projeção. Ex.:
         // "Faltam 139 un. (R$ 347,50) • 93/dia até sábado • Média: 92/dia •
         // Projeção: fecha com ~599 un.". Com a meta batida, "Meta batida!".
-        function goalRemainingText(goal, produced, unit) {
+        function goalRemainingText(goal, produced, unit, days) {
             if (produced >= goal) return 'Meta batida!';
             const falta = goal - produced;
-            const pace = getGoalPace(goal, produced);
+            const pace = getGoalPace(goal, produced, days);
             const avg = getDailyAverage(goal, produced);
-            const proj = getProjection(goal, produced);
+            const proj = getProjection(goal, produced, days);
             let text = `Faltam ${formatNumber(falta)} un.`;
             const unitPrice = parseNum(unit, 0);
             if (unitPrice > 0) text += ` (${formatBRL(falta * unitPrice)})`;
@@ -1882,6 +1934,7 @@
             container.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
                     <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 dark:text-white"><i class="fa-solid fa-calendar text-emerald-600 dark:text-emerald-400"></i> Fechamento do ano</h4>
+                    <button onclick="copyYearlyWhatsAppSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"><i class="fa-brands fa-whatsapp"></i> Resumo do Ano</button>
                 </div>
                 <div class="mt-2 space-y-2">
                     ${keys.map(key => {
@@ -1994,6 +2047,41 @@
             showToast(copied ? 'Resumo do mês copiado, é só colar no WhatsApp' : 'Não foi possível copiar o resumo.', copied ? 'success' : 'error');
         };
 
+        // Resumo do ano pronto para o WhatsApp: monta o texto com os
+        // totais do ano atual (do fechamento do ano) e copia para a área
+        // de transferência. Sem semana salva no ano atual, só avisa.
+        window.copyYearlyWhatsAppSummary = async function() {
+            if (!isAdmin()) return;
+            const { keys, years } = computeYearlyTotals();
+            const now = new Date();
+            const currentKey = `${now.getFullYear()}`;
+            const y = years[currentKey];
+            if (!y) {
+                showToast('Nenhuma semana salva neste ano ainda.', 'error');
+                return;
+            }
+            const lines = [
+                `Fechamento — ${y.date.getFullYear()}`,
+                `Geral produzido: ${formatNumber(y.qtd)} un.`,
+                `Total Geral: ${formatBRL(y.total)}`
+            ];
+            const idx = keys.indexOf(currentKey);
+            const prevKey = idx >= 0 ? keys[idx + 1] : undefined;
+            if (prevKey) {
+                const p = years[prevKey];
+                const qDiff = y.qtd - p.qtd;
+                const tDiff = y.total - p.total;
+                const pctText = (diff, prevVal, nowVal) => {
+                    if (prevVal === 0) return nowVal === 0 ? '0,0%' : '—';
+                    const pc = (diff / prevVal) * 100;
+                    return (pc >= 0 ? '+' : '') + pc.toFixed(1).replace('.', ',') + '%';
+                };
+                lines.push(`vs ${p.date.getFullYear()}: ${qDiff >= 0 ? '+' : ''}${formatNumber(qDiff)} un. (${pctText(qDiff, p.qtd, y.qtd)}) • ${tDiff >= 0 ? '+' : ''}${formatBRL(tDiff)} (${pctText(tDiff, p.total, y.total)})`);
+            }
+            const copied = await copyTextToClipboard(lines.join('\n'));
+            showToast(copied ? 'Resumo do ano copiado, é só colar no WhatsApp' : 'Não foi possível copiar o resumo.', copied ? 'success' : 'error');
+        };
+
         // Atualiza a comparação com a semana passada e o progresso da meta.
         // Chamado por syncAllUI() e quando o histórico muda.
         function updateCompareAndGoal(calc) {
@@ -2001,6 +2089,11 @@
             if (goalInput && document.activeElement !== goalInput) {
                 const goal = parseNum(appState.goalQtdGeral, 0);
                 goalInput.value = goal > 0 ? goal : '';
+            }
+            const brunoGoalInput = document.getElementById('brunoGoalInput');
+            if (brunoGoalInput && document.activeElement !== brunoGoalInput) {
+                const brunoGoal = parseNum(appState.goalQtdBruno, 0);
+                brunoGoalInput.value = brunoGoal > 0 ? brunoGoal : '';
             }
 
             const emptyEl = document.getElementById('compareEmpty');
@@ -2083,6 +2176,50 @@
                 }
             }
 
+            // Meta do Bruno: em quantidade produzida, contando a produção
+            // dele + o Pop100 feito por ele. Mesma lógica da meta do Geral
+            // (progresso, falta em R$, ritmo, média e projeção), com o
+            // valor unitário do Bruno e os dias dele (Bruno + Pop100 dele)
+            // para saber se hoje já tem produção.
+            const brunoGoal = parseNum(appState.goalQtdBruno, 0);
+            const brunoProduced = calc.bruno.bruta + calc.popCem.bruno.qty;
+            const norm = normalizeState(appState);
+            const brunoGoalDays = norm.bruno.days.map((q, i) =>
+                parseNum(q, 0) + (norm.popCem.owners[i] === 'bruno' ? parseNum(norm.popCem.days[i], 0) : 0));
+            const bGoalEmptyEl = document.getElementById('brunoGoalEmpty');
+            const bGoalContentEl = document.getElementById('brunoGoalContent');
+            if (brunoGoal <= 0) {
+                if (bGoalEmptyEl) bGoalEmptyEl.classList.remove('hidden');
+                if (bGoalContentEl) bGoalContentEl.classList.add('hidden');
+            } else {
+                if (bGoalEmptyEl) bGoalEmptyEl.classList.add('hidden');
+                if (bGoalContentEl) bGoalContentEl.classList.remove('hidden');
+                // Quantidade separada (Bruno e Pop100 dele) e R$ junto
+                // (Bruno × valor unitário + Pop100 (Bruno) × multiplicador),
+                // com os valores reais do estado — nada fixo.
+                const bBreakdownEl = document.getElementById('brunoGoalBreakdown');
+                if (bBreakdownEl) bBreakdownEl.textContent = `Bruno: ${formatNumber(calc.bruno.bruta)} un. • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un.`;
+                const bTotalEl = document.getElementById('brunoGoalTotal');
+                if (bTotalEl) bTotalEl.textContent = `Total geral dele: ${formatNumber(brunoProduced)} un. • Total em R$: ${formatBRL(calc.bruno.total + calc.popCem.bruno.total)}`;
+                const bPct = (brunoProduced / brunoGoal) * 100;
+                const bBar = document.getElementById('brunoGoalBar');
+                if (bBar) bBar.style.width = Math.min(100, Math.max(0, bPct)) + '%';
+                const bProgressEl = document.getElementById('brunoGoalProgressText');
+                if (bProgressEl) bProgressEl.textContent = `${formatNumber(brunoProduced)} de ${formatNumber(brunoGoal)}`;
+                const bPctEl = document.getElementById('brunoGoalPctText');
+                if (bPctEl) bPctEl.textContent = bPct.toFixed(0).replace('.', ',') + '%';
+                const bRemainingEl = document.getElementById('brunoGoalRemainingText');
+                if (bRemainingEl) {
+                    // Sem R$ na falta: o R$ já aparece junto no total acima
+                    // (e a falta mistura dois preços: unitário do Bruno e
+                    // multiplicador do Pop100).
+                    bRemainingEl.textContent = goalRemainingText(brunoGoal, brunoProduced, 0, brunoGoalDays);
+                    bRemainingEl.className = brunoProduced >= brunoGoal
+                        ? 'mt-1.5 text-sm font-bold text-emerald-400'
+                        : 'mt-1.5 text-sm font-semibold text-slate-300';
+                }
+            }
+
             // Espelho da meta para o Bruno (só visualização, na aba dele):
             // os mesmos valores e o mesmo ritmo da meta, sem campo de
             // edição. A seção "Comparar semanas e meta" fica na aba 1, que
@@ -2114,6 +2251,37 @@
                 }
             }
 
+            // Espelho da meta do Bruno para o Bruno (só visualização, na
+            // aba dele): os mesmos valores do bloco do admin, sem campo de
+            // edição.
+            const vbGoalEmptyEl = document.getElementById('viewerBrunoGoalEmpty');
+            const vbGoalContentEl = document.getElementById('viewerBrunoGoalContent');
+            if (brunoGoal <= 0) {
+                if (vbGoalEmptyEl) vbGoalEmptyEl.classList.remove('hidden');
+                if (vbGoalContentEl) vbGoalContentEl.classList.add('hidden');
+            } else {
+                if (vbGoalEmptyEl) vbGoalEmptyEl.classList.add('hidden');
+                if (vbGoalContentEl) vbGoalContentEl.classList.remove('hidden');
+                const vbBreakdownEl = document.getElementById('viewerBrunoGoalBreakdown');
+                if (vbBreakdownEl) vbBreakdownEl.textContent = `Bruno: ${formatNumber(calc.bruno.bruta)} un. • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un.`;
+                const vbTotalEl = document.getElementById('viewerBrunoGoalTotal');
+                if (vbTotalEl) vbTotalEl.textContent = `Total geral dele: ${formatNumber(brunoProduced)} un. • Total em R$: ${formatBRL(calc.bruno.total + calc.popCem.bruno.total)}`;
+                const vbPct = (brunoProduced / brunoGoal) * 100;
+                const vbBar = document.getElementById('viewerBrunoGoalBar');
+                if (vbBar) vbBar.style.width = Math.min(100, Math.max(0, vbPct)) + '%';
+                const vbProgressEl = document.getElementById('viewerBrunoGoalProgressText');
+                if (vbProgressEl) vbProgressEl.textContent = `${formatNumber(brunoProduced)} de ${formatNumber(brunoGoal)}`;
+                const vbPctEl = document.getElementById('viewerBrunoGoalPctText');
+                if (vbPctEl) vbPctEl.textContent = vbPct.toFixed(0).replace('.', ',') + '%';
+                const vbRemainingEl = document.getElementById('viewerBrunoGoalRemainingText');
+                if (vbRemainingEl) {
+                    vbRemainingEl.textContent = goalRemainingText(brunoGoal, brunoProduced, 0, brunoGoalDays);
+                    vbRemainingEl.className = brunoProduced >= brunoGoal
+                        ? 'mt-1.5 text-sm font-bold text-emerald-400'
+                        : 'mt-1.5 text-sm font-semibold text-slate-300';
+                }
+            }
+
             // Recorde e pior semana: semanas salvas com maior e menor Geral
             // bruto (quantidade produzida). Só aparecem quando há pelo menos
             // 1 semana salva.
@@ -2140,6 +2308,22 @@
                     worstWeekEl.textContent = `Pior semana: ${formatNumber(worst.qtd)} un. — ${worst.referenceDate}`;
                 } else {
                     worstWeekEl.classList.add('hidden');
+                }
+            }
+
+            // Falta pro recorde: quanto a semana atual precisa produzir
+            // para bater o recorde (maior Geral bruto entre as semanas
+            // salvas). Só aparece quando há pelo menos 1 semana salva.
+            const recordGapEl = document.getElementById('recordGapLine');
+            if (recordGapEl) {
+                if (best) {
+                    recordGapEl.classList.remove('hidden');
+                    const produced = nowGroup.qtd;
+                    recordGapEl.textContent = produced >= best.qtd
+                        ? 'Recorde batido nesta semana!'
+                        : `Faltam ${formatNumber(best.qtd - produced)} un. para bater o recorde de ${formatNumber(best.qtd)} un.`;
+                } else {
+                    recordGapEl.classList.add('hidden');
                 }
             }
 
@@ -2806,6 +2990,14 @@
             document.getElementById('weeklyGoalInput').addEventListener('input', e => {
                 if (!isAdmin()) return;
                 appState.goalQtdGeral = parseNum(e.target.value, 0);
+                saveLocalCache(appState);
+                scheduleFirestoreSave();
+                updateCompareAndGoal(calculateAll());
+            });
+
+            document.getElementById('brunoGoalInput').addEventListener('input', e => {
+                if (!isAdmin()) return;
+                appState.goalQtdBruno = parseNum(e.target.value, 0);
                 saveLocalCache(appState);
                 scheduleFirestoreSave();
                 updateCompareAndGoal(calculateAll());

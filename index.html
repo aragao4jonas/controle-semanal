@@ -867,31 +867,31 @@
         <!-- ABA 7 -->
         <section id="tab-grupo-geral-eu-itens" class="tab-panel hidden space-y-6">
             <div class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-900/5 dark:shadow-black/25 overflow-hidden dark:bg-slate-900 dark:border-slate-700">
-                <div class="bg-slate-900 text-white px-6 py-4 dark:bg-slate-800">
+                <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 sm:py-4 dark:bg-slate-800">
                     <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-calculator text-emerald-400"></i> Total Geral + Eu + Itens</h2>
                     <p class="text-xs text-slate-300 mt-0.5">Inclui o Pop100 feito por Eu — o feito pelo Bruno soma no grupo Bruno + Pop100.</p>
                 </div>
-                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 dark:bg-emerald-950 dark:border-emerald-800"><div class="text-xs font-bold uppercase text-emerald-800 dark:text-emerald-200">Geral</div><div id="grupoGeralValor" class="text-2xl font-extrabold text-emerald-700 mt-2 dark:text-emerald-300">R$ 0,00</div><div id="grupoGeralQtd" class="text-sm font-semibold text-emerald-700 mt-1 dark:text-emerald-300">0 un.</div></div>
-                    <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4 dark:bg-indigo-950 dark:border-indigo-800"><div class="text-xs font-bold uppercase text-indigo-800 dark:text-indigo-200">Eu</div><div id="grupoEuValor" class="text-2xl font-extrabold text-indigo-700 mt-2 dark:text-indigo-300">R$ 0,00</div><div id="grupoEuQtd" class="text-sm font-semibold text-indigo-700 mt-1 dark:text-indigo-300">0 un.</div></div>
-                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 dark:bg-amber-950 dark:border-amber-800"><div class="text-xs font-bold uppercase text-amber-800 dark:text-amber-200">Itens</div><div id="grupoItensValor" class="text-2xl font-extrabold text-amber-700 mt-2 dark:text-amber-300">R$ 0,00</div><div id="grupoItensQtd" class="text-sm font-semibold text-amber-700 mt-1 dark:text-amber-300">0 un.</div></div>
-                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4 dark:bg-teal-950 dark:border-teal-800"><div class="text-xs font-bold uppercase text-teal-800 dark:text-teal-200">Pop100 (Eu)</div><div id="grupoPopCemEuValor" class="text-2xl font-extrabold text-teal-700 mt-2 dark:text-teal-300">R$ 0,00</div><div id="grupoPopCemEuQtd" class="text-sm font-semibold text-teal-700 mt-1 dark:text-teal-300">0 un.</div></div>
+                <div class="p-4 sm:p-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 dark:bg-emerald-950 dark:border-emerald-800"><div class="text-xs font-bold uppercase text-emerald-800 dark:text-emerald-200">Geral</div><div id="grupoGeralValor" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1 dark:text-emerald-300">R$ 0,00</div><div id="grupoGeralQtd" class="text-xs font-semibold text-emerald-700 mt-0.5 dark:text-emerald-300">0 un.</div></div>
+                    <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3 dark:bg-indigo-950 dark:border-indigo-800"><div class="text-xs font-bold uppercase text-indigo-800 dark:text-indigo-200">Eu</div><div id="grupoEuValor" class="text-lg sm:text-xl font-extrabold text-indigo-700 mt-1 dark:text-indigo-300">R$ 0,00</div><div id="grupoEuQtd" class="text-xs font-semibold text-indigo-700 mt-0.5 dark:text-indigo-300">0 un.</div></div>
+                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 dark:bg-amber-950 dark:border-amber-800"><div class="text-xs font-bold uppercase text-amber-800 dark:text-amber-200">Itens</div><div id="grupoItensValor" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1 dark:text-amber-300">R$ 0,00</div><div id="grupoItensQtd" class="text-xs font-semibold text-amber-700 mt-0.5 dark:text-amber-300">0 un.</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-3 dark:bg-teal-950 dark:border-teal-800"><div class="text-xs font-bold uppercase text-teal-800 dark:text-teal-200">Pop100 (Eu)</div><div id="grupoPopCemEuValor" class="text-lg sm:text-xl font-extrabold text-teal-700 mt-1 dark:text-teal-300">R$ 0,00</div><div id="grupoPopCemEuQtd" class="text-xs font-semibold text-teal-700 mt-0.5 dark:text-teal-300">0 un.</div></div>
                 </div>
-                <div class="px-6 pb-6"><div class="rounded-xl bg-emerald-600 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span class="text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoGeralEuItensTotal" class="text-3xl font-extrabold">R$ 0,00</span></div></div>
+                <div class="px-4 sm:px-6 pb-4 sm:pb-6"><div class="rounded-xl bg-emerald-600 text-white p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2"><span class="text-xs sm:text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoGeralEuItensTotal" class="text-xl sm:text-2xl font-extrabold">R$ 0,00</span></div></div>
             </div>
         </section>
 
         <!-- ABA 8 -->
         <section id="tab-grupo-bruno-popcem" class="tab-panel hidden space-y-6">
             <div class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-900/5 dark:shadow-black/25 overflow-hidden dark:bg-slate-900 dark:border-slate-700">
-                <div class="bg-slate-900 text-white px-6 py-4 dark:bg-slate-800">
+                <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 sm:py-4 dark:bg-slate-800">
                     <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-users text-sky-400"></i> Bruno + Pop100</h2>
                 </div>
-                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="rounded-xl bg-sky-50 border border-sky-200 p-4 dark:bg-sky-950 dark:border-sky-800"><div class="text-xs font-bold uppercase text-sky-800 dark:text-sky-200">Bruno</div><div id="grupoBrunoValor" class="text-2xl font-extrabold text-sky-700 mt-2 dark:text-sky-300">R$ 0,00</div><div id="grupoBrunoQtd" class="text-sm font-semibold text-sky-700 mt-1 dark:text-sky-300">0 un.</div></div>
-                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4 dark:bg-teal-950 dark:border-teal-800"><div class="text-xs font-bold uppercase text-teal-800 dark:text-teal-200">Pop100 (Bruno)</div><div id="grupoPopCemValor" class="text-2xl font-extrabold text-teal-700 mt-2 dark:text-teal-300">R$ 0,00</div><div id="grupoPopCemQtd" class="text-sm font-semibold text-teal-700 mt-1 dark:text-teal-300">0 un.</div></div>
+                <div class="p-4 sm:p-6 grid grid-cols-2 gap-3">
+                    <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 dark:bg-sky-950 dark:border-sky-800"><div class="text-xs font-bold uppercase text-sky-800 dark:text-sky-200">Bruno</div><div id="grupoBrunoValor" class="text-lg sm:text-xl font-extrabold text-sky-700 mt-1 dark:text-sky-300">R$ 0,00</div><div id="grupoBrunoQtd" class="text-xs font-semibold text-sky-700 mt-0.5 dark:text-sky-300">0 un.</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-3 dark:bg-teal-950 dark:border-teal-800"><div class="text-xs font-bold uppercase text-teal-800 dark:text-teal-200">Pop100 (Bruno)</div><div id="grupoPopCemValor" class="text-lg sm:text-xl font-extrabold text-teal-700 mt-1 dark:text-teal-300">R$ 0,00</div><div id="grupoPopCemQtd" class="text-xs font-semibold text-teal-700 mt-0.5 dark:text-teal-300">0 un.</div></div>
                 </div>
-                <div class="px-6 pb-6"><div class="rounded-xl bg-sky-600 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span class="text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoBrunoPopCemTotal" class="text-3xl font-extrabold">R$ 0,00</span></div></div>
+                <div class="px-4 sm:px-6 pb-4 sm:pb-6"><div class="rounded-xl bg-sky-600 text-white p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2"><span class="text-xs sm:text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoBrunoPopCemTotal" class="text-xl sm:text-2xl font-extrabold">R$ 0,00</span></div></div>
             </div>
         </section>
 

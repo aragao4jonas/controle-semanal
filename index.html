@@ -1668,6 +1668,40 @@
             return { falta, perDay: Math.ceil(falta / daysLeft) };
         }
 
+        // Média já produzida por dia na semana: Geral bruto ÷ dias de
+        // trabalho já passados (segunda até hoje, contando hoje). O sábado
+        // conta como dia inteiro aqui (a regra de meio dia vale só para o
+        // ritmo dos dias que faltam). Retorna null quando não há meta,
+        // quando hoje está fora da semana de referência ou quando nenhum
+        // dia passou ainda.
+        function getDailyAverage(goal, produced) {
+            if (goal <= 0) return null;
+            const week = parseReferenceWeek(appState.referenceDate);
+            if (!week) return null;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const start = new Date(week.start); start.setHours(0, 0, 0, 0);
+            const end = new Date(week.end); end.setHours(0, 0, 0, 0);
+            if (today < start || today > end) return null;
+            let daysElapsed = 0;
+            const d = new Date(start);
+            while (d <= today) { daysElapsed += 1; d.setDate(d.getDate() + 1); }
+            if (daysElapsed <= 0) return null;
+            return Math.round(produced / daysElapsed);
+        }
+
+        // Texto da meta: ritmo + média. Ex.: "Faltam 139 • 93/dia até
+        // sábado • Média: 115/dia". Sem ritmo (fora da semana), fica só
+        // "Faltam X"; com a meta batida, "Meta batida!".
+        function goalRemainingText(goal, produced) {
+            if (produced >= goal) return 'Meta batida!';
+            const pace = getGoalPace(goal, produced);
+            const avg = getDailyAverage(goal, produced);
+            let text = `Faltam ${formatNumber(goal - produced)}`;
+            if (pace) text += ` • ${formatNumber(pace.perDay)}/dia até sábado`;
+            if (avg !== null) text += ` • Média: ${formatNumber(avg)}/dia`;
+            return text;
+        }
+
         // Fechamento do mês: soma as semanas salvas por mês (mês da
         // segunda-feira da semana de referência), mostrando o total
         // produzido (Geral bruto) e o total em R$ (Total Geral) de cada mês.
@@ -1691,14 +1725,28 @@
             const keys = Object.keys(months).sort().reverse();
             if (keys.length === 0) { container.innerHTML = ''; return; }
             const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            const pctText = (diff, prevVal, nowVal) => {
+                if (prevVal === 0) return nowVal === 0 ? '0,0%' : '—';
+                const p = (diff / prevVal) * 100;
+                return (p >= 0 ? '+' : '') + p.toFixed(1).replace('.', ',') + '%';
+            };
+            const shortNames = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
             container.innerHTML = `
                 <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 dark:text-white"><i class="fa-solid fa-calendar-days text-emerald-600 dark:text-emerald-400"></i> Fechamento do mês</h4>
                 <div class="mt-2 space-y-2">
-                    ${keys.map(key => {
+                    ${keys.map((key, i) => {
                         const m = months[key];
+                        const prevKey = keys[i + 1];
+                        let cmp = '';
+                        if (prevKey) {
+                            const p = months[prevKey];
+                            const qDiff = m.qtd - p.qtd;
+                            const tDiff = m.total - p.total;
+                            cmp = `<br><span class="text-slate-500 dark:text-slate-400">vs ${shortNames[p.date.getMonth()]}: <strong>${qDiff >= 0 ? '+' : ''}${formatNumber(qDiff)} un. (${pctText(qDiff, p.qtd, m.qtd)})</strong> • <strong>${tDiff >= 0 ? '+' : ''}${formatBRL(tDiff)} (${pctText(tDiff, p.total, m.total)})</strong></span>`;
+                        }
                         return `<div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 dark:bg-slate-800 dark:border-slate-700">
                             <div class="font-bold text-slate-900 text-sm dark:text-white">${monthNames[m.date.getMonth()]}/${m.date.getFullYear()}</div>
-                            <div class="text-xs text-slate-600 dark:text-slate-300">Produzido: <strong>${formatNumber(m.qtd)} un.</strong> • Total: <strong class="text-emerald-700 dark:text-emerald-300">${formatBRL(m.total)}</strong></div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300">Produzido: <strong>${formatNumber(m.qtd)} un.</strong> • Total: <strong class="text-emerald-700 dark:text-emerald-300">${formatBRL(m.total)}</strong>${cmp}</div>
                         </div>`;
                     }).join('')}
                 </div>`;
@@ -1823,20 +1871,10 @@
                 if (goalPctEl) goalPctEl.textContent = pct.toFixed(0).replace('.', ',') + '%';
                 const remainingEl = document.getElementById('goalRemainingText');
                 if (remainingEl) {
-                    if (produced >= goal) {
-                        remainingEl.textContent = 'Meta batida!';
-                        remainingEl.className = 'mt-1.5 text-sm font-bold text-emerald-400';
-                    } else {
-                        // Ritmo da meta: quanto falta produzir por dia até o
-                        // sábado para bater a meta (sábado vale meio dia);
-                        // sem ritmo (fora da semana ou sem dias), fica só
-                        // o "Faltam X".
-                        const pace = getGoalPace(goal, produced);
-                        remainingEl.textContent = pace
-                            ? `Faltam ${formatNumber(goal - produced)} • ${formatNumber(pace.perDay)}/dia até sábado`
-                            : `Faltam ${formatNumber(goal - produced)}`;
-                        remainingEl.className = 'mt-1.5 text-sm font-semibold text-slate-300';
-                    }
+                    remainingEl.textContent = goalRemainingText(goal, produced);
+                    remainingEl.className = produced >= goal
+                        ? 'mt-1.5 text-sm font-bold text-emerald-400'
+                        : 'mt-1.5 text-sm font-semibold text-slate-300';
                 }
             }
 
@@ -1864,16 +1902,10 @@
                 if (vPctEl) vPctEl.textContent = vPct.toFixed(0).replace('.', ',') + '%';
                 const vRemainingEl = document.getElementById('viewerGoalRemainingText');
                 if (vRemainingEl) {
-                    if (vProduced >= goal) {
-                        vRemainingEl.textContent = 'Meta batida!';
-                        vRemainingEl.className = 'mt-1.5 text-sm font-bold text-emerald-400';
-                    } else {
-                        const vPace = getGoalPace(goal, vProduced);
-                        vRemainingEl.textContent = vPace
-                            ? `Faltam ${formatNumber(goal - vProduced)} • ${formatNumber(vPace.perDay)}/dia até sábado`
-                            : `Faltam ${formatNumber(goal - vProduced)}`;
-                        vRemainingEl.className = 'mt-1.5 text-sm font-semibold text-slate-300';
-                    }
+                    vRemainingEl.textContent = goalRemainingText(goal, vProduced);
+                    vRemainingEl.className = vProduced >= goal
+                        ? 'mt-1.5 text-sm font-bold text-emerald-400'
+                        : 'mt-1.5 text-sm font-semibold text-slate-300';
                 }
             }
         }

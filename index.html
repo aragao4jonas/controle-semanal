@@ -50,6 +50,17 @@
                 background-color: #1e293b !important;
             }
         }
+        /* Linha do dia de hoje nas tabelas de dias (Geral, Bruno, Eu, Pop100). */
+        tr.day-today {
+            background-color: #ecfdf5 !important;
+            box-shadow: inset 4px 0 0 #10b981;
+        }
+        @media (prefers-color-scheme: dark) {
+            tr.day-today {
+                background-color: rgba(16, 185, 129, 0.14) !important;
+                box-shadow: inset 4px 0 0 #34d399;
+            }
+        }
         @media print {
             .no-print {
                 display: none !important;
@@ -190,18 +201,25 @@
                             <i class="fa-solid fa-clock-rotate-left text-sky-400"></i> Semanas Salvas
                             <span id="historyBadgeCount" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-200">0</span>
                         </button>
-                        <button onclick="exportToCSV()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
-                            <i class="fa-solid fa-file-csv text-emerald-400"></i> Exportar CSV
-                        </button>
-                        <button onclick="copyWhatsAppSummary()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
-                            <i class="fa-brands fa-whatsapp text-emerald-400"></i> Resumo WhatsApp
-                        </button>
-                        <button onclick="exportBackupJSON()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
-                            <i class="fa-solid fa-file-arrow-down text-sky-400"></i> Backup JSON
-                        </button>
-                        <button onclick="triggerRestoreBackup()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
-                            <i class="fa-solid fa-file-arrow-up text-amber-400"></i> Restaurar Backup
-                        </button>
+                        <div id="actionsMenu" class="relative">
+                            <button id="actionsMenuBtn" onclick="toggleActionsMenu(event)" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
+                                <i class="fa-solid fa-ellipsis"></i> Mais
+                            </button>
+                            <div id="actionsMenuPanel" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-slate-800 border border-slate-700 shadow-lg overflow-hidden z-50">
+                                <button onclick="exportToCSV()" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition cursor-pointer flex items-center gap-2">
+                                    <i class="fa-solid fa-file-csv text-emerald-400"></i> Exportar CSV
+                                </button>
+                                <button onclick="copyWhatsAppSummary()" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition cursor-pointer flex items-center gap-2">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400"></i> Resumo WhatsApp
+                                </button>
+                                <button onclick="exportBackupJSON()" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition cursor-pointer flex items-center gap-2">
+                                    <i class="fa-solid fa-file-arrow-down text-sky-400"></i> Backup JSON
+                                </button>
+                                <button onclick="triggerRestoreBackup()" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-slate-700 transition cursor-pointer flex items-center gap-2">
+                                    <i class="fa-solid fa-file-arrow-up text-amber-400"></i> Restaurar Backup
+                                </button>
+                            </div>
+                        </div>
                         <input type="file" id="restoreBackupInput" accept=".json,application/json" class="hidden" onchange="handleRestoreBackupFile(event)" />
                         <button onclick="promptZeroQuantities()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-amber-950/70 text-amber-300 border border-slate-700 hover:border-amber-700/60 transition cursor-pointer">
                             <i class="fa-solid fa-eraser"></i> Zerar Quantidades
@@ -217,18 +235,6 @@
                 </div>
             </div>
 
-            <!-- KPIs em Tempo Real -->
-            <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-4">
-                <div data-role-kpi="admin" class="hidden col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-xl p-3 border border-emerald-500/40 shadow-sm">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Geral + Eu + Itens</div>
-                    <div id="kpiGrupoGeralEuItens" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
-                    <div class="text-[10px] text-emerald-100/80">inclui Pop100 (Eu)</div>
-                </div>
-                <div data-role-kpi="both" class="col-span-2 sm:col-span-1 bg-gradient-to-br from-sky-600 to-sky-700 rounded-xl p-3 border border-sky-500/40 shadow-sm">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Bruno + Pop100</div>
-                    <div id="kpiGrupoBrunoPopCem" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
-                </div>
-            </div>
 
         </div>
 
@@ -267,6 +273,19 @@
 
     <!-- ÁREA PRINCIPAL -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- KPIs em Tempo Real (fixos no topo ao rolar) -->
+        <div id="kpiGrid" class="sticky top-0 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-3 bg-slate-100 dark:bg-slate-950 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+            <div data-role-kpi="admin" class="hidden col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-xl p-3 border border-emerald-500/40 shadow-sm">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Geral + Eu + Itens</div>
+                <div id="kpiGrupoGeralEuItens" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
+                <div class="text-[10px] text-emerald-100/80">inclui Pop100 (Eu)</div>
+            </div>
+            <div data-role-kpi="both" class="col-span-2 sm:col-span-1 bg-gradient-to-br from-sky-600 to-sky-700 rounded-xl p-3 border border-sky-500/40 shadow-sm">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Bruno + Pop100</div>
+                <div id="kpiGrupoBrunoPopCem" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
+            </div>
+        </div>
+
 
         <!-- ABA 1 -->
         <section id="tab-controle-semanal" class="tab-panel hidden space-y-6">
@@ -1411,7 +1430,7 @@
 
         function buildStaticTables() {
             document.getElementById('csGeralBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
+                <tr data-day-idx="${idx}" class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
                     <td class="py-2 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
                     <td class="py-2 font-medium text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-1.5 text-right">
@@ -1421,7 +1440,7 @@
             `).join('');
 
             document.getElementById('csBrunoBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
+                <tr data-day-idx="${idx}" class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
                     <td class="py-2 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
                     <td class="py-2 font-medium text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-1.5 text-right">
@@ -1431,7 +1450,7 @@
             `).join('');
 
             document.getElementById('csEuBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
+                <tr data-day-idx="${idx}" class="hover:bg-slate-50/80 transition dark:hover:bg-slate-800/80">
                     <td class="py-2 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
                     <td class="py-2 font-medium text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-1.5 text-right">
@@ -1441,7 +1460,7 @@
             `).join('');
 
             document.getElementById('tabGeralBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                <tr data-day-idx="${idx}" class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
                     <td class="py-3 px-4 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
                     <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
@@ -1453,7 +1472,7 @@
             `).join('');
 
             document.getElementById('tabBrunoBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                <tr data-day-idx="${idx}" class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
                     <td class="py-3 px-4 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
                     <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
@@ -1465,7 +1484,7 @@
             `).join('');
 
             document.getElementById('tabEuBody').innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                <tr data-day-idx="${idx}" class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
                     <td class="py-3 px-4 font-bold text-indigo-600 dark:text-indigo-300">${d.sigla}</td>
                     <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
@@ -1477,6 +1496,7 @@
             `).join('');
 
             buildPopCemTable();
+            highlightTodayRows();
         }
 
         // Tabela do Pop100 por dia (segunda a sábado), com quantidade e
@@ -1486,7 +1506,7 @@
             const body = document.getElementById('tabPopCemBody');
             if (!body) return;
             body.innerHTML = DAYS_OF_WEEK.map((d, idx) => `
-                <tr class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
+                <tr data-day-idx="${idx}" class="hover:bg-slate-50 transition dark:hover:bg-slate-800">
                     <td class="py-3 px-4 font-bold text-slate-500 dark:text-slate-400">${d.sigla}</td>
                     <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${d.nome}</td>
                     <td class="py-2.5 px-4 text-right">
@@ -1502,6 +1522,21 @@
                     <td id="tabPopCemSub-${idx}" class="py-3 px-4 text-right font-bold text-slate-800 dark:text-slate-100">R$ 0,00</td>
                 </tr>
             `).join('');
+        }
+
+        // Destaca a linha do dia de hoje nas tabelas de dias (Geral, Bruno, Eu
+        // e Pop100, na aba 1 e nas abas separadas). Só destaca quando hoje está
+        // dentro da semana de referência (segunda a sábado); no domingo, nada.
+        function highlightTodayRows() {
+            const week = parseReferenceWeek(appState.referenceDate);
+            document.querySelectorAll('tr[data-day-idx]').forEach(tr => tr.classList.remove('day-today'));
+            if (!week) return;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const start = new Date(week.start); start.setHours(0, 0, 0, 0);
+            const end = new Date(week.end); end.setHours(0, 0, 0, 0);
+            if (today < start || today > end || today.getDay() === 0) return;
+            const idx = Math.round((today - start) / 86400000);
+            document.querySelectorAll(`tr[data-day-idx="${idx}"]`).forEach(tr => tr.classList.add('day-today'));
         }
 
         // Destaca o botão do dono ativo de cada dia do Pop100 e atualiza o
@@ -1571,6 +1606,14 @@
         window.toggleGeralList = function() {
             geralListExpanded = !geralListExpanded;
             toggleListSection('csGeralListWrap', 'toggleGeralListBtn', 'toggleGeralListLabel', geralListExpanded, 'Ver dias', 'Ocultar dias');
+        };
+
+        // Menu "⋯" dos botões de ação (Exportar CSV, Resumo WhatsApp, Backup
+        // JSON, Restaurar Backup). Abre ao tocar, fecha ao tocar fora ou num item.
+        window.toggleActionsMenu = function (event) {
+            event.stopPropagation();
+            const panel = document.getElementById('actionsMenuPanel');
+            if (panel) panel.classList.toggle('hidden');
         };
 
         function renderItensTables() {
@@ -1681,7 +1724,7 @@
                 d.setDate(d.getDate() + 1);
             }
             if (daysLeft <= 0) return null;
-            return { falta, perDay: Math.ceil(falta / daysLeft) };
+            return { falta, perDay: Math.ceil(falta / daysLeft), daysLeft };
         }
 
         // Média já produzida por dia na semana: Geral bruto ÷ dias de
@@ -1705,16 +1748,31 @@
             return Math.round(produced / daysElapsed);
         }
 
-        // Texto da meta: ritmo + média. Ex.: "Faltam 139 • 93/dia até
-        // sábado • Média: 115/dia". Sem ritmo (fora da semana), fica só
-        // "Faltam X"; com a meta batida, "Meta batida!".
-        function goalRemainingText(goal, produced) {
-            if (produced >= goal) return 'Meta batida!';
+        // Projeção do total final da semana mantendo a média atual:
+        // Geral bruto + (média por dia × dias restantes). Só existe quando há
+        // ritmo (dias restantes > 0) e média (pelo menos 1 dia decorrido).
+        function getProjection(goal, produced) {
             const pace = getGoalPace(goal, produced);
             const avg = getDailyAverage(goal, produced);
-            let text = `Faltam ${formatNumber(goal - produced)}`;
+            if (!pace || avg === null) return null;
+            return Math.round(produced + avg * pace.daysLeft);
+        }
+
+        // Texto da meta: falta (qtd. e R$), ritmo, média e projeção. Ex.:
+        // "Faltam 139 un. (R$ 347,50) • 93/dia até sábado • Média: 92/dia •
+        // Projeção: fecha com ~599 un.". Com a meta batida, "Meta batida!".
+        function goalRemainingText(goal, produced, unit) {
+            if (produced >= goal) return 'Meta batida!';
+            const falta = goal - produced;
+            const pace = getGoalPace(goal, produced);
+            const avg = getDailyAverage(goal, produced);
+            const proj = getProjection(goal, produced);
+            let text = `Faltam ${formatNumber(falta)} un.`;
+            const unitPrice = parseNum(unit, 0);
+            if (unitPrice > 0) text += ` (${formatBRL(falta * unitPrice)})`;
             if (pace) text += ` • ${formatNumber(pace.perDay)}/dia até sábado`;
             if (avg !== null) text += ` • Média: ${formatNumber(avg)}/dia`;
+            if (proj !== null) text += ` • Projeção: fecha com ~${formatNumber(proj)} un.`;
             return text;
         }
 
@@ -1950,7 +2008,7 @@
                 if (goalPctEl) goalPctEl.textContent = pct.toFixed(0).replace('.', ',') + '%';
                 const remainingEl = document.getElementById('goalRemainingText');
                 if (remainingEl) {
-                    remainingEl.textContent = goalRemainingText(goal, produced);
+                    remainingEl.textContent = goalRemainingText(goal, produced, calc.geral.unit);
                     remainingEl.className = produced >= goal
                         ? 'mt-1.5 text-sm font-bold text-emerald-400'
                         : 'mt-1.5 text-sm font-semibold text-slate-300';
@@ -1981,7 +2039,7 @@
                 if (vPctEl) vPctEl.textContent = vPct.toFixed(0).replace('.', ',') + '%';
                 const vRemainingEl = document.getElementById('viewerGoalRemainingText');
                 if (vRemainingEl) {
-                    vRemainingEl.textContent = goalRemainingText(goal, vProduced);
+                    vRemainingEl.textContent = goalRemainingText(goal, vProduced, calc.geral.unit);
                     vRemainingEl.className = vProduced >= goal
                         ? 'mt-1.5 text-sm font-bold text-emerald-400'
                         : 'mt-1.5 text-sm font-semibold text-slate-300';
@@ -2115,6 +2173,7 @@
             syncPopCemOwnerButtons();
             updateHistoryBadge();
             updateCompareAndGoal(calc);
+            highlightTodayRows();
         }
 
         // Botões + / − de quantidade (só admin; o "−" nunca deixa abaixo de 0).
@@ -2692,6 +2751,21 @@
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Menu "⋯" dos botões de ação: fecha ao tocar fora dele.
+            document.addEventListener('click', function (event) {
+                const menu = document.getElementById('actionsMenu');
+                const panel = document.getElementById('actionsMenuPanel');
+                if (menu && panel && !panel.classList.contains('hidden') && !menu.contains(event.target)) {
+                    panel.classList.add('hidden');
+                }
+            });
+            // Fecha o menu ao tocar num item dele (sem mexer nos handlers
+            // das ações, que continuam os mesmos de antes).
+            const actionsPanel = document.getElementById('actionsMenuPanel');
+            if (actionsPanel) actionsPanel.addEventListener('click', function () {
+                actionsPanel.classList.add('hidden');
             });
         }
 

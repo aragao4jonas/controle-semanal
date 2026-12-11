@@ -1612,8 +1612,9 @@
 
         // Ritmo da meta: quanto falta produzir por dia útil (segunda a
         // sábado) para bater a meta até o sábado da semana de referência.
-        // Retorna null quando não há meta, quando já bateu, quando hoje
-        // está fora da semana de referência ou quando não há mais dias.
+        // O sábado só vai até meio-dia, então vale 0,5 dia. Retorna null
+        // quando não há meta, quando já bateu, quando hoje está fora da
+        // semana de referência ou quando não há mais dias.
         function getGoalPace(goal, produced) {
             const falta = goal - produced;
             if (goal <= 0 || falta <= 0) return null;
@@ -1624,10 +1625,12 @@
             const end = new Date(week.end); end.setHours(0, 0, 0, 0);
             if (today < start || today > end) return null;
             // Dias úteis que ainda faltam, de amanhã até o sábado (a semana
-            // de referência é segunda a sábado, então basta contar os dias).
-            let daysLeft = 0;
+            // de referência é segunda a sábado). O sábado vale 0,5 dia
+            // (trabalho só até meio-dia); no sábado, esse meio dia de hoje
+            // ainda conta, então o ritmo continua aparecendo.
+            let daysLeft = today.getDay() === 6 ? 0.5 : 0;
             const d = new Date(today); d.setDate(d.getDate() + 1);
-            while (d <= end) { daysLeft++; d.setDate(d.getDate() + 1); }
+            while (d <= end) { daysLeft += d.getDay() === 6 ? 0.5 : 1; d.setDate(d.getDate() + 1); }
             if (daysLeft <= 0) return null;
             return { falta, perDay: Math.ceil(falta / daysLeft) };
         }
@@ -1792,8 +1795,9 @@
                         remainingEl.className = 'mt-1.5 text-sm font-bold text-emerald-400';
                     } else {
                         // Ritmo da meta: quanto falta produzir por dia até o
-                        // sábado para bater a meta; sem ritmo (fora da semana
-                        // ou sem dias), fica só o "Faltam X".
+                        // sábado para bater a meta (sábado vale meio dia);
+                        // sem ritmo (fora da semana ou sem dias), fica só
+                        // o "Faltam X".
                         const pace = getGoalPace(goal, produced);
                         remainingEl.textContent = pace
                             ? `Faltam ${formatNumber(goal - produced)} • ${formatNumber(pace.perDay)}/dia até sábado`

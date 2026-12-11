@@ -805,10 +805,10 @@
                     <p class="text-xs text-slate-300 mt-0.5">Inclui o Pop100 feito por Eu — o feito pelo Bruno soma no grupo Bruno + Pop100.</p>
                 </div>
                 <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4"><div class="text-xs font-bold uppercase text-emerald-800">Geral</div><div id="grupoGeralValor" class="text-2xl font-extrabold text-emerald-700 mt-2">R$ 0,00</div></div>
-                    <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4"><div class="text-xs font-bold uppercase text-indigo-800">Eu</div><div id="grupoEuValor" class="text-2xl font-extrabold text-indigo-700 mt-2">R$ 0,00</div></div>
-                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-4"><div class="text-xs font-bold uppercase text-amber-800">Itens</div><div id="grupoItensValor" class="text-2xl font-extrabold text-amber-700 mt-2">R$ 0,00</div></div>
-                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop100 (Eu)</div><div id="grupoPopCemEuValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div></div>
+                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4"><div class="text-xs font-bold uppercase text-emerald-800">Geral</div><div id="grupoGeralValor" class="text-2xl font-extrabold text-emerald-700 mt-2">R$ 0,00</div><div id="grupoGeralQtd" class="text-sm font-semibold text-emerald-700 mt-1">0 un.</div></div>
+                    <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4"><div class="text-xs font-bold uppercase text-indigo-800">Eu</div><div id="grupoEuValor" class="text-2xl font-extrabold text-indigo-700 mt-2">R$ 0,00</div><div id="grupoEuQtd" class="text-sm font-semibold text-indigo-700 mt-1">0 un.</div></div>
+                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-4"><div class="text-xs font-bold uppercase text-amber-800">Itens</div><div id="grupoItensValor" class="text-2xl font-extrabold text-amber-700 mt-2">R$ 0,00</div><div id="grupoItensQtd" class="text-sm font-semibold text-amber-700 mt-1">0 un.</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop100 (Eu)</div><div id="grupoPopCemEuValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div><div id="grupoPopCemEuQtd" class="text-sm font-semibold text-teal-700 mt-1">0 un.</div></div>
                 </div>
                 <div class="px-6 pb-6"><div class="rounded-xl bg-emerald-600 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span class="text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoGeralEuItensTotal" class="text-3xl font-extrabold">R$ 0,00</span></div></div>
             </div>
@@ -821,8 +821,8 @@
                     <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-users text-sky-400"></i> Bruno + Pop100</h2>
                 </div>
                 <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="rounded-xl bg-sky-50 border border-sky-200 p-4"><div class="text-xs font-bold uppercase text-sky-800">Bruno</div><div id="grupoBrunoValor" class="text-2xl font-extrabold text-sky-700 mt-2">R$ 0,00</div></div>
-                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop100 (Bruno)</div><div id="grupoPopCemValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div></div>
+                    <div class="rounded-xl bg-sky-50 border border-sky-200 p-4"><div class="text-xs font-bold uppercase text-sky-800">Bruno</div><div id="grupoBrunoValor" class="text-2xl font-extrabold text-sky-700 mt-2">R$ 0,00</div><div id="grupoBrunoQtd" class="text-sm font-semibold text-sky-700 mt-1">0 un.</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><div class="text-xs font-bold uppercase text-teal-800">Pop100 (Bruno)</div><div id="grupoPopCemValor" class="text-2xl font-extrabold text-teal-700 mt-2">R$ 0,00</div><div id="grupoPopCemQtd" class="text-sm font-semibold text-teal-700 mt-1">0 un.</div></div>
                 </div>
                 <div class="px-6 pb-6"><div class="rounded-xl bg-sky-600 text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><span class="text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoBrunoPopCemTotal" class="text-3xl font-extrabold">R$ 0,00</span></div></div>
             </div>
@@ -1811,10 +1811,16 @@
             document.getElementById('grupoEuValor').textContent = formatBRL(calc.eu.total);
             document.getElementById('grupoItensValor').textContent = formatBRL(calc.itens.valorTotal);
             document.getElementById('grupoPopCemEuValor').textContent = formatBRL(calc.popCem.eu.total);
+            document.getElementById('grupoGeralQtd').textContent = formatNumber(calc.geral.bruta) + ' un.';
+            document.getElementById('grupoEuQtd').textContent = formatNumber(calc.eu.liquida) + ' un.';
+            document.getElementById('grupoItensQtd').textContent = formatNumber(calc.itens.qtdTotal) + ' un.';
+            document.getElementById('grupoPopCemEuQtd').textContent = formatNumber(calc.popCem.eu.qty) + ' un.';
             document.getElementById('grupoGeralEuItensTotal').textContent = formatBRL(grupoGeralEuItens);
             document.getElementById('kpiGrupoGeralEuItens').textContent = formatBRL(grupoGeralEuItens);
             document.getElementById('grupoBrunoValor').textContent = formatBRL(calc.bruno.total);
             document.getElementById('grupoPopCemValor').textContent = formatBRL(calc.popCem.bruno.total);
+            document.getElementById('grupoBrunoQtd').textContent = formatNumber(calc.bruno.liquida) + ' un.';
+            document.getElementById('grupoPopCemQtd').textContent = formatNumber(calc.popCem.bruno.qty) + ' un.';
             document.getElementById('grupoBrunoPopCemTotal').textContent = formatBRL(grupoBrunoPopCem);
             document.getElementById('kpiGrupoBrunoPopCem').textContent = formatBRL(grupoBrunoPopCem);
 

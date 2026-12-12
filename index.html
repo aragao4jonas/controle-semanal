@@ -312,7 +312,11 @@
                             <label for="csGeralGarantiaInput" class="text-amber-700 font-semibold flex items-center gap-1.5 dark:text-amber-300">
                                 <i class="fa-solid fa-shield-halved text-amber-600 dark:text-amber-300"></i> Garantia / Dedução:
                             </label>
-                            <input type="number" id="csGeralGarantiaInput" step="1" inputmode="numeric" class="w-24 text-right font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-500 dark:text-rose-300 dark:bg-rose-950 dark:border-rose-800"/>
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="stepGarantia(-1)" aria-label="Aumentar dedução"><i class="fa-solid fa-minus text-xs"></i></button>
+                                <input type="number" id="csGeralGarantiaInput" step="1" inputmode="numeric" class="w-20 text-right font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-500 dark:text-rose-300 dark:bg-rose-950 dark:border-rose-800"/>
+                                <button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="stepGarantia(1)" aria-label="Diminuir dedução"><i class="fa-solid fa-plus text-xs"></i></button>
+                            </div>
                         </div>
                         <div class="flex justify-between items-center pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
                             <span class="text-slate-700 font-semibold dark:text-slate-200">Qtd. Líquida (Bruta + Dedução):</span>
@@ -672,7 +676,11 @@
                     </div>
                     <div class="bg-rose-50/70 p-4 rounded-xl border border-rose-200 dark:bg-rose-950/70 dark:border-rose-800">
                         <label for="tabGeralGarantiaInput" class="text-xs font-bold text-rose-800 uppercase block dark:text-rose-200">Garantia / Dedução</label>
-                        <input type="number" id="tabGeralGarantiaInput" step="1" inputmode="numeric" class="mt-1 w-full text-xl font-extrabold text-rose-700 bg-white border border-rose-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-rose-500 dark:text-rose-300 dark:bg-slate-900 dark:border-rose-700"/>
+                        <div class="mt-1 flex items-center gap-1.5">
+                            <button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="stepGarantia(-1)" aria-label="Aumentar dedução"><i class="fa-solid fa-minus text-xs"></i></button>
+                            <input type="number" id="tabGeralGarantiaInput" step="1" inputmode="numeric" class="flex-1 min-w-0 text-xl font-extrabold text-rose-700 bg-white border border-rose-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-rose-500 dark:text-rose-300 dark:bg-slate-900 dark:border-rose-700"/>
+                            <button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="stepGarantia(1)" aria-label="Diminuir dedução"><i class="fa-solid fa-plus text-xs"></i></button>
+                        </div>
                     </div>
                     <div class="bg-white p-4 rounded-xl border border-slate-200 dark:bg-slate-900 dark:border-slate-700">
                         <span class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">Qtd. Líquida</span>
@@ -2732,7 +2740,7 @@
 
             ['csGeralGarantiaInput', 'tabGeralGarantiaInput'].forEach(id => {
                 const el = document.getElementById(id);
-                if (el && (!skipActiveElement || activeEl !== el)) el.value = appState.geral.garantia;
+                if (el && (!skipActiveElement || activeEl !== el)) el.value = garantiaDisplayVal(appState.geral.garantia);
             });
             ['csGeralUnitInput', 'tabGeralUnitInput'].forEach(id => {
                 const el = document.getElementById(id);
@@ -2873,6 +2881,27 @@
             const next = Math.max(0, cur + delta);
             if (next === cur) return;
             handlePopCemDayChange(dayIndex, next);
+        };
+
+        // Garantia é sempre dedução (≤ 0): o "−" aumenta a dedução e o "+"
+        // diminui até 0, nunca vira acréscimo. De 0, o "−" vai para -1.
+        // Em 0 o campo mostra "-0".
+        function garantiaDisplayVal(v) { return v === 0 ? '-0' : v; }
+
+        window.handleGarantiaChange = function(rawVal) {
+            if (!isAdmin()) return;
+            appState.geral.garantia = Math.min(0, parseNum(rawVal, 0));
+            saveLocalCache(appState);
+            scheduleFirestoreSave();
+            syncAllUI(true);
+        };
+
+        window.stepGarantia = function(delta) {
+            if (!isAdmin()) return;
+            const cur = parseNum(appState.geral.garantia, 0);
+            const next = Math.min(0, cur + delta);
+            if (next === cur) return;
+            handleGarantiaChange(next);
         };
 
         window.setPopCemOwner = function(dayIndex, owner) {
@@ -3464,11 +3493,7 @@
 
             ['csGeralGarantiaInput', 'tabGeralGarantiaInput'].forEach(id => {
                 document.getElementById(id).addEventListener('input', e => {
-                    if (!isAdmin()) return;
-                    appState.geral.garantia = parseNum(e.target.value, 0);
-                    saveLocalCache(appState);
-                    scheduleFirestoreSave();
-                    syncAllUI(true);
+                    handleGarantiaChange(e.target.value);
                 });
             });
 

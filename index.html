@@ -434,7 +434,7 @@
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="togglePopCemListBtn" onclick="togglePopCemList()">
-                                    <i class="fa-solid fa-eye"></i> <span id="togglePopCemListLabel">Ver detalhes</span>
+                                    <i class="fa-solid fa-eye"></i> <span id="togglePopCemListLabel">Ver dias</span>
                                 </button>
                                 <span class="text-xs font-medium text-teal-200 bg-slate-700 px-2.5 py-1 rounded-lg">Item Especial</span>
                             </div>
@@ -820,6 +820,9 @@
                         </h2>
                         <p class="text-xs text-slate-300 mt-0.5">Total do dia = Qtd. × Multiplicador — escolha quem fez cada dia.</p>
                     </div>
+                    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer self-start sm:self-center" id="toggleTabPopCemListBtn" onclick="toggleTabPopCemList()">
+                        <i class="fa-solid fa-eye"></i> <span id="toggleTabPopCemListLabel">Ver dias</span>
+                    </button>
                 </div>
                 <div class="p-4 sm:p-6 space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -833,7 +836,7 @@
                         </div>
                     </div>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Total do dia = Qtd. × Multiplicador. Escolha quem fez cada dia: o valor soma no total dessa pessoa.</p>
-                    <div class="overflow-x-auto">
+                    <div id="tabPopCemListWrap" class="overflow-x-auto hidden">
                         <table class="w-full text-sm">
                             <thead>
                                 <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-300">
@@ -843,7 +846,11 @@
                                 </tr>
                             </thead>
                             <tbody id="tabPopCemBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
-                            <tfoot>
+                        </table>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <tbody>
                                 <tr class="bg-sky-50 border-t-2 border-sky-200 font-extrabold text-slate-900 dark:bg-sky-950 dark:border-sky-800 dark:text-white">
                                     <td class="py-3 px-2 text-sky-950 uppercase text-xs tracking-wider dark:text-sky-200">Bruno</td>
                                     <td id="tabPopCemBrunoQty" class="py-3 px-2 text-right text-sm font-semibold">0</td>
@@ -858,7 +865,7 @@
                                     <td colspan="2" class="py-4 px-2 text-teal-950 uppercase text-xs tracking-wider dark:text-teal-200">Total Pop100</td>
                                     <td id="tabPopCemTotal" class="py-4 px-2 text-right text-lg text-teal-700 dark:text-teal-300">R$ 0,00</td>
                                 </tr>
-                            </tfoot>
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -1696,6 +1703,7 @@
         let euListExpanded = false;
         let itensListExpanded = false;
         let popCemListExpanded = false;
+        let tabPopCemListExpanded = false;
         let geralListExpanded = false;
         let compareSectionExpanded = true;
 
@@ -1726,7 +1734,12 @@
 
         window.togglePopCemList = function() {
             popCemListExpanded = !popCemListExpanded;
-            toggleListSection('csPopCemListWrap', 'togglePopCemListBtn', 'togglePopCemListLabel', popCemListExpanded, 'Ver detalhes', 'Ocultar detalhes');
+            toggleListSection('csPopCemListWrap', 'togglePopCemListBtn', 'togglePopCemListLabel', popCemListExpanded, 'Ver dias', 'Ocultar dias');
+        };
+
+        window.toggleTabPopCemList = function() {
+            tabPopCemListExpanded = !tabPopCemListExpanded;
+            toggleListSection('tabPopCemListWrap', 'toggleTabPopCemListBtn', 'toggleTabPopCemListLabel', tabPopCemListExpanded, 'Ver dias', 'Ocultar dias');
         };
 
         window.toggleGeralList = function() {

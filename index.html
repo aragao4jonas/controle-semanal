@@ -3320,13 +3320,16 @@
             appState.eu.days = [0, 0, 0, 0, 0, 0];
             appState.itens = appState.itens.map(it => ({ ...it, qty: 0 }));
             appState.popCem.days = [0, 0, 0, 0, 0, 0];
+            // A garantia da semana que fechou fica no historico salvo; a
+            // semana nova comeca com garantia zerada.
+            appState.geral.garantia = 0;
         }
 
         window.promptZeroQuantities = function() {
             if (!isAdmin()) return;
             openConfirmModal({
                 title: 'Zerar Todas as Quantidades?',
-                message: 'Isso zerará todas as quantidades e sincronizará com os aparelhos.',
+                message: 'Isso zerará todas as quantidades e a garantia, e sincronizará com os aparelhos.',
                 confirmText: 'Zerar Quantidades',
                 type: 'warning',
                 onConfirm: async () => {
@@ -3358,7 +3361,7 @@
             if (!isAdmin()) return;
             openConfirmModal({
                 title: 'Começar Nova Semana?',
-                message: 'A semana atual será salva no histórico e as quantidades serão zeradas. Você poderá recuperar a semana salva depois em "Semanas Salvas".',
+                message: 'A semana atual será salva no histórico e as quantidades e a garantia serão zeradas. Você poderá recuperar a semana salva depois em "Semanas Salvas".',
                 confirmText: 'Salvar e Começar Nova Semana',
                 type: 'warning',
                 onConfirm: async () => {

@@ -78,6 +78,11 @@
         #bottomNav.nav-hidden { transform: translateY(110%); }
         /* Anel da meta semanal. */
         .goal-ring-fg { transition: stroke-dashoffset .7s ease; }
+        /* Visualização somente leitura de semanas salvas */
+        body.viewing-history [data-admin-only] { pointer-events: none; opacity: .45; }
+        body.viewing-history #editorOnlyActions button:not(#historyBtn) { pointer-events: none; opacity: .45; }
+        body.viewing-history header input, body.viewing-history main input,
+        body.viewing-history main select, body.viewing-history main textarea { pointer-events: none; opacity: .75; }
         @media print {
             .no-print {
                 display: none !important;
@@ -86,6 +91,11 @@
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+    <!-- Banner da visualização somente leitura de semanas salvas -->
+    <div id="viewingBanner" class="hidden sticky top-0 z-[70] bg-amber-500 text-slate-950 px-4 py-2.5 items-center justify-between gap-3 shadow-lg">
+        <span class="text-xs sm:text-sm font-bold"><i class="fa-solid fa-eye"></i> Visualizando <span id="viewingBannerLabel"></span> — somente leitura</span>
+        <button onclick="returnToCurrentWeek()" class="shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">Voltar para semana atual</button>
+    </div>
     <!-- Splash própria: foto da moto em tela cheia enquanto o app carrega -->
     <div id="splashScreen" class="fixed inset-0 z-[60] bg-slate-950 transition-opacity duration-500">
         <img src="./icon-512.png" alt="Controle Semanal" class="absolute inset-0 w-full h-full object-contain" />
@@ -216,7 +226,7 @@
                         <button onclick="startNewWeek()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-white shadow-sm ring-1 ring-emerald-300/60 transition cursor-pointer">
                             <i class="fa-solid fa-calendar-plus"></i> Nova Semana
                         </button>
-                        <button onclick="openHistoryModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
+                        <button id="historyBtn" onclick="openHistoryModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
                             <i class="fa-solid fa-clock-rotate-left text-sky-400"></i> Semanas Salvas
                             <span id="historyBadgeCount" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-200">0</span>
                         </button>
@@ -1114,6 +1124,13 @@
         let unsubData = null;
         let unsubHistory = null;
         let isApplyingRemoteUpdate = false;
+        // Visualização de semanas salvas: ver sem modificar. Enquanto
+        // isViewingHistory for true, nada é salvo (local nem Firestore)
+        // e a semana atual fica guardada em savedCurrentState para voltar
+        // com um toque no banner.
+        let isViewingHistory = false;
+        let savedCurrentState = null;
+        let viewingLabel = '';
         let pushTimer = null;
 
         function isAdmin() {
@@ -1223,6 +1240,7 @@
 
         async function pushUpdatesToFirestore() {
             if (!isAdmin() || isApplyingRemoteUpdate) return;
+            if (isViewingHistory) return;
             const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
             try {
                 setSyncBadge(offline ? 'Salvo no cache local (envia ao conectar)...' : 'Salvando no Firestore...', offline ? 'offline' : 'syncing');
@@ -1255,6 +1273,7 @@
 
         function scheduleFirestoreSave() {
             if (!isAdmin() || isApplyingRemoteUpdate) return;
+            if (isViewingHistory) return;
             clearTimeout(pushTimer);
             pushTimer = setTimeout(pushUpdatesToFirestore, 250);
         }
@@ -1264,6 +1283,7 @@
 
             if (isAdmin()) {
                 unsubData = onSnapshot(privateDocRef, { includeMetadataChanges: true }, async (snap) => {
+                    if (isViewingHistory) return;
                     if (!snap.exists()) {
                         const initial = getInitialDefaultState();
                         appState = initial;
@@ -1330,6 +1350,7 @@
         }
 
         function saveLocalCache(state) {
+            if (isViewingHistory) return;
             try {
                 localStorage.setItem('controle_semanal_admin_cache', JSON.stringify(state));
             } catch (_) {}
@@ -3020,6 +3041,7 @@
 
         window.saveWeekToHistory = async function() {
             if (!isAdmin()) return;
+            if (isViewingHistory) { showToast('Saia da visualização para salvar a semana.', 'error'); return; }
             const record = await saveCurrentWeekToHistory();
             showToast(`Semana "${record.referenceDate}" salva no Firestore!`, 'success');
         };
@@ -3046,7 +3068,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="loadHistoryRecord('${item.docId}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">Carregar</button>
+                            <button onclick="viewHistoryRecord('${item.docId}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">Ver</button>
                             <button onclick="deleteHistoryRecord('${item.docId}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 transition cursor-pointer dark:bg-slate-900 dark:hover:bg-rose-950 dark:text-rose-400 dark:border-slate-700"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
@@ -3062,21 +3084,53 @@
             modal.classList.remove('flex');
         };
 
-        window.loadHistoryRecord = async function(docId) {
+        // Visualização somente leitura de uma semana salva: mostra os dados
+        // da semana sem tocar na semana atual (nada é salvo, local nem no
+        // Firestore). Para voltar, "Voltar para semana atual" no banner.
+        window.viewHistoryRecord = function(docId) {
             if (!isAdmin()) return;
             const found = historyRecords.find(r => r.docId === docId);
             if (!found?.snapshot) return;
+            if (!isViewingHistory) {
+                savedCurrentState = JSON.parse(JSON.stringify(appState));
+            }
+            viewingLabel = found.referenceDate || 'semana salva';
+            isViewingHistory = true;
             appState = normalizeState(found.snapshot);
-            saveLocalCache(appState);
-            await pushUpdatesToFirestore();
             renderItensTables();
             syncAllUI(false);
+            setViewingMode(true);
             closeHistoryModal();
-            showToast(`Semana "${found.referenceDate}" carregada!`, 'success');
+            window.scrollTo({ top: 0 });
+            showToast(`Visualizando "${viewingLabel}" — somente leitura.`, 'info');
         };
+
+        window.returnToCurrentWeek = function() {
+            if (!isViewingHistory) return;
+            if (savedCurrentState) appState = normalizeState(savedCurrentState);
+            isViewingHistory = false;
+            savedCurrentState = null;
+            renderItensTables();
+            syncAllUI(false);
+            setViewingMode(false);
+            showToast('De volta à semana atual.', 'success');
+        };
+
+        function setViewingMode(on) {
+            const banner = document.getElementById('viewingBanner');
+            if (banner) {
+                banner.classList.toggle('hidden', !on);
+                banner.classList.toggle('flex', on);
+            }
+            const label = document.getElementById('viewingBannerLabel');
+            if (label) label.textContent = viewingLabel;
+            document.body.classList.toggle('viewing-history', on);
+            document.querySelectorAll('header input, main input, main select, main textarea').forEach(el => { el.disabled = on; });
+        }
 
         window.deleteHistoryRecord = async function(docId) {
             if (!isAdmin()) return;
+            if (isViewingHistory) { showToast('Saia da visualização para apagar registros.', 'error'); return; }
             await Promise.all([
                 deleteDoc(doc(db, 'adminHistory', docId)),
                 deleteDoc(doc(db, 'brunoHistory', docId)).catch(() => {})
@@ -3229,11 +3283,13 @@
 
         window.triggerRestoreBackup = function() {
             if (!isAdmin()) return;
+            if (isViewingHistory) { showToast('Saia da visualização para restaurar um backup.', 'error'); return; }
             document.getElementById('restoreBackupInput').click();
         };
 
         window.handleRestoreBackupFile = async function(event) {
             if (!isAdmin()) return;
+            if (isViewingHistory) { showToast('Saia da visualização para restaurar um backup.', 'error'); return; }
             const file = event.target.files && event.target.files[0];
             event.target.value = '';
             if (!file) return;
@@ -3327,6 +3383,7 @@
 
         window.promptZeroQuantities = function() {
             if (!isAdmin()) return;
+            if (isViewingHistory) { showToast('Saia da visualização para zerar as quantidades.', 'error'); return; }
             openConfirmModal({
                 title: 'Zerar Todas as Quantidades?',
                 message: 'Isso zerará todas as quantidades e a garantia, e sincronizará com os aparelhos.',
@@ -3359,6 +3416,7 @@
 
         window.startNewWeek = function() {
             if (!isAdmin()) return;
+            if (isViewingHistory) { showToast('Saia da visualização para começar uma nova semana.', 'error'); return; }
             openConfirmModal({
                 title: 'Começar Nova Semana?',
                 message: 'A semana atual será salva no histórico e as quantidades e a garantia serão zeradas. Você poderá recuperar a semana salva depois em "Semanas Salvas".',
@@ -3405,6 +3463,7 @@
 
         window.promptRestoreDefaults = function() {
             if (!isAdmin()) return;
+            if (isViewingHistory) { showToast('Saia da visualização para restaurar os dados.', 'error'); return; }
             openConfirmModal({
                 title: 'Restaurar Dados Iniciais?',
                 message: 'Os dados atuais serão substituídos pelos valores iniciais.',

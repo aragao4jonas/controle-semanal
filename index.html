@@ -433,7 +433,7 @@
                                 <h3 class="font-bold text-base tracking-wide">POP100</h3>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="togglePopCemListBtn" onclick="togglePopCemList()">
+                                <button type="button" data-admin-only class="hidden inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" id="togglePopCemListBtn" onclick="openPopCemDays()">
                                     <i class="fa-solid fa-eye"></i> <span id="togglePopCemListLabel">Ver dias</span>
                                 </button>
                                 <span class="text-xs font-medium text-teal-200 bg-slate-700 px-2.5 py-1 rounded-lg">Item Especial</span>
@@ -444,23 +444,6 @@
                                 <span class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Por dia — Bruno • Eu</span>
                                 <div class="text-sm text-slate-700 dark:text-slate-200">Bruno <strong id="csPopCemBrunoVal" class="text-sky-700 dark:text-sky-300">R$ 0,00</strong> • Eu <strong id="csPopCemEuVal" class="text-indigo-700 dark:text-indigo-300">R$ 0,00</strong></div>
                                 <div class="text-sm text-slate-700 dark:text-slate-200">Bruno <strong id="csPopCemBrunoQty" class="text-sky-700 dark:text-sky-300">0 un.</strong> • Eu <strong id="csPopCemEuQty" class="text-indigo-700 dark:text-indigo-300">0 un.</strong></div>
-                            </div>
-                            <div id="csPopCemListWrap" class="hidden">
-                                <div class="grid grid-cols-12 gap-3 items-center">
-                                    <div class="col-span-12 sm:col-span-4">
-                                        <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Item</label>
-                                        <input type="text" id="csPopCemNameInput" class="w-full font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-slate-100 dark:bg-slate-800 dark:border-slate-700"/>
-                                    </div>
-                                    <div class="col-span-6 sm:col-span-4">
-                                        <button type="button" data-admin-only class="hidden mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg transition cursor-pointer" onclick="switchTab('pop-cem')">
-                                            <i class="fa-solid fa-calendar-days"></i> Editar por dia
-                                        </button>
-                                    </div>
-                                    <div class="col-span-6 sm:col-span-4">
-                                        <label for="csPopCemMultInput" class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Multiplicador</label>
-                                        <input type="number" id="csPopCemMultInput" min="0" step="0.01" inputmode="decimal" class="w-full text-right font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-white dark:bg-slate-900 dark:border-slate-600"/>
-                                    </div>
-                                </div>
                             </div>
                             <div class="flex justify-between items-center bg-teal-50 border border-teal-200 rounded-xl px-4 py-2.5 dark:bg-teal-950 dark:border-teal-800">
                                 <span class="font-extrabold text-teal-950 text-xs uppercase tracking-wider dark:text-teal-200">TOTAL POP100</span>
@@ -1702,7 +1685,6 @@
         let brunoListExpanded = false;
         let euListExpanded = false;
         let itensListExpanded = false;
-        let popCemListExpanded = false;
         let tabPopCemListExpanded = false;
         let geralListExpanded = false;
         let compareSectionExpanded = true;
@@ -1732,9 +1714,14 @@
             toggleListSection('csItensListWrap', 'toggleItensListBtn', 'toggleItensListLabel', itensListExpanded, 'Ver itens', 'Ocultar itens');
         };
 
-        window.togglePopCemList = function() {
-            popCemListExpanded = !popCemListExpanded;
-            toggleListSection('csPopCemListWrap', 'togglePopCemListBtn', 'togglePopCemListLabel', popCemListExpanded, 'Ver dias', 'Ocultar dias');
+        // "Ver dias" no cartao Pop100 da aba 1: vai direto para a aba 5 com
+        // os dias ja abertos (sem a etapa intermediaria de expandir o cartao).
+        window.openPopCemDays = function() {
+            if (!tabPopCemListExpanded) {
+                tabPopCemListExpanded = true;
+                toggleListSection('tabPopCemListWrap', 'toggleTabPopCemListBtn', 'toggleTabPopCemListLabel', true, 'Ver dias', 'Ocultar dias');
+            }
+            switchTab('pop-cem');
         };
 
         window.toggleTabPopCemList = function() {
@@ -2767,11 +2754,11 @@
                 const el = document.getElementById(id);
                 if (el && (!skipActiveElement || activeEl !== el)) el.value = appState.eu.unitPrice;
             });
-            ['csPopCemNameInput', 'tabPopCemNameInput'].forEach(id => {
+            ['tabPopCemNameInput'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el && (!skipActiveElement || activeEl !== el)) el.value = appState.popCem.name;
             });
-            ['csPopCemMultInput', 'tabPopCemMultInput'].forEach(id => {
+            ['tabPopCemMultInput'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el && (!skipActiveElement || activeEl !== el)) el.value = appState.popCem.mult;
             });
@@ -3540,7 +3527,7 @@
                 });
             });
 
-            ['csPopCemNameInput', 'tabPopCemNameInput'].forEach(id => {
+            ['tabPopCemNameInput'].forEach(id => {
                 document.getElementById(id).addEventListener('input', e => {
                     if (!isAdmin()) return;
                     appState.popCem.name = e.target.value;
@@ -3550,7 +3537,7 @@
                 });
             });
 
-            ['csPopCemMultInput', 'tabPopCemMultInput'].forEach(id => {
+            ['tabPopCemMultInput'].forEach(id => {
                 document.getElementById(id).addEventListener('input', e => {
                     if (!isAdmin()) return;
                     appState.popCem.mult = parseNum(e.target.value, 0);

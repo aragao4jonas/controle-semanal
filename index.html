@@ -8,23 +8,11 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f5f9">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
-    <script src="./vendor/tailwind.js"></script>
+    <link rel="preload" as="image" href="./icon-512.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="./vendor/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
     <style>
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
@@ -97,13 +85,18 @@
         <button onclick="returnToCurrentWeek()" class="shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">Voltar para semana atual</button>
     </div>
     <!-- Splash própria: foto da moto em tela cheia enquanto o app carrega -->
-    <div id="splashScreen" class="fixed inset-0 z-[60] bg-slate-950 transition-opacity duration-500">
-        <img src="./icon-512.png" alt="Controle Semanal" class="absolute inset-0 w-full h-full object-contain" />
-        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent px-6 pb-10 pt-24 text-center">
-            <h1 class="text-2xl font-extrabold text-white tracking-wide">Controle Semanal</h1>
-            <p class="text-sm text-slate-300 mt-1">Carregando...</p>
+    <div id="splashScreen" style="position:fixed;inset:0;z-index:60;background:#020617;transition:opacity .5s">
+        <img src="./icon-512.png" alt="Controle Semanal" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain" />
+        <div style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,#020617,rgba(2,6,23,.6),transparent);padding:6rem 1.5rem 2.5rem;text-align:center;font-family:Inter,system-ui,sans-serif">
+            <h1 style="font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:.025em;margin:0">Controle Semanal</h1>
+            <p style="font-size:.875rem;color:#cbd5e1;margin:.25rem 0 0">Carregando...</p>
         </div>
     </div>
+    <script src="./vendor/tailwind.js"></script>
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } };
+    </script>
+    <script src="./vendor/chart.umd.min.js"></script>
     <script>
         // Segurança: se o módulo principal não carregar, a splash some sozinha.
         setTimeout(function () {

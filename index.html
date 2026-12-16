@@ -38,7 +38,7 @@
                 background-color: #1e293b !important;
             }
         }
-        /* Linha do dia de hoje nas tabelas de dias (Geral, Bruno, Eu, Pop100). */
+        /* Linha do dia de hoje nas tabelas de dias (Geral, Pedro, Eu, Pop100). */
         tr.day-today {
             background-color: #ecfdf5 !important;
             box-shadow: inset 4px 0 0 #10b981;
@@ -275,7 +275,7 @@
                 <div class="text-[10px] text-emerald-100/80">inclui Pop100 (Eu)</div>
             </div>
             <div data-role-kpi="both" onclick="switchTab('grupo-bruno-popcem')" title="Toque para ver o detalhe" class="col-span-2 sm:col-span-1 bg-gradient-to-br from-sky-600 to-sky-700 rounded-2xl p-3 border border-sky-500/40 shadow-sm cursor-pointer transition active:scale-[0.98]">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Bruno + Pop100</div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-100">Pedro + Pop100</div>
                 <div id="kpiGrupoBrunoPopCem" class="text-lg sm:text-xl font-extrabold text-white mt-1 truncate">R$ 0,00</div>
             </div>
         </div>
@@ -390,7 +390,7 @@
                     <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-user-check text-sky-400"></i>
-                            <h3 class="font-bold text-base tracking-wide">BRUNO</h3>
+                            <h3 class="font-bold text-base tracking-wide">PEDRO</h3>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-medium text-sky-200 bg-slate-700 px-2.5 py-1 rounded-lg">Produção Diária</span>
@@ -405,7 +405,7 @@
                                 <tr class="text-left text-xs font-semibold uppercase text-slate-500 border-b border-slate-200 dark:text-slate-400 dark:border-slate-700">
                                     <th class="pb-2 w-12">Dia</th>
                                     <th class="pb-2">Dia da Semana</th>
-                                    <th class="pb-2 text-right w-44">Bruno (Qtd.)</th>
+                                    <th class="pb-2 text-right w-44">Pedro (Qtd.)</th>
                                 </tr>
                             </thead>
                             <tbody id="csBrunoBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -424,7 +424,7 @@
                             </div>
                         </div>
                         <div class="flex justify-between items-center bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 mt-2 dark:bg-sky-950 dark:border-sky-800">
-                            <span class="font-extrabold text-sky-950 text-xs uppercase tracking-wider dark:text-sky-200">TOTAL BRUNO</span>
+                            <span class="font-extrabold text-sky-950 text-xs uppercase tracking-wider dark:text-sky-200">TOTAL PEDRO</span>
                             <span id="csBrunoTotal" class="font-extrabold text-sky-700 text-lg dark:text-sky-300">R$ 0,00</span>
                         </div>
                     </div>
@@ -447,9 +447,9 @@
                         </div>
                         <div class="p-4 space-y-3">
                             <div>
-                                <span class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Por dia — Bruno • Eu</span>
-                                <div class="text-sm text-slate-700 dark:text-slate-200">Bruno <strong id="csPopCemBrunoVal" class="text-sky-700 dark:text-sky-300">R$ 0,00</strong> • Eu <strong id="csPopCemEuVal" class="text-indigo-700 dark:text-indigo-300">R$ 0,00</strong></div>
-                                <div class="text-sm text-slate-700 dark:text-slate-200">Bruno <strong id="csPopCemBrunoQty" class="text-sky-700 dark:text-sky-300">0 un.</strong> • Eu <strong id="csPopCemEuQty" class="text-indigo-700 dark:text-indigo-300">0 un.</strong></div>
+                                <span class="block text-[11px] font-semibold uppercase text-slate-500 mb-1 dark:text-slate-400">Por dia — Pedro • Eu</span>
+                                <div class="text-sm text-slate-700 dark:text-slate-200">Pedro <strong id="csPopCemBrunoVal" class="text-sky-700 dark:text-sky-300">R$ 0,00</strong> • Eu <strong id="csPopCemEuVal" class="text-indigo-700 dark:text-indigo-300">R$ 0,00</strong></div>
+                                <div class="text-sm text-slate-700 dark:text-slate-200">Pedro <strong id="csPopCemBrunoQty" class="text-sky-700 dark:text-sky-300">0 un.</strong> • Eu <strong id="csPopCemEuQty" class="text-indigo-700 dark:text-indigo-300">0 un.</strong></div>
                             </div>
                             <div class="flex justify-between items-center bg-teal-50 border border-teal-200 rounded-xl px-4 py-2.5 dark:bg-teal-950 dark:border-teal-800">
                                 <span class="font-extrabold text-teal-950 text-xs uppercase tracking-wider dark:text-teal-200">TOTAL POP100</span>
@@ -562,11 +562,11 @@
 
                 <div class="mt-4 pt-3 border-t border-slate-700/60">
                     <label for="brunoGoalInput" class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5 dark:text-slate-300">
-                        <i class="fa-solid fa-bullseye text-sky-400"></i> Meta do Bruno (qtd. produzida)
+                        <i class="fa-solid fa-bullseye text-sky-400"></i> Meta do Pedro (qtd. produzida)
                     </label>
                     <input type="number" id="brunoGoalInput" min="0" step="1" inputmode="numeric" placeholder="Ex: 400"
                         class="mt-1.5 bg-slate-900/80 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition" />
-                    <div id="brunoGoalEmpty" class="mt-2 text-sm text-slate-400 dark:text-slate-300">Defina uma meta semanal em quantidade para o Bruno (Bruno + Pop100 dele)</div>
+                    <div id="brunoGoalEmpty" class="mt-2 text-sm text-slate-400 dark:text-slate-300">Defina uma meta semanal em quantidade para o Pedro (Pedro + Pop100 dele)</div>
                     <div id="brunoGoalContent" class="hidden mt-2">
                         <div id="brunoGoalBreakdown" class="text-sm font-semibold text-slate-300"></div>
                         <div id="brunoGoalTotal" class="mt-0.5 text-sm font-semibold text-slate-300"></div>
@@ -730,7 +730,7 @@
                 <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 dark:bg-slate-800">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2">
-                            <i class="fa-solid fa-user-check text-sky-400"></i> Aba 4: BRUNO — Produção Detalhada
+                            <i class="fa-solid fa-user-check text-sky-400"></i> Aba 4: PEDRO — Produção Detalhada
                         </h2>
                         <p class="text-xs text-slate-300 mt-0.5">Acompanhamento diário de Segunda a Sábado com subtotal automático.</p>
                     </div>
@@ -751,7 +751,7 @@
                         <tbody id="tabBrunoBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
                         <tfoot>
                             <tr class="bg-sky-50 border-t-2 border-sky-200 font-extrabold text-slate-900 dark:bg-sky-950 dark:border-sky-800 dark:text-white">
-                                <td class="py-4 px-2 text-sky-950 uppercase text-xs tracking-wider dark:text-sky-200">TOTAL BRUNO</td>
+                                <td class="py-4 px-2 text-sky-950 uppercase text-xs tracking-wider dark:text-sky-200">TOTAL PEDRO</td>
                                 <td id="tabBrunoQtdTotal" class="py-4 px-2 text-right text-base">0</td>
                                 <td id="tabBrunoTotal" class="py-4 px-2 text-right text-lg text-sky-700 dark:text-sky-300">R$ 0,00</td>
                             </tr>
@@ -760,7 +760,7 @@
                 </div>
             </div>
 
-            <!-- Meta semanal (só visualização — o Bruno vê, só o admin edita) -->
+            <!-- Meta semanal (só visualização — o Pedro vê, só o admin edita) -->
             <div data-viewer-only class="hidden bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
                 <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
                     <i class="fa-solid fa-bullseye text-emerald-400"></i> Meta semanal — Geral (qtd. produzida)
@@ -778,10 +778,10 @@
                 </div>
             </div>
 
-            <!-- Meta do Bruno (só visualização — o Bruno vê, só o admin edita) -->
+            <!-- Meta do Pedro (só visualização — o Pedro vê, só o admin edita) -->
             <div data-viewer-only class="hidden bg-slate-800/80 rounded-xl p-4 border border-slate-700/80">
                 <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i class="fa-solid fa-bullseye text-sky-400"></i> Meta do Bruno (qtd. produzida)
+                    <i class="fa-solid fa-bullseye text-sky-400"></i> Meta do Pedro (qtd. produzida)
                 </h3>
                 <div id="viewerBrunoGoalEmpty" class="mt-2 text-sm text-slate-400 dark:text-slate-300">Nenhuma meta definida ainda</div>
                 <div id="viewerBrunoGoalContent" class="hidden mt-2">
@@ -841,7 +841,7 @@
                         <table class="w-full text-sm">
                             <tbody>
                                 <tr class="bg-sky-50 border-t-2 border-sky-200 font-extrabold text-slate-900 dark:bg-sky-950 dark:border-sky-800 dark:text-white">
-                                    <td class="py-3 px-2 text-sky-950 uppercase text-xs tracking-wider dark:text-sky-200">Bruno</td>
+                                    <td class="py-3 px-2 text-sky-950 uppercase text-xs tracking-wider dark:text-sky-200">Pedro</td>
                                     <td id="tabPopCemBrunoQty" class="py-3 px-2 text-right text-sm font-semibold">0</td>
                                     <td id="tabPopCemBrunoTotal" class="py-3 px-2 text-right text-sky-700 dark:text-sky-300">R$ 0,00</td>
                                 </tr>
@@ -890,7 +890,7 @@
             <div class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-900/5 dark:shadow-black/25 overflow-hidden dark:bg-slate-900 dark:border-slate-700">
                 <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 sm:py-4 dark:bg-slate-800">
                     <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-calculator text-emerald-400"></i> Total Geral + Eu + Itens</h2>
-                    <p class="text-xs text-slate-300 mt-0.5">Inclui o Pop100 feito por Eu — o feito pelo Bruno soma no grupo Bruno + Pop100.</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Inclui o Pop100 feito por Eu — o feito pelo Pedro soma no grupo Pedro + Pop100.</p>
                 </div>
                 <div class="p-4 sm:p-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 dark:bg-emerald-950 dark:border-emerald-800"><div class="text-xs font-bold uppercase text-emerald-800 dark:text-emerald-200">Geral</div><div id="grupoGeralValor" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1 dark:text-emerald-300">R$ 0,00</div><div id="grupoGeralQtd" class="text-xs font-semibold text-emerald-700 mt-0.5 dark:text-emerald-300">0 un.</div></div>
@@ -906,11 +906,11 @@
         <section id="tab-grupo-bruno-popcem" class="tab-panel hidden space-y-6">
             <div class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-900/5 dark:shadow-black/25 overflow-hidden dark:bg-slate-900 dark:border-slate-700">
                 <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 sm:py-4 dark:bg-slate-800">
-                    <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-users text-sky-400"></i> Bruno + Pop100</h2>
+                    <h2 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-users text-sky-400"></i> Pedro + Pop100</h2>
                 </div>
                 <div class="p-4 sm:p-6 grid grid-cols-2 gap-3">
-                    <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 dark:bg-sky-950 dark:border-sky-800"><div class="text-xs font-bold uppercase text-sky-800 dark:text-sky-200">Bruno</div><div id="grupoBrunoValor" class="text-lg sm:text-xl font-extrabold text-sky-700 mt-1 dark:text-sky-300">R$ 0,00</div><div id="grupoBrunoQtd" class="text-xs font-semibold text-sky-700 mt-0.5 dark:text-sky-300">0 un.</div></div>
-                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-3 dark:bg-teal-950 dark:border-teal-800"><div class="text-xs font-bold uppercase text-teal-800 dark:text-teal-200">Pop100 (Bruno)</div><div id="grupoPopCemValor" class="text-lg sm:text-xl font-extrabold text-teal-700 mt-1 dark:text-teal-300">R$ 0,00</div><div id="grupoPopCemQtd" class="text-xs font-semibold text-teal-700 mt-0.5 dark:text-teal-300">0 un.</div></div>
+                    <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 dark:bg-sky-950 dark:border-sky-800"><div class="text-xs font-bold uppercase text-sky-800 dark:text-sky-200">Pedro</div><div id="grupoBrunoValor" class="text-lg sm:text-xl font-extrabold text-sky-700 mt-1 dark:text-sky-300">R$ 0,00</div><div id="grupoBrunoQtd" class="text-xs font-semibold text-sky-700 mt-0.5 dark:text-sky-300">0 un.</div></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-3 dark:bg-teal-950 dark:border-teal-800"><div class="text-xs font-bold uppercase text-teal-800 dark:text-teal-200">Pop100 (Pedro)</div><div id="grupoPopCemValor" class="text-lg sm:text-xl font-extrabold text-teal-700 mt-1 dark:text-teal-300">R$ 0,00</div><div id="grupoPopCemQtd" class="text-xs font-semibold text-teal-700 mt-0.5 dark:text-teal-300">0 un.</div></div>
                 </div>
                 <div class="px-4 sm:px-6 pb-4 sm:pb-6"><div class="rounded-xl bg-sky-600 text-white p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2"><span class="text-xs sm:text-sm font-bold uppercase tracking-wide">Total combinado</span><span id="grupoBrunoPopCemTotal" class="text-xl sm:text-2xl font-extrabold">R$ 0,00</span></div></div>
             </div>
@@ -932,7 +932,7 @@
                         <i class="fa-solid fa-user"></i> 3. Eu
                     </button>
                     <button data-tab="bruno" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-user-check"></i> 4. Bruno
+                        <i class="fa-solid fa-user-check"></i> 4. Pedro
                     </button>
                     <button data-tab="pop-cem" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-bolt"></i> 5. Pop100
@@ -944,7 +944,7 @@
                         <i class="fa-solid fa-calculator"></i> 7. Geral + Eu + Itens
                     </button>
                     <button data-tab="grupo-bruno-popcem" data-role-tab="viewer" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-users"></i> 8. Bruno + Pop100
+                        <i class="fa-solid fa-users"></i> 8. Pedro + Pop100
                     </button>
                 </div>
             </div>
@@ -993,7 +993,7 @@
 
         const ADMIN_EMAIL = 'jonas4aragao@gmail.com';
         const VIEWER_EMAILS = [
-            'brunomoraes4345@gmail.com',
+            'pedrogroots234@gmail.com',
             'NOVO_EMAIL_AQUI@gmail.com'
         ];
 
@@ -1048,7 +1048,7 @@
         // Normaliza o Pop100 (novo nome do antigo "Pop Cem"): dias da
         // semana + dono de cada dia ('bruno' ou 'eu'). Migra o formato
         // antigo (qty único): a quantidade vai para a segunda-feira,
-        // atribuída ao Bruno, preservando o total e a atribuição histórica.
+        // atribuída ao Pedro, preservando o total e a atribuição histórica.
         function normalizePopCem(parsedPop, defPop) {
             const name = parsedPop?.name === 'Pop Cem' || !parsedPop?.name ? 'Pop100' : String(parsedPop.name);
             const mult = parseNum(parsedPop?.mult, defPop.mult);
@@ -1067,7 +1067,7 @@
             return { name, days: [oldQty, 0, 0, 0, 0, 0], owners: ['bruno', 'bruno', 'bruno', 'bruno', 'bruno', 'bruno'], mult };
         }
 
-        // Cópia do Pop100 só com os dias do Bruno — é o que o Bruno vê
+        // Cópia do Pop100 só com os dias do Pedro — é o que o Pedro vê
         // (brunoView / brunoHistory). Os dias do "Eu" vão zerados.
         function brunoPopCem(pop) {
             const n = normalizePopCem(pop, getInitialDefaultState().popCem);
@@ -1199,7 +1199,7 @@
                 editorActions.classList.remove('hidden');
             } else {
                 roleBadge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30';
-                roleBadge.innerHTML = '<i class="fa-solid fa-eye"></i> Visualizador (Bruno / Pop100)';
+                roleBadge.innerHTML = '<i class="fa-solid fa-eye"></i> Visualizador (Pedro / Pop100)';
                 editorActions.classList.add('hidden');
             }
 
@@ -1246,9 +1246,9 @@
                 };
                 const brunoPayload = {
                     referenceDate: appState.referenceDate,
-                    // Meta e Geral bruto: é o que o Bruno precisa para ver a
+                    // Meta e Geral bruto: é o que o Pedro precisa para ver a
                     // meta e o ritmo (só visualização, na aba dele). A meta
-                    // do Bruno vai junto (goalQtdBruno).
+                    // do Pedro vai junto (goalQtdBruno).
                     goalQtdGeral: appState.goalQtdGeral,
                     goalQtdBruno: appState.goalQtdBruno,
                     geral: JSON.parse(JSON.stringify(appState.geral)),
@@ -1488,7 +1488,7 @@
             const consolidadoBruta = geralBruta + brunoBruta + euBruta + itensQtdTotal + popQty;
             const consolidadoDeducao = geralDeducao;
             // Quantidade Líquida = SÓ o Geral bruto (soma dos dias de Geral),
-            // sem descontar a garantia e sem Bruno, Eu, Itens ou Pop100.
+            // sem descontar a garantia e sem Pedro, Eu, Itens ou Pop100.
             // A garantia continua valendo para o total em R$ de Geral.
             const consolidadoLiquida = geralBruta;
             const consolidadoTotal = geralTotal + brunoTotal + euTotal + itensValorTotal + popTotal;
@@ -1508,7 +1508,7 @@
         }
 
         // Total (R$) e quantidade líquida do grupo Geral + Eu + Itens +
-        // Pop100 (Eu): sem Bruno e sem o Pop100 feito pelo Bruno. Recebe
+        // Pop100 (Eu): sem Pedro e sem o Pop100 feito pelo Pedro. Recebe
         // qualquer state (appState atual ou snapshot de uma semana salva);
         // normalizeState protege contra snapshots antigos/incompletos.
         function calculateGroupGeralEuItens(state) {
@@ -1525,8 +1525,8 @@
                 itensQtd += q;
                 itensValor += q * parseNum(item.mult, 0);
             });
-            // Pop100 feito por "Eu" soma neste grupo; o feito pelo Bruno
-            // soma no grupo Bruno + Pop100.
+            // Pop100 feito por "Eu" soma neste grupo; o feito pelo Pedro
+            // soma no grupo Pedro + Pop100.
             let popEuQtd = 0;
             (Array.isArray(s.popCem.days) ? s.popCem.days : []).forEach((v, i) => {
                 if (Array.isArray(s.popCem.owners) && s.popCem.owners[i] === 'eu') popEuQtd += parseNum(v, 0);
@@ -1546,7 +1546,7 @@
         }
 
         // Quantidade Líquida = SÓ o Geral bruto (soma dos dias de Geral),
-        // sem descontar a garantia e sem Bruno, Eu, Itens ou Pop100.
+        // sem descontar a garantia e sem Pedro, Eu, Itens ou Pop100.
         // Recebe qualquer state (appState atual ou snapshot de uma semana
         // salva); normalizeState protege contra snapshots antigos/incompletos.
         function calculateQtdLiquida(state) {
@@ -1631,9 +1631,9 @@
                     <td class="py-3 px-2 font-semibold text-slate-800 dark:text-slate-100">${d.nome}
                         <div class="mt-1 flex flex-col gap-1" data-popcem-owner="${idx}">
                             <button type="button" data-admin-only data-owner="eu" class="hidden shrink-0 px-2 h-7 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800" onclick="setPopCemOwner(${idx}, 'eu')">Eu</button>
-                            <button type="button" data-admin-only data-owner="bruno" class="hidden shrink-0 px-2 h-7 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800" onclick="setPopCemOwner(${idx}, 'bruno')">Bruno</button>
+                            <button type="button" data-admin-only data-owner="bruno" class="hidden shrink-0 px-2 h-7 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-500 hover:bg-slate-100 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800" onclick="setPopCemOwner(${idx}, 'bruno')">Pedro</button>
                         </div>
-                        <span data-viewer-only data-popcem-owner-label="${idx}" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Bruno</span>
+                        <span data-viewer-only data-popcem-owner-label="${idx}" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Pedro</span>
                     </td>
                     <td class="py-2.5 px-2 text-right">
                         <div class="inline-flex items-center gap-1 justify-end">${stepperBtn('fa-minus', `stepPopCemDay(${idx}, -1)`, 'Diminuir quantidade')}<input type="number" min="0" step="1" inputmode="numeric" data-sync="popcem-day-${idx}" oninput="handlePopCemDayChange(${idx}, this.value)" onfocus="this.select()" class="w-14 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-white dark:bg-slate-800 dark:border-slate-600 dark:focus:bg-slate-900"/>${stepperBtn('fa-plus', `stepPopCemDay(${idx}, 1)`, 'Aumentar quantidade')}</div>
@@ -1643,7 +1643,7 @@
             `).join('');
         }
 
-        // Destaca a linha do dia de hoje nas tabelas de dias (Geral, Bruno, Eu
+        // Destaca a linha do dia de hoje nas tabelas de dias (Geral, Pedro, Eu
         // e Pop100, na aba 1 e nas abas separadas). Só destaca quando hoje está
         // dentro da semana de referência (segunda a sábado); no domingo, nada.
         function highlightTodayRows() {
@@ -1695,12 +1695,12 @@
                     btn.classList.toggle('border-slate-300', !isActive);
                 });
                 document.querySelectorAll(`[data-popcem-owner-label="${idx}"]`).forEach(el => {
-                    el.textContent = owner === 'eu' ? 'Eu' : 'Bruno';
+                    el.textContent = owner === 'eu' ? 'Eu' : 'Pedro';
                 });
             });
         }
 
-        // Listas recolhíveis da tela principal (Geral, Bruno, Eu e Itens): começam
+        // Listas recolhíveis da tela principal (Geral, Pedro, Eu e Itens): começam
         // recolhidas; os totais de cada seção ficam fora do wrapper e continuam
         // sempre visíveis. O estado sobrevive às atualizações porque os renders
         // só reescrevem o innerHTML dos tbodys. Funções em window.* porque o
@@ -1852,8 +1852,8 @@
         // meta, quando já bateu, quando hoje está fora da semana de
         // referência ou quando não há mais dias. O parâmetro opcional
         // `days` é a quantidade por dia usada para saber se hoje já tem
-        // produção (padrão: os dias do Geral); a meta do Bruno passa os
-        // dias dele (Bruno + Pop100 dele).
+        // produção (padrão: os dias do Geral); a meta do Pedro passa os
+        // dias dele (Pedro + Pop100 dele).
         function getGoalPace(goal, produced, days) {
             const falta = goal - produced;
             if (goal <= 0 || falta <= 0) return null;
@@ -2169,7 +2169,7 @@
                 `Geral produzido: ${formatNumber(produced)} un.${goalLine}`,
                 `Total Geral: ${formatBRL(calc.geral.total)}`,
                 `Geral + Eu + Itens: ${formatBRL(grupoGeralEuItens)}`,
-                `Bruno + Pop100: ${formatBRL(grupoBrunoPopCem)}`
+                `Pedro + Pop100: ${formatBRL(grupoBrunoPopCem)}`
             ].join('\n');
         }
 
@@ -2387,10 +2387,10 @@
                 }
             }
 
-            // Meta do Bruno: em quantidade produzida, contando a produção
+            // Meta do Pedro: em quantidade produzida, contando a produção
             // dele + o Pop100 feito por ele. Mesma lógica da meta do Geral
             // (progresso, falta sem R$, ritmo, média e projeção), com o
-            // valor unitário do Bruno e os dias dele (Bruno + Pop100 dele)
+            // valor unitário do Pedro e os dias dele (Pedro + Pop100 dele)
             // para saber se hoje já tem produção.
             const unitFmt = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
             const brunoGoal = parseNum(appState.goalQtdBruno, 0);
@@ -2406,11 +2406,11 @@
             } else {
                 if (bGoalEmptyEl) bGoalEmptyEl.classList.add('hidden');
                 if (bGoalContentEl) bGoalContentEl.classList.remove('hidden');
-                // Quantidade e R$ separados por linha (Bruno × valor unitário;
-                // Pop100 (Bruno) × multiplicador), com os valores reais do
+                // Quantidade e R$ separados por linha (Pedro × valor unitário;
+                // Pop100 (Pedro) × multiplicador), com os valores reais do
                 // estado — nada fixo.
                 const bBreakdownEl = document.getElementById('brunoGoalBreakdown');
-                if (bBreakdownEl) bBreakdownEl.textContent = `Bruno: ${formatNumber(calc.bruno.bruta)} un. × ${unitFmt(calc.bruno.unit)} = ${formatBRL(calc.bruno.total)} • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un. × ${unitFmt(calc.popCem.mult)} = ${formatBRL(calc.popCem.bruno.total)}`;
+                if (bBreakdownEl) bBreakdownEl.textContent = `Pedro: ${formatNumber(calc.bruno.bruta)} un. × ${unitFmt(calc.bruno.unit)} = ${formatBRL(calc.bruno.total)} • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un. × ${unitFmt(calc.popCem.mult)} = ${formatBRL(calc.popCem.bruno.total)}`;
                 const bTotalEl = document.getElementById('brunoGoalTotal');
                 if (bTotalEl) bTotalEl.textContent = `Total geral dele: ${formatNumber(brunoProduced)} un.`;
                 const bPct = (brunoProduced / brunoGoal) * 100;
@@ -2423,7 +2423,7 @@
                 const bRemainingEl = document.getElementById('brunoGoalRemainingText');
                 if (bRemainingEl) {
                     // Sem R$ na falta: o R$ já aparece junto no total acima
-                    // (e a falta mistura dois preços: unitário do Bruno e
+                    // (e a falta mistura dois preços: unitário do Pedro e
                     // multiplicador do Pop100).
                     bRemainingEl.textContent = goalRemainingText(brunoGoal, brunoProduced, 0, brunoGoalDays);
                     bRemainingEl.className = brunoProduced >= brunoGoal
@@ -2491,11 +2491,11 @@
                 }
             }
 
-            // Espelho da meta para o Bruno (só visualização, na aba dele):
+            // Espelho da meta para o Pedro (só visualização, na aba dele):
             // os mesmos valores e o mesmo ritmo da meta, sem campo de
             // edição. A seção "Comparar semanas e meta" fica na aba 1, que
-            // é só do admin (o Bruno não abre essa aba), então o cartão do
-            // Bruno fica na aba dele. A lógica do ritmo (getGoalPace) é a
+            // é só do admin (o Pedro não abre essa aba), então o cartão do
+            // Pedro fica na aba dele. A lógica do ritmo (getGoalPace) é a
             // mesma; aqui só mudam os elementos de destino.
             const vGoalEmptyEl = document.getElementById('viewerGoalEmpty');
             const vGoalContentEl = document.getElementById('viewerGoalContent');
@@ -2522,7 +2522,7 @@
                 }
             }
 
-            // Espelho da meta do Bruno para o Bruno (só visualização, na
+            // Espelho da meta do Pedro para o Pedro (só visualização, na
             // aba dele): os mesmos valores do bloco do admin, sem campo de
             // edição.
             const vbGoalEmptyEl = document.getElementById('viewerBrunoGoalEmpty');
@@ -2534,7 +2534,7 @@
                 if (vbGoalEmptyEl) vbGoalEmptyEl.classList.add('hidden');
                 if (vbGoalContentEl) vbGoalContentEl.classList.remove('hidden');
                 const vbBreakdownEl = document.getElementById('viewerBrunoGoalBreakdown');
-                if (vbBreakdownEl) vbBreakdownEl.textContent = `Bruno: ${formatNumber(calc.bruno.bruta)} un. × ${unitFmt(calc.bruno.unit)} = ${formatBRL(calc.bruno.total)} • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un. × ${unitFmt(calc.popCem.mult)} = ${formatBRL(calc.popCem.bruno.total)}`;
+                if (vbBreakdownEl) vbBreakdownEl.textContent = `Pedro: ${formatNumber(calc.bruno.bruta)} un. × ${unitFmt(calc.bruno.unit)} = ${formatBRL(calc.bruno.total)} • Pop100: ${formatNumber(calc.popCem.bruno.qty)} un. × ${unitFmt(calc.popCem.mult)} = ${formatBRL(calc.popCem.bruno.total)}`;
                 const vbTotalEl = document.getElementById('viewerBrunoGoalTotal');
                 if (vbTotalEl) vbTotalEl.textContent = `Total geral dele: ${formatNumber(brunoProduced)} un.`;
                 const vbPct = (brunoProduced / brunoGoal) * 100;
@@ -2682,7 +2682,7 @@
         function renderMonthChart() {
             const canvas = document.getElementById('monthChart');
             if (!canvas || typeof Chart === 'undefined') return;
-            if (!monthChart && !canvas.offsetParent) return; // aba 1 oculta (ex.: Bruno)
+            if (!monthChart && !canvas.offsetParent) return; // aba 1 oculta (ex.: Pedro)
             const weeks = getMonthWeeks();
             const labels = weeks.map(w => w.label);
             const data = weeks.map(w => w.qtd);
@@ -2714,7 +2714,7 @@
         function renderWeekChart() {
             const canvas = document.getElementById('weekChart');
             if (!canvas || typeof Chart === 'undefined') return;
-            if (!weekChart && !canvas.offsetParent) return; // aba 1 oculta (ex.: Bruno)
+            if (!weekChart && !canvas.offsetParent) return; // aba 1 oculta (ex.: Pedro)
             const days = (appState.geral && Array.isArray(appState.geral.days)) ? appState.geral.days : [0, 0, 0, 0, 0, 0];
             const todayIdx = (new Date().getDay() + 6) % 7; // Seg=0 ... Sab=5
             const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -3158,7 +3158,7 @@
                 ...DAYS_OF_WEEK.map((d, idx) => [d.nome, s.geral.days[idx]].join(sep)),
                 '',
                 ['GERAL + EU + ITENS', formatBRL(grupoGeralEuItens)].join(sep),
-                ['BRUNO + POP100', formatBRL(grupoBrunoPopCem)].join(sep),
+                ['PEDRO + POP100', formatBRL(grupoBrunoPopCem)].join(sep),
                 ['Geral produzido (bruto)', formatNumber(calc.geral.bruta) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.bruta * calc.geral.unit)].join(sep),
                 ...(calc.geral.deducao !== 0 ? [
                     ['Garantia / Dedução', formatNumber(calc.geral.deducao) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.deducao * calc.geral.unit)].join(sep),
@@ -3172,9 +3172,9 @@
                     return [nome, formatNumber(r.qty) + ' un. X ' + unitFmt(r.mult) + ' = ' + formatBRL(r.total)].join(sep);
                 }).filter(Boolean),
                 ...(calc.itens.rows.some(r => r.qty > 0) ? [['Total Itens', formatNumber(calc.itens.qtdTotal) + ' un. = ' + formatBRL(calc.itens.valorTotal)].join(sep)] : []),
-                ['Bruno', formatNumber(calc.bruno.liquida) + ' un. X ' + unitFmt(calc.bruno.unit) + ' = ' + formatBRL(calc.bruno.total)].join(sep),
+                ['Pedro', formatNumber(calc.bruno.liquida) + ' un. X ' + unitFmt(calc.bruno.unit) + ' = ' + formatBRL(calc.bruno.total)].join(sep),
                 ...(calc.popCem.eu.qty > 0 ? [['Pop100 (Eu)', formatNumber(calc.popCem.eu.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.eu.total)].join(sep)] : []),
-                ...(calc.popCem.bruno.qty > 0 ? [['Pop100 (Bruno)', formatNumber(calc.popCem.bruno.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.bruno.total)].join(sep)] : [])
+                ...(calc.popCem.bruno.qty > 0 ? [['Pop100 (Pedro)', formatNumber(calc.popCem.bruno.qty) + ' un. X ' + unitFmt(calc.popCem.mult) + ' = ' + formatBRL(calc.popCem.bruno.total)].join(sep)] : [])
             ];
         }
 
@@ -3445,7 +3445,7 @@
                     resetQuantities();
                     // 3) Nova data de referência (próxima segunda a sábado).
                     appState.referenceDate = getNextWeekReferenceDate();
-                    // 4) Salva localmente e sincroniza (o Bruno passa a ver a
+                    // 4) Salva localmente e sincroniza (o Pedro passa a ver a
                     // nova semana vazia, com a nova data).
                     saveLocalCache(appState);
                     await pushUpdatesToFirestore();

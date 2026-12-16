@@ -71,6 +71,8 @@
         body.viewing-history #editorOnlyActions button:not(#historyBtn) { pointer-events: none; opacity: .45; }
         body.viewing-history header input, body.viewing-history main input,
         body.viewing-history main select, body.viewing-history main textarea { pointer-events: none; opacity: .75; }
+        @keyframes splashZoom { from { transform: scale(.487); } to { transform: scale(1); } }
+        @keyframes splashFade { from { opacity: 0; } to { opacity: 1; } }
         @media print {
             .no-print {
                 display: none !important;
@@ -85,9 +87,9 @@
         <button onclick="returnToCurrentWeek()" class="shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">Voltar para semana atual</button>
     </div>
     <!-- Splash própria: foto da moto em tela cheia enquanto o app carrega -->
-    <div id="splashScreen" style="position:fixed;inset:0;z-index:60;background:#020617;transition:opacity .5s">
-        <img src="./icon-512.png" alt="Controle Semanal" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain" />
-        <div style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,#020617,rgba(2,6,23,.6),transparent);padding:6rem 1.5rem 2.5rem;text-align:center;font-family:Inter,system-ui,sans-serif">
+    <div id="splashScreen" style="position:fixed;inset:0;z-index:60;background:#0f172a;transition:opacity .5s">
+        <img src="./icon-512.png" alt="Controle Semanal" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:splashZoom .8s ease-out .1s both" />
+        <div style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,#0f172a,rgba(15,23,42,.6),transparent);animation:splashFade .5s ease-out .45s both;padding:6rem 1.5rem 2.5rem;text-align:center;font-family:Inter,system-ui,sans-serif">
             <h1 style="font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:.025em;margin:0">Controle Semanal</h1>
             <p style="font-size:.875rem;color:#cbd5e1;margin:.25rem 0 0">Carregando...</p>
         </div>

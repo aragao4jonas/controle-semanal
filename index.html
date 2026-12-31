@@ -325,17 +325,13 @@
                             </div>
                         </div>
                         <div class="flex justify-between items-center gap-2">
-                            <label for="csGeralEmbalagemInput" class="text-amber-700 font-semibold flex items-center gap-1.5 dark:text-amber-300">
-                                <i class="fa-solid fa-box text-amber-600 dark:text-amber-300"></i> Embalagem / Dedução:
-                            </label>
-                            <div class="inline-flex items-center gap-1">
-                                <button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="stepEmbalagem(-1)" aria-label="Aumentar dedução de embalagem"><i class="fa-solid fa-minus text-xs"></i></button>
-                                <input type="number" id="csGeralEmbalagemInput" step="1" inputmode="numeric" class="w-20 text-right font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-500 dark:text-rose-300 dark:bg-rose-950 dark:border-rose-800"/>
-                                <button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="stepEmbalagem(1)" aria-label="Diminuir dedução de embalagem"><i class="fa-solid fa-plus text-xs"></i></button>
-                            </div>
+                            <span class="text-amber-700 font-semibold flex items-center gap-1.5 dark:text-amber-300">
+                                <i class="fa-solid fa-box text-amber-600 dark:text-amber-300"></i> Embalagem / Dedução fixa:
+                            </span>
+                            <span class="font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 dark:text-rose-300 dark:bg-rose-950 dark:border-rose-800">-R$ 50,00</span>
                         </div>
                         <div class="flex justify-between items-center pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
-                            <span class="text-slate-700 font-semibold dark:text-slate-200">Qtd. Líquida (Bruta + Deduções):</span>
+                            <span class="text-slate-700 font-semibold dark:text-slate-200">Qtd. Líquida (Bruta + Garantia):</span>
                             <span id="csGeralLiquida" class="font-extrabold text-slate-900 text-base dark:text-white">0</span>
                         </div>
                         <div class="flex justify-between items-center gap-2">
@@ -653,7 +649,7 @@
                         <h2 class="text-lg font-bold flex items-center gap-2">
                             <i class="fa-solid fa-layer-group text-emerald-400"></i> Aba 2: GERAL — Detalhamento Diário, Garantia e Embalagem
                         </h2>
-                        <p class="text-xs text-slate-300 mt-0.5">Quantidades diárias, deduções de garantia e embalagem e valor unitário.</p>
+                        <p class="text-xs text-slate-300 mt-0.5">Quantidades diárias, dedução de garantia, embalagem fixa de R$ 50 e valor unitário.</p>
                     </div>
                 </div>
                 <div class="p-4 sm:p-6 overflow-x-auto">
@@ -682,12 +678,8 @@
                         </div>
                     </div>
                     <div class="bg-rose-50/70 p-4 rounded-xl border border-rose-200 dark:bg-rose-950/70 dark:border-rose-800">
-                        <label for="tabGeralEmbalagemInput" class="text-xs font-bold text-rose-800 uppercase block dark:text-rose-200">Embalagem / Dedução</label>
-                        <div class="mt-1 flex items-center gap-1.5">
-                            <button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="stepEmbalagem(-1)" aria-label="Aumentar dedução de embalagem"><i class="fa-solid fa-minus text-xs"></i></button>
-                            <input type="number" id="tabGeralEmbalagemInput" step="1" inputmode="numeric" class="flex-1 min-w-0 text-xl font-extrabold text-rose-700 bg-white border border-rose-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-rose-500 dark:text-rose-300 dark:bg-slate-900 dark:border-rose-700"/>
-                            <button type="button" data-admin-only class="hidden shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700" onclick="stepEmbalagem(1)" aria-label="Diminuir dedução de embalagem"><i class="fa-solid fa-plus text-xs"></i></button>
-                        </div>
+                        <span class="text-xs font-bold text-rose-800 uppercase block dark:text-rose-200">Embalagem / Dedução fixa</span>
+                        <div class="text-2xl font-extrabold text-rose-700 mt-1 dark:text-rose-300">-R$ 50,00</div>
                     </div>
                     <div class="bg-white p-4 rounded-xl border border-slate-200 dark:bg-slate-900 dark:border-slate-700">
                         <span class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">Qtd. Líquida</span>
@@ -1042,7 +1034,7 @@
                 goalQtdGeral: 0,
                 goalQtdBruno: 0,
                 goalQtdMensal: 0,
-                geral: { days: [72, 0, 0, 0, 0, 0], garantia: -7, embalagem: 0, unitPrice: 2.50 },
+                geral: { days: [72, 0, 0, 0, 0, 0], garantia: -7, unitPrice: 2.50 },
                 bruno: { days: [72, 0, 0, 0, 0, 0], unitPrice: 1.50 },
                 eu: { days: [0, 0, 0, 0, 0, 0], unitPrice: 1.50 },
                 itens: [
@@ -1105,7 +1097,6 @@
                         ? parsed.geral.days.map(v => parseNum(v, 0))
                         : [...def.geral.days],
                     garantia: parseNum(parsed?.geral?.garantia, def.geral.garantia),
-                    embalagem: Math.min(0, parseNum(parsed?.geral?.embalagem, 0)),
                     unitPrice: parseNum(parsed?.geral?.unitPrice, def.geral.unitPrice)
                 },
                 bruno: {
@@ -1461,6 +1452,10 @@
                 .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
+        // Embalagem: dedução fixa de R$ 50 no TOTAL GERAL (não é
+        // quantidade/unidade). A semana já começa com -R$ 50 no total.
+        const EMBALAGEM_DEDUCAO_REAIS = 50;
+
         // calculateAllFrom: calcula a partir de qualquer state (appState
         // atual ou snapshot de uma semana salva). calculateAll() é só o
         // atalho para o appState atual.
@@ -1468,11 +1463,10 @@
             const s = normalizeState(state);
             const geralBruta = s.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
             const geralGarantia = parseNum(s.geral.garantia, 0);
-            const geralEmbalagem = parseNum(s.geral.embalagem, 0);
-            const geralDeducao = geralGarantia + geralEmbalagem;
+            const geralDeducao = geralGarantia;
             const geralLiquida = geralBruta + geralDeducao;
             const geralUnit = parseNum(s.geral.unitPrice, 0);
-            const geralTotal = geralLiquida * geralUnit;
+            const geralTotal = geralLiquida * geralUnit - EMBALAGEM_DEDUCAO_REAIS;
 
             const brunoBruta = s.bruno.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
             const brunoLiquida = brunoBruta;
@@ -1515,7 +1509,7 @@
             const consolidadoTotal = geralTotal + brunoTotal + euTotal + itensValorTotal + popTotal;
 
             return {
-                geral: { bruta: geralBruta, garantia: geralGarantia, embalagem: geralEmbalagem, deducao: geralDeducao, liquida: geralLiquida, unit: geralUnit, total: geralTotal },
+                geral: { bruta: geralBruta, garantia: geralGarantia, embalagemReais: -EMBALAGEM_DEDUCAO_REAIS, deducao: geralDeducao, liquida: geralLiquida, unit: geralUnit, total: geralTotal },
                 bruno: { bruta: brunoBruta, deducao: 0, liquida: brunoLiquida, unit: brunoUnit, total: brunoTotal },
                 eu: { bruta: euBruta, deducao: 0, liquida: euLiquida, unit: euUnit, total: euTotal },
                 itens: { rows: itensRows, qtdTotal: itensQtdTotal, valorTotal: itensValorTotal },
@@ -1535,8 +1529,8 @@
         function calculateGroupGeralEuItens(state) {
             const s = normalizeState(state);
             const geralBruta = s.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
-            const geralLiquida = geralBruta + parseNum(s.geral.garantia, 0) + parseNum(s.geral.embalagem, 0);
-            const geralTotal = geralLiquida * parseNum(s.geral.unitPrice, 0);
+            const geralLiquida = geralBruta + parseNum(s.geral.garantia, 0);
+            const geralTotal = geralLiquida * parseNum(s.geral.unitPrice, 0) - EMBALAGEM_DEDUCAO_REAIS;
             const euLiquida = s.eu.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
             const euTotal = euLiquida * parseNum(s.eu.unitPrice, 0);
             let itensQtd = 0;
@@ -1556,14 +1550,14 @@
             return { total: geralTotal + euTotal + itensValor + popEuTotal, qtd: geralLiquida + euLiquida + itensQtd + popEuQtd };
         }
 
-        // Total em R$ só do Geral (líquida com deduções de garantia e embalagem × preço
+        // Total em R$ só do Geral (líquida com garantia × preço, menos a embalagem fixa de R$ 50;
         // unitário), a partir de qualquer state (appState atual ou snapshot de
         // semana salva); normalizeState protege contra snapshots antigos/incompletos.
         function calculateGeralTotal(state) {
             const s = normalizeState(state);
             const geralBruta = s.geral.days.reduce((acc, v) => acc + parseNum(v, 0), 0);
-            const geralLiquida = geralBruta + parseNum(s.geral.garantia, 0) + parseNum(s.geral.embalagem, 0);
-            return geralLiquida * parseNum(s.geral.unitPrice, 0);
+            const geralLiquida = geralBruta + parseNum(s.geral.garantia, 0);
+            return geralLiquida * parseNum(s.geral.unitPrice, 0) - EMBALAGEM_DEDUCAO_REAIS;
         }
 
         // Quantidade Líquida = SÓ o Geral bruto (soma dos dias de Geral),
@@ -2785,10 +2779,6 @@
                 const el = document.getElementById(id);
                 if (el && (!skipActiveElement || activeEl !== el)) el.value = garantiaDisplayVal(appState.geral.garantia);
             });
-            ['csGeralEmbalagemInput', 'tabGeralEmbalagemInput'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el && (!skipActiveElement || activeEl !== el)) el.value = garantiaDisplayVal(appState.geral.embalagem);
-            });
             ['csGeralUnitInput', 'tabGeralUnitInput'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el && (!skipActiveElement || activeEl !== el)) el.value = appState.geral.unitPrice;
@@ -2949,23 +2939,6 @@
             const next = Math.min(0, cur + delta);
             if (next === cur) return;
             handleGarantiaChange(next);
-        };
-
-        // Embalagem é dedução igual à garantia (sempre ≤ 0, mostra "-0").
-        window.handleEmbalagemChange = function(rawVal) {
-            if (!isAdmin()) return;
-            appState.geral.embalagem = Math.min(0, parseNum(rawVal, 0));
-            saveLocalCache(appState);
-            scheduleFirestoreSave();
-            syncAllUI(true);
-        };
-
-        window.stepEmbalagem = function(delta) {
-            if (!isAdmin()) return;
-            const cur = parseNum(appState.geral.embalagem, 0);
-            const next = Math.min(0, cur + delta);
-            if (next === cur) return;
-            handleEmbalagemChange(next);
         };
 
         window.setPopCemOwner = function(dayIndex, owner) {
@@ -3201,11 +3174,11 @@
                 ['GERAL + EU + ITENS', formatBRL(grupoGeralEuItens)].join(sep),
                 ['PEDRO + POP100', formatBRL(grupoBrunoPopCem)].join(sep),
                 ['Geral produzido (bruto)', formatNumber(calc.geral.bruta) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.bruta * calc.geral.unit)].join(sep),
-                ...(calc.geral.deducao !== 0 ? [
-                    ...(calc.geral.garantia !== 0 ? [['Garantia / Dedução', formatNumber(calc.geral.garantia) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.garantia * calc.geral.unit)].join(sep)] : []),
-                    ...(calc.geral.embalagem !== 0 ? [['Embalagem / Dedução', formatNumber(calc.geral.embalagem) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.embalagem * calc.geral.unit)].join(sep)] : []),
-                    ['Geral líquido', formatNumber(calc.geral.liquida) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.total)].join(sep)
+                ...(calc.geral.garantia !== 0 ? [
+                    ['Garantia / Dedução', formatNumber(calc.geral.garantia) + ' un. X ' + unitFmt(calc.geral.unit) + ' = ' + formatBRL(calc.geral.garantia * calc.geral.unit)].join(sep)
                 ] : []),
+                ['Embalagem / Dedução fixa', formatBRL(calc.geral.embalagemReais)].join(sep),
+                ['Geral líquido', formatNumber(calc.geral.liquida) + ' un. X ' + unitFmt(calc.geral.unit) + ' - ' + formatBRL(EMBALAGEM_DEDUCAO_REAIS) + ' = ' + formatBRL(calc.geral.total)].join(sep),
                 ['Eu', formatNumber(calc.eu.liquida) + ' un. X ' + unitFmt(calc.eu.unit) + ' = ' + formatBRL(calc.eu.total)].join(sep),
                 ['Itens', formatNumber(calc.itens.qtdTotal) + ' un.'].join(sep),
                 ...calc.itens.rows.map((r, idx) => {
@@ -3411,7 +3384,7 @@
             });
         };
         // Zera só as quantidades (dias, itens e Pop100). Mantém preços
-        // unitários, garantia, embalagem e nomes dos itens. Usada por
+        // unitários, garantia e nomes dos itens. Usada por
         // promptZeroQuantities() e por startNewWeek(), para não haver duas
         // versões da lógica.
         function resetQuantities() {
@@ -3420,10 +3393,10 @@
             appState.eu.days = [0, 0, 0, 0, 0, 0];
             appState.itens = appState.itens.map(it => ({ ...it, qty: 0 }));
             appState.popCem.days = [0, 0, 0, 0, 0, 0];
-            // Garantia e embalagem da semana que fechou ficam no historico
-            // salvo; a semana nova comeca com as duas zeradas.
+            // A garantia da semana que fechou fica no historico salvo; a
+            // semana nova comeca com garantia zerada (a embalagem fixa de
+            // R$ 50 ja entra no total geral automaticamente).
             appState.geral.garantia = 0;
-            appState.geral.embalagem = 0;
         }
 
         window.promptZeroQuantities = function() {
@@ -3431,7 +3404,7 @@
             if (isViewingHistory) { showToast('Saia da visualização para zerar as quantidades.', 'error'); return; }
             openConfirmModal({
                 title: 'Zerar Todas as Quantidades?',
-                message: 'Isso zerará todas as quantidades, a garantia e a embalagem, e sincronizará com os aparelhos.',
+                message: 'Isso zerará todas as quantidades e a garantia, e sincronizará com os aparelhos.',
                 confirmText: 'Zerar Quantidades',
                 type: 'warning',
                 onConfirm: async () => {
@@ -3464,7 +3437,7 @@
             if (isViewingHistory) { showToast('Saia da visualização para começar uma nova semana.', 'error'); return; }
             openConfirmModal({
                 title: 'Começar Nova Semana?',
-                message: 'A semana atual será salva no histórico e as quantidades, a garantia e a embalagem serão zeradas. Você poderá recuperar a semana salva depois em "Semanas Salvas".',
+                message: 'A semana atual será salva no histórico e as quantidades e a garantia serão zeradas. Você poderá recuperar a semana salva depois em "Semanas Salvas".',
                 confirmText: 'Salvar e Começar Nova Semana',
                 type: 'warning',
                 onConfirm: async () => {
@@ -3601,12 +3574,6 @@
             ['csGeralGarantiaInput', 'tabGeralGarantiaInput'].forEach(id => {
                 document.getElementById(id).addEventListener('input', e => {
                     handleGarantiaChange(e.target.value);
-                });
-            });
-
-            ['csGeralEmbalagemInput', 'tabGeralEmbalagemInput'].forEach(id => {
-                document.getElementById(id).addEventListener('input', e => {
-                    handleEmbalagemChange(e.target.value);
                 });
             });
 
